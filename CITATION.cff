@@ -6,7 +6,6 @@ authors:
   - given-names: "Junyi"
     family-names: "Gong"
 date-released: "2026-12-29"
-license: LicenseRef-MITNC-1.1
 repository-code: "https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets"
 keywords:
   - heuristic learning
@@ -15,3 +14,4 @@ keywords:
   - QM9
   - kernel ridge regression
   - coding agents
+notes: "License: MIT + No Capture License (MITNC-1.1), custom SPDX identifier LicenseRef-MITNC-1.1 (source-available, not OSI-approved). Full verbatim license terms are provided in the LICENSE file in the repository root: https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/blob/main/LICENSE"
