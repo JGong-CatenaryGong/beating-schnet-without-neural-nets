@@ -103,7 +103,26 @@ pip install -r requirements.txt
 # pip install -r requirements-nonnn-lock.txt
 ```
 
-> **Performance note (OpenBLAS required for fast inference):** Use a fresh `venv` with PyPI wheels (`pip install -r requirements.txt`) rather than OS-packaged `python-numpy` linked to system reference BLAS (`libblas.so.3` netlib). Reference BLAS `dgemm` is single-threaded and 100x slower for Track 1's kernel projections; PyPI NumPy/SciPy wheels bundle multithreaded OpenBLAS. Verify with `python -c "from threadpoolctl import threadpool_info; print(threadpool_info())"` (expect `'openblas'` or `'mkl'`).
+### Python / NumPy Version and OpenBLAS Requirements (Read This Before Running Inference!)
+
+**Verified Python and package versions.** All pre-unblinding refits and packaged smoke tests ran on **CPython 3.12.16** with the exact PyPI wheel versions pinned in `requirements.txt`:
+- `numpy==2.5.5`
+- `scipy==1.18.1`
+- `numba==0.68.1`
+- `threadpoolctl==3.8.0`
+- `cryptography==51.0.1`
+
+Python **3.11 or 3.12 is recommended** (use a clean virtual environment via `python3 -m venv .venv` and `pip install -r requirements.txt`; if exact pins are unavailable on another platform, `pip install "numpy>=2.0,<3" scipy numba threadpoolctl cryptography` is an acceptable fallback).
+
+**Why you must NOT run this directly with OS-packaged `python-numpy` (critical).** Distribution-packaged NumPy builds (e.g. Arch Linux `/usr/lib/python3.14/site-packages/numpy` or apt `python3-numpy` linked to system `/usr/lib/libblas.so.3`) frequently link **netlib reference BLAS**, not OpenBLAS. You can recognize this by `np.show_config()` reporting `"blas": {"name": "cblas", "openblas configuration": "unknown"}` and C stacks showing `/usr/lib/libblas.so.3` `dgemm_`. Reference BLAS `dgemm` is a **single-threaded, non-SIMD scalar loop (~1 GFLOP/s vs hundreds of GFLOP/s on OpenBLAS — a 100–300x slowdown)**. On Track 1's kernel projection (`Xe @ CT[e]`, ~57k landmarks), reference BLAS can make a single model run for **many hours at 1 CPU core at 100%** (which on a 72-thread dual-Xeon machine looks like ~1% total CPU and ~0% swap, masquerading as a deadlock!). PyPI official NumPy/SciPy wheels **bundle multithreaded OpenBLAS** (`numpy.libs/libscipy_openblas...so`) and completely bypass `/usr/lib/libblas.so.3`.
+
+**Mandatory 5-second OpenBLAS verification (run inside your venv before evaluating):**
+```bash
+python -c "import numpy; from threadpoolctl import threadpool_info; print(threadpool_info())"
+```
+The output **must** show `'internal_api': 'openblas'` with `filepath` pointing to `.../site-packages/numpy.libs/libscipy_openblas...so` (or `'mkl'`). If it points to `/usr/lib/libblas.so.3` or `'internal_api': 'blas'`, reinstall NumPy from PyPI wheels in a fresh venv — do not proceed to full inference.
+
+**Dual-socket / NUMA tip (e.g., dual Xeon E5-2696 v4):** Pinning the process to physical cores of a single socket avoids cross-socket QPI memory traffic on the large kernel feature matrices. On a system where `lscpu` shows `NUMA node0 CPU(s): 0-21,44-65`, running `taskset -c 0-15 python evaluate_snapshot.py --key-file /path/to/EVAL_KEY.hex --output-dir results_test --threads 16` keeps all 16 threads on 16 physical cores of socket 0 (avoiding SMT siblings 44–65).
 
 ### 3. Refit the frozen models from public training data
 

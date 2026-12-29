@@ -145,34 +145,100 @@ def paired_bootstrap_ci(y_true, y_pred_a, y_pred_b, n_boot=10_000, alpha=0.05, s
     }
 
 
-def run_predict(model_dir: Path, input_npz: Path, output_npy: Path, threads: int, timeout_s: int) -> dict:
+def child_rss_mb(pid: int) -> float | None:
+    status = Path(f"/proc/{pid}/status")
+    if not status.is_file():
+        return None
+    try:
+        for line in status.read_text().splitlines():
+            if line.startswith("VmRSS:"):
+                return float(line.split()[1]) / 1024.0
+    except Exception:
+        return None
+    return None
+
+
+def run_predict(model_dir: Path, input_npz: Path, output_npy: Path, threads: int, timeout_s: int,
+                log_dir: Path, tag: str) -> dict:
     script = model_dir / "predict.py"
-    env = {
-        "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+    env = dict(os.environ)
+    env.update({
         "PYTHONPATH": str(model_dir),
         "PYTHONDONTWRITEBYTECODE": "1",
-        "NUMBA_THREADING_LAYER": "workqueue",
         "HOME": str(model_dir),
         "OMP_NUM_THREADS": str(threads),
         "OPENBLAS_NUM_THREADS": str(threads),
         "MKL_NUM_THREADS": str(threads),
         "NUMBA_NUM_THREADS": str(threads),
         "MPLCONFIGDIR": tempfile.mkdtemp(prefix="mpl_cache_"),
-    }
+    })
+    if os.environ.get("EVAL_NUMBA_LAYER"):
+        env["NUMBA_THREADING_LAYER"] = os.environ["EVAL_NUMBA_LAYER"]
+    log_dir.mkdir(parents=True, exist_ok=True)
+    stdout_p = log_dir / f"{model_dir.name}_{tag}.stdout.log"
+    stderr_p = log_dir / f"{model_dir.name}_{tag}.stderr.log"
     t0 = time.perf_counter()
-    try:
-        proc = subprocess.run(
+    with open(stdout_p, "w", encoding="utf-8") as fout, open(stderr_p, "w", encoding="utf-8") as ferr:
+        proc = subprocess.Popen(
             [sys.executable, str(script), "--artifact", str(model_dir / "artifact"),
              "--input", str(input_npz), "--output", str(output_npy)],
-            cwd=str(model_dir), env=env, capture_output=True, text=True, timeout=timeout_s,
+            cwd=str(model_dir), env=env, stdout=fout, stderr=ferr, text=True,
         )
-    finally:
-        shutil.rmtree(env["MPLCONFIGDIR"], ignore_errors=True)
+        try:
+            last_hb = 0.0
+            while True:
+                rc = proc.poll()
+                elapsed = time.perf_counter() - t0
+                if rc is not None:
+                    break
+                if elapsed - last_hb >= 20.0:
+                    rss = child_rss_mb(proc.pid)
+                    rss_str = f", RSS={rss/1024:.2f} GiB" if rss is not None else ""
+                    print(f"    ... {model_dir.name} ({tag}) still running: {elapsed:.0f}s elapsed{rss_str} (pid={proc.pid})", flush=True)
+                    last_hb = elapsed
+                time.sleep(1.0)
+        except BaseException as e:
+            proc.kill()
+            try:
+                proc.wait(timeout=15)
+            except Exception:
+                pass
+            raise RuntimeError(f"{model_dir.name} ({tag}) failed/timed out ({type(e).__name__}); see {stderr_p}. "
+                               f"Check free RAM (`free -h`) and whether container memory limit is smaller than ~6 GB.") from e
+        finally:
+            shutil.rmtree(env["MPLCONFIGDIR"], ignore_errors=True)
     wall = time.perf_counter() - t0
     if proc.returncode != 0:
-        raise RuntimeError(f"{model_dir.name}/predict.py failed (rc={proc.returncode}):\n{proc.stderr[-2000:]}")
-    return {"wall_time_s": wall, "stderr_tail": proc.stderr[-500:]}
+        raise RuntimeError(f"{model_dir.name}/predict.py failed (rc={proc.returncode}, log: {stderr_p}):\n{stderr_p.read_text()[-2000:]}")
+    return {"wall_time_s": wall, "stderr_tail": stderr_p.read_text(encoding="utf-8", errors="ignore")[-500:]}
 
+
+def run_preflight_check(manifest: dict, pkg_dir: Path, threads: int, timeout_s: int, log_dir: Path):
+    """Run a 256-TRAIN-molecule speed/hang check BEFORE decrypting any sealed evaluation data."""
+    train_npz = pkg_dir / "data" / "train_molecules.npz"
+    if not train_npz.is_file():
+        print("[preflight] data/train_molecules.npz not found (running from git repo?); skipping preflight timing, heartbeats active.", flush=True)
+        return
+    tmp = Path(tempfile.mkdtemp(prefix="snapshot_preflight_"))
+    try:
+        with np.load(train_npz, allow_pickle=False) as tr:
+            off = tr["offsets"]
+            n_pre = min(256, len(off) - 1)
+            end_atom = int(off[n_pre])
+            np.savez(tmp / "pre_in.npz", z_flat=tr["z_flat"][:end_atom], pos_flat=tr["pos_flat"][:end_atom],
+                     offsets=off[:n_pre + 1])
+        print(f"[preflight] Running {n_pre} TRAIN molecules per model before unblinding test (timeout {timeout_s}s/model, threads={threads})...", flush=True)
+        for m in manifest["models"]:
+            name = m["model_dir"].split("/")[-1]
+            mdir = pkg_dir / m["model_dir"]
+            rt = run_predict(mdir, tmp / "pre_in.npz", tmp / f"{name}_pre_out.npy", threads, timeout_s, log_dir, "preflight")
+            p = np.load(tmp / f"{name}_pre_out.npy")
+            if not np.all(np.isfinite(p)):
+                raise RuntimeError(f"[preflight] {name} produced non-finite predictions on train molecules")
+            print(f"[preflight ok] {name}: {rt['wall_time_s']:.1f}s for {n_pre} molecules", flush=True)
+        print("[preflight done] All models responsive. Proceeding to decrypt test bundle once.\n", flush=True)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 def main():
     ap = argparse.ArgumentParser()
@@ -181,6 +247,8 @@ def main():
     ap.add_argument("--output-dir", default=None, help="Where predictions + metrics JSON are written")
     ap.add_argument("--threads", type=int, default=min(32, os.cpu_count() or 8))
     ap.add_argument("--predict-timeout-s", type=int, default=3600)
+    ap.add_argument("--skip-preflight", action="store_true", help="Skip pre-unblinding 256-molecule timing check")
+    ap.add_argument("--preflight-timeout-s", type=int, default=900)
     args = ap.parse_args()
 
     pkg_dir = Path(__file__).resolve().parent
@@ -206,6 +274,11 @@ def main():
         if not art_fp.is_file() or sha256_file(art_fp) != m["artifact_model_npz_sha256"]:
             raise RuntimeError(f"Artifact hash mismatch for {m['model_dir']}")
     print("[ok] All frozen code hashes, model artifact hashes, and encrypted bundle SHA-256 verified.")
+
+    # 1b. Pre-unblinding preflight check on TRAIN molecules (fails early on hangs/OOM, before key is used)
+    log_dir = out_dir / "logs"
+    if not args.skip_preflight:
+        run_preflight_check(manifest, pkg_dir, args.threads, args.preflight_timeout_s, log_dir)
 
     # 2. Decrypt in memory (labels never written to disk)
     key_bytes = bytes.fromhex(Path(args.key_file).read_text().strip())
@@ -255,8 +328,8 @@ def main():
             print(f"[running] {name} ...", flush=True)
             test_pred_out = out_dir / "predictions" / f"{name}_test_pred.npy"
             val_pred_out = out_dir / "predictions" / f"{name}_val_pred.npy"
-            rt_test = run_predict(mdir, test_in, test_pred_out, args.threads, args.predict_timeout_s)
-            rt_val = run_predict(mdir, val_in, val_pred_out, args.threads, args.predict_timeout_s)
+            rt_test = run_predict(mdir, test_in, test_pred_out, args.threads, args.predict_timeout_s, log_dir, "test")
+            rt_val = run_predict(mdir, val_in, val_pred_out, args.threads, args.predict_timeout_s, log_dir, "val")
 
             p_test = np.load(test_pred_out)
             p_val = np.load(val_pred_out)
