@@ -15,6 +15,9 @@
 *Transparency note on emphasis*: `snapshot_manifest.json` and raw `docs/snapshot_test_results.json` retain Track 1's `primary` label by the pre-registered CV-only rule. Highlighting Track 2 is a disclosed narrative emphasis on parameter size, training/predict efficiency, and linear interpretability — both models independently beat SchNet with 95% paired bootstrap upper bounds < 0.
 <!-- HERO_CLAIM_END -->
 
+> **Snapshot scope & ongoing HL updates**: All accuracy numbers in this report are for **CV-frozen snapshots frozen before test unblinding** (`snapshot-v1-pre-unblinding`, selected strictly by training-pool CV) and evaluated **once** on the locked test set. **Formal Heuristic Learning (HL) search was not stopped and is continuing to run and improve** — newer candidates from ongoing search are not reflected in these snapshot metrics. Subsequent model and metric updates from continuing HL will be released separately with clear provenance (and fresh, non-reused test partitions for any new confirmatory test claims).
+
+
 > **Motivation & context.** Following Jiayi Weng's *Beating Neural Nets with Code* ([blog](https://trinkle23897.github.io/beating-neural-nets/)) and contemporary coding-agent exploration such as Wu et al.'s [*Coding Agents Are Capable Generative Models*](https://nicholas0228.github.io/blog/coding-agents/) ([repo](https://github.com/a-little-hoof/beating-neural-nets-in-generation)), this repository tests **Heuristic Learning (HL)** on a quantum-chemistry regression task: **can coding agents, using zero neural networks and zero gradient-descent training, write programs that beat a classic end-to-end SchNet on QM9 atomization energy `U0`?**
 
 ![Formal HL search trajectories](docs/search_trajectory.png)
