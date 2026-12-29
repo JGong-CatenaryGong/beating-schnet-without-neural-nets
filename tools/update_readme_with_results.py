@@ -83,6 +83,7 @@ def main():
         "*Size accounting note*: \"Non-redundant state size\" excludes dense `-1`-padded `int64` column-lookup maps that inflate raw `.npz` containers. For Track 2, replacing those maps (13.16 MB uncompressed) with equivalent sorted `int32` selected-column index lists and deduplicated shared torsion maps reconstructs every original map bit-for-bit, giving **1,984,292 bytes = 1.98 MB** (1.89 MiB) of non-redundant arrays with unchanged FP64 weights (1.36 MB); raw uncompressed `model.npz` on disk is 14.54 MB. Other rows' `.npz` files are already non-redundant state (stored precision noted; sizes in decimal MB). Wall times are `predict.py` subprocess walls measured on the evaluation CPU (dual Xeon E5-2696 v4, 16 threads pinned to 16 physical cores of NUMA node 0).",
     ]
 
+    rows.append("Compact drop-in download for Track 2: [track2_winner_model_compact.npz](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/download/v1.0.3/track2_winner_model_compact.npz) (1.69 MB, 1,685,678 B; SHA-256 7fcd38f9a7c7074c6c911117fb8f725fede5b6568e40a27d7b3a7b2f94a258bd) is np.savez_compressed on the unchanged FP64 arrays, giving bit-identical arrays and predict.py outputs (diff = 0.0). Rename to model.npz in models/track2_winner/artifact/ for direct inference; use original uncompressed track2_winner_model.npz for strict file-byte checks in evaluate_snapshot.py.")
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     def repl_between(txt, start_tag, end_tag, body):
         s = txt.index(start_tag) + len(start_tag)
