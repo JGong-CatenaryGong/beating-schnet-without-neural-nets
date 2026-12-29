@@ -3,11 +3,11 @@ title: "Beating Classic SchNet Without Neural Networks: Autonomous Program Searc
 message: "If you use this software, please cite it using these metadata."
 type: software
 authors:
-  - given-names: "[GivenName]"
-    family-names: "[FamilyName]"
+  - given-names: "Junyi"
+    family-names: "Gong"
 date-released: "2026-12-29"
 license: LicenseRef-MITNC-1.1
-repository-code: "https://github.com/[YOUR_GITHUB_USERNAME]/beating-schnet-without-neural-nets"
+repository-code: "https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets"
 keywords:
   - heuristic learning
   - non-neural molecular machine learning

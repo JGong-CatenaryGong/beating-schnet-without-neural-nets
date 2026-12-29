@@ -103,6 +103,8 @@ pip install -r requirements.txt
 # pip install -r requirements-nonnn-lock.txt
 ```
 
+> **Performance note (OpenBLAS required for fast inference):** Use a fresh `venv` with PyPI wheels (`pip install -r requirements.txt`) rather than OS-packaged `python-numpy` linked to system reference BLAS (`libblas.so.3` netlib). Reference BLAS `dgemm` is single-threaded and 100x slower for Track 1's kernel projections; PyPI NumPy/SciPy wheels bundle multithreaded OpenBLAS. Verify with `python -c "from threadpoolctl import threadpool_info; print(threadpool_info())"` (expect `'openblas'` or `'mkl'`).
+
 ### 3. Refit the frozen models from public training data
 
 We do not commit multi-hundred-MB `model.npz` binaries to git (GitHub's 100 MiB file limit). You have two options:
@@ -165,7 +167,7 @@ Please cite using GitHub's **Cite this repository** button (`CITATION.cff`) or:
   title = {Beating Classic SchNet Without Neural Networks: Autonomous Program Search (Heuristic Learning) on QM9 U0},
   author = {Junyi Gong},
   year = {2026},
-  howpublished = {\url{https://github.com/[YOUR_GITHUB_USERNAME]/beating-schnet-without-neural-nets}},
+  howpublished = {\url{https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets}},
 }
 ```
 
