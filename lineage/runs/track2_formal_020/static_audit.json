@@ -1,0 +1,9 @@
+{
+  "directory": "<workspace>/search/formal/track2/cand_020",
+  "py_files_scanned": 10,
+  "artifact_total_bytes": 1315024,
+  "hard_errors": [],
+  "warnings": [],
+  "auto_audit_passed": true,
+  "manual_review_still_required": true
+}

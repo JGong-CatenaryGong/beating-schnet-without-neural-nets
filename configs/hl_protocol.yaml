@@ -1,0 +1,103 @@
+# HL search protocol (Route B) - to be frozen before formal HL runs
+
+protocol_version: "route-b-hl-v1"
+
+tracks:
+  num_independent_tracks: 3
+  max_formal_submissions_per_track: 40
+  max_total_formal_submissions: 120
+  max_branches_per_track: 4
+  initial_workspaces: fresh_empty_from_task_spec
+  initial_prompt_policy: "Identical TASK_SPEC.md, DATA_API.md and minimal example_baseline for all 3 tracks; independent fresh coding agent sessions (batches of up to 5 formal submissions per subagent session, continued via workspace JOURNAL.md)."
+
+stopping_rule:
+  mode: predeclared_early_stop_plus_hard_cap
+  max_formal_submissions_per_track: 40
+  min_formal_submissions_before_early_stop: 15
+  early_stop_patience_consecutive_no_improvement: 8
+  improvement_definition: "A formal record with status=='ok' and cv_mae_ev strictly lower than all previous ok formal cv_mae_ev of that track. Failed formal submissions consume budget and count toward non-improving streak."
+  enforcement: "Hard-enforced inside run_hl_submission.py (refusals before snapshot/lineage are not recorded) and queried via scripts/check_track_stop_status.py using src/metrics/budget.py."
+
+submission_budget_and_cv:
+  internal_cv_folds: 5
+  cv_fold_source: "cv_fold array stored in search/shared_data/train_molecules.npz (frozen, seed 20261228)"
+  formal_feedback_metric: "mean out-of-fold 5-fold CV MAE (eV/molecule) on train_idx"
+  validation_set_feedback_used: false   # public val_idx (9,748) is sealed; HL never receives val scores
+  test_set_feedback_used: false
+
+feedback_json_schema:
+  submission_id: string
+  parent_submission_id: string | null
+  cv_mae_ev: float
+  cv_rmse_ev: float
+  fold_mae_ev: [float, float, float, float, float]
+  full_train_mae_ev: float
+  cv_train_wall_time_s: float
+  inference_ms_per_1000: float
+  peak_memory_gb: float
+  artifact_size_bytes: int
+  invariance_tests_passed: bool
+  status: "ok | failed"
+  # NEVER include per-molecule predictions, per-molecule residuals, test metrics, or val metrics.
+
+isolation_and_security:
+  nonnn_env_python: ".venvs/nonnn/bin/python"  # contains NO torch / tensorflow / keras
+  hl_workspaces_root: "search/"
+  hl_read_only_data_dir: "search/shared_data/"
+  forbidden_paths_for_hl:
+    - "frozen_data/"
+    - "key_handover/"
+    - "data/raw/"
+    - "data_manifest/row_to_original_index.npy"
+    - ".venvs/spk/"
+  forbidden_python_modules_for_hl_final_model:
+    - "torch"
+    - "torchvision"
+    - "pytorch_lightning"
+    - "schnetpack"
+    - "tensorflow"
+    - "keras"
+    - "sklearn.neural_network"
+  forbidden_runtime_capabilities:
+    - network_access (urllib, requests, socket, http.client, subprocess curl/wget)
+    - subprocess spawning arbitrary interpreters outside nonnn env
+  runtime_guards:
+    - outer runner (scripts/run_hl_submission.py) uses scripts/hl_guard_runner.py with sys.addaudithook
+    - resource limits per subprocess: RLIMIT_AS <= 64 GiB, RLIMIT_CPU, core affinity 0-31
+    - static AST/source audit (scripts/verify_nonnn_audit.py) for banned imports and pickle/checkpoint files
+
+label_free_evaluation_interface:
+  # Verified end-to-end on 5-fold CV with the minimal example baseline
+  train_py_args: "--train-data <fold_train_with_labels.npz> --config <json> --output <dir> --seed <int>"
+  predict_py_args: "--artifact <dir> --input <val_geometry_only.npz> --output <pred.npy>"
+  predict_input_contains_labels: false
+  artifact_convention: "outer runner looks for <output>/artifact first, then <output>"
+  invariance_atol_ev: 1e-5
+  invariance_checks:
+    - random atom permutation + random rotation + random translation
+    - shuffled molecule input order synchronization
+    - finite values and exact output shape
+  key_custody_gate_before_stage3:
+    - no *.hex key files may exist under key_handover/ on this machine during pilot or formal HL
+    - all plaintext full-dataset QM9 files must be sealed into frozen_data/raw_assets_sealed.tar.enc
+    - scripts/verify_hl_preconditions.py must exit 0 before launching pilot or formal HL sessions
+    - user holds EVAL_KEY (decrypts eval_bundle.enc for final test) and RAW_ASSETS_KEY (unseals raw archive) off-machine
+
+stage3_pilot_rules:
+  max_pilot_submissions_per_track: 5
+  pilot_mode_folds: [0, 1]   # recorded in lineage with mode="pilot"
+  does_not_count_toward_formal_40_cap: true
+  formal_tracks_start_from_fresh_workspaces: true
+  pilot_history_visible_in_lineage: true
+
+selection_and_freezing:
+  per_track_winner_rule: "lowest formal 5-fold CV MAE among status=='ok' submissions (tie-break: fewer model bytes, then faster inference)"
+  overall_primary_rule: "lowest formal 5-fold CV MAE among the 3 per-track winners (same tie-break)"
+  pre_test_artifacts:
+    - frozen source code + config + dependency lock for all 3 track winners
+    - final refit on 97,703 train labels run fresh from frozen code with seeds [0, 1, 2]
+    - FINAL_FROZEN_MANIFEST.json with SHA-256 of code, config, parameters, and data manifest
+  test_execution:
+    - executed once by scripts/06_evaluate_frozen.py in .venvs/nonnn (no PyTorch installed)
+    - all 3 track winners reported; primary conclusion uses pre-specified overall_primary only
+    - scripts/07_verify_results.py independently recomputes all reported metrics from saved predictions

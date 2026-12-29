@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track3_formal_016",
+    "parent_submission_id": "track3_formal_015",
+    "track": "track3",
+    "timestamp_utc": "2026-12-29T11:58:39Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "480ba1d2a502c2eb438a1c0db873cfef590bd6241b0f2f493b4d81a77971349b",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.014737182784988395,
+    "val_mae_ev": 0.014737182784988395,
+    "status": "ok",
+    "train_wall_time_s": 4000.8503572258633,
+    "peak_memory_gb": 20.90715789794922,
+    "invariance_tests_passed": true,
+    "model_family": "FixedMatern-Gauss-ExactFPS-BudgetRealloc-DeepHuberIRLS-SoftBudget",
+    "notes": "cand_016: identical features/inference to 015 (m_centers=[2300,4500,1600,1600,0], exact10k FPS, s_m=0.45, delta=0.014). Replace wasteful 11-pt Stage1 ridge scan [1e-13,1e-8] with 3 candidate ridge warm starts at huber rls; huber_rl_grid=[3.5e-13,4.5e-13] (center/local best first), Stage2 deadlines 470/505s, preallocated F-order dsyrk chunk buffer + contiguous full-row slice, block variance logging, huber_iter_final 6->10 within 890s soft budget. Local 30k->fold4 MAE 18.754 meV (vs ~18.83 in 015 local), 10/10 IRLS done in 406s train; tiny-budget 19s bailout and guard invariance (1.7e-10 eV) pass. Global residual kernel on in-sample residuals screened negative locally (oracle fold4 gain <0.02 meV, s_g=0 mostly optimal) and not pursued.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track3_formal_016",
+    "parent_submission_id": "track3_formal_015",
+    "mode": "formal",
+    "val_mae_ev": 0.014737182784988395,
+    "cv_mae_ev": 0.014737182784988395,
+    "cv_rmse_ev": 0.034092843465302614,
+    "fold_mae_ev": [
+      0.014640058397669941,
+      0.014669857600902062,
+      0.01513434670771287,
+      0.01447406145637437,
+      0.014767589762282733
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 4000.8503572258633,
+    "inference_ms_per_1000": 1890.3068454259303,
+    "peak_memory_gb": 20.90715789794922,
+    "artifact_size_mb": 595.5501491546631,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

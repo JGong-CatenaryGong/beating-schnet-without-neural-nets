@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track3_formal_013",
+    "parent_submission_id": "track3_formal_012",
+    "track": "track3",
+    "timestamp_utc": "2026-12-29T06:58:33Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "090da1151aa515fb15d4ce5f67bbd28ac4d6c68f2977e5a4a7b62b648d2c5d12",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.015192272803084503,
+    "val_mae_ev": 0.015192272803084503,
+    "status": "ok",
+    "train_wall_time_s": 3883.825398801826,
+    "peak_memory_gb": 20.618404388427734,
+    "invariance_tests_passed": true,
+    "model_family": "FixedMatern-Gauss-ExactFPS-BalReg-HuberRLCap-IRLS-SoftBudget",
+    "notes": "012 backbone + exact unprojected FPS centers (fps_pool_max=10000 vs proj512, local +0.28meV at same params) + lower Huber rl grid {5e-13,8e-13,1.5e-12} (F-reg stabilized low-rl tail; local valley ~4e-13 at MAE 18.86 on 30k) + s_m=0.45, delta=0.014, 890s soft budget.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track3_formal_013",
+    "parent_submission_id": "track3_formal_012",
+    "mode": "formal",
+    "val_mae_ev": 0.015192272803084503,
+    "cv_mae_ev": 0.015192272803084503,
+    "cv_rmse_ev": 0.0343170695880264,
+    "fold_mae_ev": [
+      0.01510567036447722,
+      0.014974949388325482,
+      0.0156666432736408,
+      0.014950688255251518,
+      0.015263412733727487
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 3883.825398801826,
+    "inference_ms_per_1000": 1594.0606344719101,
+    "peak_memory_gb": 20.618404388427734,
+    "artifact_size_mb": 589.5977052688598,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track3_formal_009",
+    "parent_submission_id": "track3_formal_008",
+    "track": "track3",
+    "timestamp_utc": "2026-12-28T21:40:37Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "83da8a199f2499d722e450712da9ffed4549443ef5a92f9e5ac0eec3780fe3ff",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.018448312190304156,
+    "val_mae_ev": 0.018448312190304156,
+    "status": "ok",
+    "train_wall_time_s": 4550.362872830592,
+    "peak_memory_gb": 26.287437438964844,
+    "invariance_tests_passed": true,
+    "model_family": "FineBasis-BroadGaussMatern-HuberIRLS-Ridge",
+    "notes": "cand_009: identical features to cand_008 (fine 3-body basis d=7800, Gaussian dm=50 + Matern dm=30 dual-scale width 19800, M sum 9900 projected FPS) with stabilized Huber/ridge hyperparameter selection: rel_lambda grid restricted to [1e-13, 1e-8] (13 pts + refinement) to avoid extreme tiny-lambda (5.6e-15) holdout overfit seen on cand_008 fold 4 (best holdout 17.99 meV but worst fold CV 19.24 meV); huber_deltas {0.012, 0.016, 0.025} with 3 selection IRLS iters on tr_sub; final IRLS on 100% train with 5 iterations (delta=0 pure ridge fallback retained).",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track3_formal_009",
+    "parent_submission_id": "track3_formal_008",
+    "mode": "formal",
+    "val_mae_ev": 0.018448312190304156,
+    "cv_mae_ev": 0.018448312190304156,
+    "cv_rmse_ev": 0.04076239800802191,
+    "fold_mae_ev": [
+      0.01833990062412698,
+      0.018254077606943142,
+      0.01864757965718269,
+      0.018199392558013137,
+      0.01880061050525483
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 4550.362872830592,
+    "inference_ms_per_1000": 1555.422347821252,
+    "peak_memory_gb": 26.287437438964844,
+    "artifact_size_mb": 589.5976228713989,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

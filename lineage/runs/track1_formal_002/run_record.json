@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track1_formal_002",
+    "parent_submission_id": "track1_formal_001",
+    "track": "track1",
+    "timestamp_utc": "2026-12-28T15:08:42Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "7bfee4b9d6dd3624b6cfca86c35db0c785ea6d416caedc1c665b8a2fb85d92bd",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.013874661030286653,
+    "val_mae_ev": 0.013874661030286653,
+    "status": "ok",
+    "train_wall_time_s": 1948.2368661228102,
+    "peak_memory_gb": 16.488441467285156,
+    "invariance_tests_passed": true,
+    "model_family": "sparse-atomic-rbf-krr-local3body",
+    "notes": "Local tighter cutoff rc=3.2 A for both radial and 3-body triangle basis (sharper Gaussians, compact D=5540), M~30.8k random atomic landmarks (H/C/N/O/F=8500/10500/5000/5800/1000, F from F-molecules), kernel width mult=1.0, streaming Gram accumulation with in-place LAPACK dpotrf/dpotrs and reg=1e-6. Local fold0 guard MAE=0.013659 eV, RSS=16.46GB, train wall=345s.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track1_formal_002",
+    "parent_submission_id": "track1_formal_001",
+    "mode": "formal",
+    "val_mae_ev": 0.013874661030286653,
+    "cv_mae_ev": 0.013874661030286653,
+    "cv_rmse_ev": 0.026715035753106336,
+    "fold_mae_ev": [
+      0.013658631381705009,
+      0.01376909010275338,
+      0.013995053609024333,
+      0.013869809379499535,
+      0.014080720678451007
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 1948.2368661228102,
+    "inference_ms_per_1000": 2949.3693198272854,
+    "peak_memory_gb": 16.488441467285156,
+    "artifact_size_mb": 1302.0584468841553,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

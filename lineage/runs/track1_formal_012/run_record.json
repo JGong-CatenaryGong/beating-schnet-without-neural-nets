@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track1_formal_012",
+    "parent_submission_id": "track1_formal_011",
+    "track": "track1",
+    "timestamp_utc": "2026-12-29T10:40:04Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "73cc9eaf3c254cdf8c050bceb1c3ba04612b294646994350cd767c3d0c54181d",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.009478587268577959,
+    "val_mae_ev": 0.009478587268577959,
+    "status": "ok",
+    "train_wall_time_s": 3032.343467553146,
+    "peak_memory_gb": 29.772369384765625,
+    "invariance_tests_passed": true,
+    "model_family": "011 backbone (M=57k atomic + 555 Gp linear) + M_g=2000 global Gp-RBF kernel branch (mult_g=1.0, reg_g=7e-7*diag_g) solved jointly via exact Schur-complement LU on block A, dsyrk/dgemm Gram",
+    "notes": "Global RBF kernel on Gp fingerprint is non-local and non-collinear with local atomic kernel; local fold1 at same M_k=30-32k gave -0.24 to -0.31 meV MAE over main+Gp. Schur solve keeps block-A Gram size equal to 011 (local guard RSS 28.26GB, rel_res 1.6e-10, sym diff 1.1e-11 eV).",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track1_formal_012",
+    "parent_submission_id": "track1_formal_011",
+    "mode": "formal",
+    "val_mae_ev": 0.009478587268577959,
+    "cv_mae_ev": 0.009478587268577959,
+    "cv_rmse_ev": 0.02683589294791631,
+    "fold_mae_ev": [
+      0.009399826669756596,
+      0.009262475942995407,
+      0.009724483779328826,
+      0.009428800028339032,
+      0.009577349922469931
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 3032.343467553146,
+    "inference_ms_per_1000": 1074.3046268692192,
+    "peak_memory_gb": 29.772369384765625,
+    "artifact_size_mb": 493.2031105041504,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

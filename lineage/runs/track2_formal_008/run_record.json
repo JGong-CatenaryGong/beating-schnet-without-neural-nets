@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track2_formal_008",
+    "parent_submission_id": "track2_formal_007",
+    "track": "track2",
+    "timestamp_utc": "2026-12-28T22:58:51Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "664389a0a2bd54b64ba54dbe8be9de52924770a6cac383f4601cbd5cbd17e6ef",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.012827746005861498,
+    "val_mae_ev": 0.012827746005861498,
+    "status": "ok",
+    "train_wall_time_s": 2231.2028578387108,
+    "peak_memory_gb": 17.501392364501953,
+    "invariance_tests_passed": true,
+    "model_family": "ACE-plus-4body-torsion-HuberIRLS-ensemble",
+    "notes": "Structural 4-body upgrade on formal_007 fast Top-K ACE base: each of the 10 members concatenates its Top-K pilot-sd ACE columns (K=11k-14.5k) with 3000 shared top-sd 4-body torsion/dihedral features (325 canonical species types x 4 central-bond radial Gaussians x T_0..T_3 Chebyshev of cos(dihedral) x 3 symmetric angle polynomials, smooth bond cutoffs rc_c=2.05, rc_n=1.95). Same L2 alpha=0.08 + 2 Huber-IRLS (delta=0.04) via exact outlier-only Gram correction, aggregation 0.5*mean+0.5*trim1, residual clip as 003. Motivated by fold1 subset test: 10-member ensemble dropped 18.42->15.38 meV. Local full fold0 check: MAE 12.711 meV (vs 007 fold0 15.581, 003 fold0 15.961), RMSE 35.56 meV, train wall 451s, RSS 17.5GB, CLI invariance incl reflection exact 0.0.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track2_formal_008",
+    "parent_submission_id": "track2_formal_007",
+    "mode": "formal",
+    "val_mae_ev": 0.012827746005861498,
+    "cv_mae_ev": 0.012827746005861498,
+    "cv_rmse_ev": 0.03406528923807391,
+    "fold_mae_ev": [
+      0.012710881695607856,
+      0.012762109396953868,
+      0.013042372893755993,
+      0.012709064508521713,
+      0.01291430153446806
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 2231.2028578387108,
+    "inference_ms_per_1000": 486.2811595359002,
+    "peak_memory_gb": 17.501392364501953,
+    "artifact_size_mb": 3.215158462524414,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

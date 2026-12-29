@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track3_formal_012",
+    "parent_submission_id": "track3_formal_011",
+    "track": "track3",
+    "timestamp_utc": "2026-12-29T05:20:52Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "4377757cce03199fa2c7cca7ed79221968e2e2a2c4be4969604ffaaad6d9f1ff",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.01581479128658881,
+    "val_mae_ev": 0.01581479128658881,
+    "status": "ok",
+    "train_wall_time_s": 3600.942603766918,
+    "peak_memory_gb": 20.61578369140625,
+    "invariance_tests_passed": true,
+    "model_family": "FixedMatern-Gauss-BalReg-HuberRLCap-RidgeWarm-IRLS-SoftBudget",
+    "notes": "011 backbone + Mat\u00e9rn block scale 0.45 (separate block regularization: Gaussian rl smaller, Mat\u00e9rn rl larger) + Huber rl grid {1e-12,2e-12,4e-12} at delta=0.014 warm-started from per-candidate ridge solution; cap0.15 holdout score; 890s soft budget.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track3_formal_012",
+    "parent_submission_id": "track3_formal_011",
+    "mode": "formal",
+    "val_mae_ev": 0.01581479128658881,
+    "cv_mae_ev": 0.01581479128658881,
+    "cv_rmse_ev": 0.03392086215377576,
+    "fold_mae_ev": [
+      0.01550149530668111,
+      0.016155372795359293,
+      0.016039229237560144,
+      0.015503914700957652,
+      0.015873944392385854
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 3600.942603766918,
+    "inference_ms_per_1000": 1787.2919393158006,
+    "peak_memory_gb": 20.61578369140625,
+    "artifact_size_mb": 589.5977085113525,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

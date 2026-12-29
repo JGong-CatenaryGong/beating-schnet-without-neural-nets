@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track3_formal_005",
+    "parent_submission_id": "track3_formal_004",
+    "track": "track3",
+    "timestamp_utc": "2026-12-28T15:16:31Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "0e49a03445baf4156ffaac5a68ff6f6cd0bc423cd0d11e5bc68f58a02c3d0f2d",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.029851192834410106,
+    "val_mae_ev": 0.029851192834410106,
+    "status": "ok",
+    "train_wall_time_s": 2335.032347826753,
+    "peak_memory_gb": 29.511459350585938,
+    "invariance_tests_passed": true,
+    "model_family": "LocalMB-Plus-GlobalMB-SumKRR",
+    "notes": "cand_005: joint sum-kernel ridge combining cand_004 local unwhitened dual-scale atomic kernel features (20k width) with global molecular MB/Coulomb-spectrum kernel features (2000 FPS inducing molecules, dual bandwidth 0.7/2.0*med_dg -> 4000 width); block-Gram assembly selects global block scale s_g in {0,0.5,1,2} (s_g=0 recovers pure local model) and rel_lambda on 8% holdout via Cholesky, then refits on full fold.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track3_formal_005",
+    "parent_submission_id": "track3_formal_004",
+    "mode": "formal",
+    "val_mae_ev": 0.029851192834410106,
+    "cv_mae_ev": 0.029851192834410106,
+    "cv_rmse_ev": 0.05049996594481389,
+    "fold_mae_ev": [
+      0.030987999283919005,
+      0.028910298827901592,
+      0.029897452296455806,
+      0.03081961872604792,
+      0.028640595037726195
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 2335.032347826753,
+    "inference_ms_per_1000": 927.5122205422679,
+    "peak_memory_gb": 29.511459350585938,
+    "artifact_size_mb": 271.92594013214114,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

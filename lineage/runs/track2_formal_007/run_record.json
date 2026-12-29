@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track2_formal_007",
+    "parent_submission_id": "track2_formal_003",
+    "track": "track2",
+    "timestamp_utc": "2026-12-28T22:00:38Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "b40243798a1c1dd8971698c587070a620ea501c090f6188c0560c4857a78b1d2",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.015752227835331478,
+    "val_mae_ev": 0.015752227835331478,
+    "status": "ok",
+    "train_wall_time_s": 1230.661249394063,
+    "peak_memory_gb": 13.545005798339844,
+    "invariance_tests_passed": true,
+    "model_family": "topk-filtered-fast-huber-ACE-ensemble",
+    "notes": "Fast, memory-safe evolution of the variance-filtered Huber ACE idea after formal_006 timed out on fold1 (1098s on fold0). Exact Top-K pilot-sd feature selection (K=11k-14.5k per member) + compact Numba col_map writer. L2 init (alpha=0.08) + 2 Huber-IRLS steps (delta=0.04) using exact outlier-only Gram correction X^T diag(w) X = A0 - X_out^T diag(1-w_out) X_out (w=1 for ~70% rows -> ~4x faster IRLS Gram, exact to 1e-15, peak RSS ~13.6GB). Aggregation pure trim1, same train residual clip [min-0.5,max+0.5] as 003. Local full fold0 check: MAE 15.5815 meV (vs formal_003 fold0 15.9609), RMSE 42.58 meV, train wall 336.5s under external load, max RSS 13.59GB, invariance diff 0.0.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track2_formal_007",
+    "parent_submission_id": "track2_formal_003",
+    "mode": "formal",
+    "val_mae_ev": 0.015752227835331478,
+    "cv_mae_ev": 0.015752227835331478,
+    "cv_rmse_ev": 0.04071203241268821,
+    "fold_mae_ev": [
+      0.01558146236561398,
+      0.015582280053464395,
+      0.01624485317333052,
+      0.015571292994406145,
+      0.01578125058984236
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 1230.661249394063,
+    "inference_ms_per_1000": 379.70635670790983,
+    "peak_memory_gb": 13.545005798339844,
+    "artifact_size_mb": 2.866130828857422,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

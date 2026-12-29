@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track2_formal_021",
+    "parent_submission_id": "track2_formal_020",
+    "track": "track2",
+    "timestamp_utc": "2026-12-29T12:44:59Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "730d0924eb1043ece42fd1a4085ccf2023b5d52fad53c4faa909538126d0533c",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.009888853354904508,
+    "val_mae_ev": 0.009888853354904508,
+    "status": "ok",
+    "train_wall_time_s": 2131.2125294199213,
+    "peak_memory_gb": 20.330196380615234,
+    "invariance_tests_passed": true,
+    "model_family": "Cross-paired linear ACE + multi-torsion/improper ring-topology ensemble (RS34/RP/RTB ring2 channels)",
+    "notes": "Branch from 020 (cand_020): 020 pool with three ring-topology extensions on cross-paired slots: m2 torsions -> RS15+OW15+IM1k (RS = new ring size 3-4 small/strained ring outer torsion replacing RTF20), m6 torsions -> RTB15+OF20+IM1k (RTB = new narrow central-shell bond-order ring torsion [1.28,1.38,1.45,1.54] sigma=0.055 replacing BO15), m9 torsions -> BO15+RP15+IM1k (RP = new consecutive ring-path puckering torsion for ring size 4-7 replacing OF15); ring2 bkind 7/8/9 use chunked pilot std (low memory); alpha_ace=0.08 alpha_tor=0.035 delta=0.025 N_IRLS=2 mean_w=0.85, residual clip and 820s soft budget unchanged. Local 4-fold 25k/6k subset MAE -0.145 meV vs 020 pool (12.6690->12.5239), improved on 4/4 folds (dA=-0.145, dB=-0.145), trimRMSE10 -0.241 on 4/4 folds. Smoke perm/rot/trans diff 0.0 eV, reorder diff 1.8e-12, soft-budget truncation verified.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track2_formal_021",
+    "parent_submission_id": "track2_formal_020",
+    "mode": "formal",
+    "val_mae_ev": 0.009888853354904508,
+    "cv_mae_ev": 0.009888853354904508,
+    "cv_rmse_ev": 0.0238623270999715,
+    "fold_mae_ev": [
+      0.009694588921712882,
+      0.00972939837267142,
+      0.010045237007346466,
+      0.009929598647265444,
+      0.010045443825526329
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 2131.2125294199213,
+    "inference_ms_per_1000": 436.97428166118294,
+    "peak_memory_gb": 20.330196380615234,
+    "artifact_size_mb": 13.865156173706055,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

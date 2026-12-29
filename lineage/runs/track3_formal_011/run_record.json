@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track3_formal_011",
+    "parent_submission_id": "track3_formal_009",
+    "track": "track3",
+    "timestamp_utc": "2026-12-29T03:06:06Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "2ec12ad943002ec5c771134c88402fdd07b2a9ac3a802798b4d8b0e0658b9688",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.0163222928206158,
+    "val_mae_ev": 0.0163222928206158,
+    "status": "ok",
+    "train_wall_time_s": 3827.9908910011873,
+    "peak_memory_gb": 20.613628387451172,
+    "invariance_tests_passed": true,
+    "model_family": "FixedMatern-Gauss-FReg-HuberRLCap-IRLS-SoftBudget",
+    "notes": "Fix Matern sign clamp bug in model_lib (was constant 1 in 006-010); F-center col scale 0.01 to stop multi-F tail blowup; Stage2 selects Huber rel_lambda {2e-12,6e-12} at delta=0.016 via cap0.15 holdout score; internal 880s soft wall budget with fallback weights.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track3_formal_011",
+    "parent_submission_id": "track3_formal_009",
+    "mode": "formal",
+    "val_mae_ev": 0.0163222928206158,
+    "cv_mae_ev": 0.0163222928206158,
+    "cv_rmse_ev": 0.03282969881314804,
+    "fold_mae_ev": [
+      0.016193841415277264,
+      0.01630352333194629,
+      0.01662022124383221,
+      0.016069845749127905,
+      0.01642403236289533
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 3827.9908910011873,
+    "inference_ms_per_1000": 1641.8950902003835,
+    "peak_memory_gb": 20.613628387451172,
+    "artifact_size_mb": 589.5976942062377,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

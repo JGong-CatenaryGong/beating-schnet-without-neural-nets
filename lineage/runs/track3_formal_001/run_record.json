@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track3_formal_001",
+    "parent_submission_id": null,
+    "track": "track3",
+    "timestamp_utc": "2026-12-28T13:06:03Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "3d3f064baa22e6a0a744759f6a0f98a05110d783c0525ab0c71a7d7bca81fb56",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.041825084560966376,
+    "val_mae_ev": 0.041825084560966376,
+    "status": "ok",
+    "train_wall_time_s": 1237.8663656839635,
+    "peak_memory_gb": 11.998329162597656,
+    "invariance_tests_passed": true,
+    "model_family": "LocalMB-KRR-Nystrom",
+    "notes": "cand_001: 2-body(200d)+3-body 2D-radial/10-angle(3150d) local atomic descriptors; per-element RMS+median-block scaling; multi-scale Gaussian local kernel (0.8 & 2.5 median d2); FPS inducing (H3200,C4200,N1600,O1600,F500); Nystr\u00f6m molecular sum features + ridge with 6% internal holdout lambda selection (lambda grid 0.1..1e7).",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track3_formal_001",
+    "parent_submission_id": null,
+    "mode": "formal",
+    "val_mae_ev": 0.041825084560966376,
+    "cv_mae_ev": 0.041825084560966376,
+    "cv_rmse_ev": 0.06515228154354798,
+    "fold_mae_ev": [
+      0.04160902215684662,
+      0.042615272065995094,
+      0.04137995568828694,
+      0.04179732730522998,
+      0.04172384558847321
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 1237.8663656839635,
+    "inference_ms_per_1000": 1064.9591877715998,
+    "peak_memory_gb": 11.998329162597656,
+    "artifact_size_mb": 534.7426748275757,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track3_formal_006",
+    "parent_submission_id": "track3_formal_005",
+    "track": "track3",
+    "timestamp_utc": "2026-12-28T17:34:18Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "cbbc6b6244f8b0a2015f995bb725e0640cdcbc2cfb3f4a85db50d55aeb00fc02",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.02167019568481916,
+    "val_mae_ev": 0.02167019568481916,
+    "status": "ok",
+    "train_wall_time_s": 1685.5571402430069,
+    "peak_memory_gb": 24.962024688720703,
+    "invariance_tests_passed": true,
+    "model_family": "LocalBroad-GaussMatern-LinearRidge",
+    "notes": "cand_006: broad unwhitened local kernel features (Gaussian exp(-d2/(50*med_d)) + Matern-5/2 with denom 30*med_d; M~9900 FPS centers via 512-dim projection, pool_max 40k, alpha2=0.45, rms_floor=0.10) concatenated width 19800; rel_lambda selected on 8% internal holdout over logspace[-14,-5] (abs ~1e-12 rel, tiny regularization) + refinement; no K_MM whitening. Hypothesis: narrow local kernels (0.32/1.2*med_d) underfit smooth atomic energy variation; broad kernels + small ridge penalty sharply reduce CV MAE.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track3_formal_006",
+    "parent_submission_id": "track3_formal_005",
+    "mode": "formal",
+    "val_mae_ev": 0.02167019568481916,
+    "cv_mae_ev": 0.02167019568481916,
+    "cv_rmse_ev": 0.08826154029375441,
+    "fold_mae_ev": [
+      0.021198518725404885,
+      0.021390925622637752,
+      0.021464471330709466,
+      0.02119508765127963,
+      0.02310197509406407
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 1685.5571402430069,
+    "inference_ms_per_1000": 1739.9679933688865,
+    "peak_memory_gb": 24.962024688720703,
+    "artifact_size_mb": 253.31437034606932,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

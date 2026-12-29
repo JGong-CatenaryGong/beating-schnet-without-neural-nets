@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track2_formal_004",
+    "parent_submission_id": "track2_formal_003",
+    "track": "track2",
+    "timestamp_utc": "2026-12-28T18:29:01Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "8399bb236b14259b692067f2e02df8926a9ef8a7975c49cf6d5202c5405e3199",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.016587056647723634,
+    "val_mae_ev": 0.016587056647723634,
+    "status": "ok",
+    "train_wall_time_s": 3713.007761349203,
+    "peak_memory_gb": 34.269954681396484,
+    "invariance_tests_passed": true,
+    "model_family": "MultiScale-Linear-ACE-Ridge-Ensemble-12-BondCenters",
+    "notes": "Parent 003 (16.21 meV, RMSE 37.7 meV): 12-model ensemble keeping proven diverse niches and adding/upgrading long/medium cutoff members with bond-concentrated radial centers [0.9,3.4] A (r_min,r_max in meta) and moderate alpha (0.2-0.4 on high-dim members). Keep 003 residual clip [min-0.5,max+0.5] and 0.5*mean+0.5*trim1 aggregation.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track2_formal_004",
+    "parent_submission_id": "track2_formal_003",
+    "mode": "formal",
+    "val_mae_ev": 0.016587056647723634,
+    "cv_mae_ev": 0.016587056647723634,
+    "cv_rmse_ev": 0.0466740898599821,
+    "fold_mae_ev": [
+      0.01615596778937679,
+      0.01654834431111042,
+      0.017301552052563077,
+      0.016405657570898742,
+      0.01652376151466913
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 3713.007761349203,
+    "inference_ms_per_1000": 1369.0938004795514,
+    "peak_memory_gb": 34.269954681396484,
+    "artifact_size_mb": 6.792045593261719,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

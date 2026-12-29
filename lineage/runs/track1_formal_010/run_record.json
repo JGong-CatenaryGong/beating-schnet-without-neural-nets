@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track1_formal_010",
+    "parent_submission_id": "track1_formal_009",
+    "track": "track1",
+    "timestamp_utc": "2026-12-29T06:41:03Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "06544fad8315b43076d71a6da6367f2955e5add701f62cb948e381845bd2d029",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.010120156188109429,
+    "val_mae_ev": 0.010120156188109429,
+    "status": "ok",
+    "train_wall_time_s": 3739.9819065409247,
+    "peak_memory_gb": 30.47909164428711,
+    "invariance_tests_passed": true,
+    "model_family": "PCA-compressed 2+3body atomic Gaussian SoR KRR (64+1024 PCs), M=57k (60% FPS), LU ridge with residual stability guard",
+    "notes": "cand_010: refinement of best formal_009 (10.186 meV) on identical LU+residual-stability-guard engine. Two mild changes: angular PCA dimension raised from 768 to 1024 (reduces PCA subspace truncation error toward full-D metric; radial k_rad=64 already verified lossless at 99.995% variance) and landmark M target raised modestly from 55k to 57,000 (m targets 15800/19950/9100/10500/1650, 60% FPS pool 60k, mult=1.0, reg=4e-7). Soft budget 850s prevents retries near budget; 64-row residual guard (<1e-8) with disk-backed in-place G restore ensures stability without Gram recomputation. Smoke static audit/invariance passed; 20k guard benchmark RSS 28.76GB, 1st-pass LU rel_res=1.6e-10. Formal run isolated (no local BLAS jobs).",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track1_formal_010",
+    "parent_submission_id": "track1_formal_009",
+    "mode": "formal",
+    "val_mae_ev": 0.010120156188109429,
+    "cv_mae_ev": 0.010120156188109429,
+    "cv_rmse_ev": 0.023881466796122044,
+    "fold_mae_ev": [
+      0.009997321847321253,
+      0.009999889490491506,
+      0.010331029184704396,
+      0.010064052434024034,
+      0.010208487984005957
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 3739.9819065409247,
+    "inference_ms_per_1000": 1167.8767702008395,
+    "peak_memory_gb": 30.47909164428711,
+    "artifact_size_mb": 484.7084129333496,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

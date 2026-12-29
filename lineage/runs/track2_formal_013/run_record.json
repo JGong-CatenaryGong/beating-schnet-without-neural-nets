@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track2_formal_013",
+    "parent_submission_id": "track2_formal_012",
+    "track": "track2",
+    "timestamp_utc": "2026-12-29T03:41:42Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "ba35fece9a49ad1950c67303056661b53a3d0601d92ca8c27fe54702f3b73408",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.010664553023703824,
+    "val_mae_ev": 0.010664553023703824,
+    "status": "ok",
+    "train_wall_time_s": 2152.5736054149456,
+    "peak_memory_gb": 20.328216552734375,
+    "invariance_tests_passed": true,
+    "model_family": "Dual-torsion concatenated models (OF+SH, RF+OW) mixed with single-torsion models in a Top-K ACE ensemble",
+    "notes": "cand_013: 10-member period-4 sequence [RF3000, D1(OF2000+SH2000), D2(RF2500+OW2500), OF3000] -> slots [RF,D1,D2,OF,RF,D1,D2,OW? no OF,RF,D1]. New 4th basis SH = outer Gaussian shell 3x3 pair products x central 4-rad x T_0..3 (cutoffs 1.85/1.62, 1.80/1.58). Dual-torsion slots concatenate two complementary Top-K torsion blocks (kt 4000 or 5000) in one ridge model. alpha_ace=0.08, alpha_tor=0.05, delta=0.03, n_irls=2, mean_w=0.85, soft budget 820s/min6. Local 25k/6k subset 012 pool 14.311 -> 13.919 meV (both split-halves improved 14.47->13.96, 14.15->13.88). Smoke invariance 0.0 eV, budget truncation verified.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track2_formal_013",
+    "parent_submission_id": "track2_formal_012",
+    "mode": "formal",
+    "val_mae_ev": 0.010664553023703824,
+    "cv_mae_ev": 0.010664553023703824,
+    "cv_rmse_ev": 0.026087802715183517,
+    "fold_mae_ev": [
+      0.010608819356353999,
+      0.010590994110454457,
+      0.010791755145989847,
+      0.010605688885808593,
+      0.010725507619912221
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 2152.5736054149456,
+    "inference_ms_per_1000": 442.2724460957134,
+    "peak_memory_gb": 20.328216552734375,
+    "artifact_size_mb": 9.49294662475586,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

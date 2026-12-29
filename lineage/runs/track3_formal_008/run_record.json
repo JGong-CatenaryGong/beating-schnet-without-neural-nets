@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track3_formal_008",
+    "parent_submission_id": "track3_formal_007",
+    "track": "track3",
+    "timestamp_utc": "2026-12-28T19:39:56Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "fbe647011c13775ffcb9d6c0ea4041f9a0b95c21f8b0d8d273ed4a160a0404af",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.018548146727496724,
+    "val_mae_ev": 0.018548146727496724,
+    "status": "ok",
+    "train_wall_time_s": 3109.565585833974,
+    "peak_memory_gb": 26.299560546875,
+    "invariance_tests_passed": true,
+    "model_family": "FineBasis-BroadGaussMatern-HuberIRLS-Ridge",
+    "notes": "cand_008: finer local many-body basis (2-body 32 fine bins [0.72,2.44] sigma 0.048 + 16 coarse [2.6,6.0] sigma 0.20 rcut 6.2; 3-body 8 radial centers [0.95..3.55] sigma 0.15-0.30 x 14 angle bins sigma 0.17 rcut 4.2 -> d=7800 vs 3350) + same broad Gaussian (dm=50*med_d) & Matern-5/2 (dm=30*med_d) features (width 19800) + Huber-IRLS ridge (deltas {0.012, 0.02}, 3 sel iters + 4 final iters on 100% train; F-order in-place dsyrk Grams; rel_lambda logspace[-14,-7] 15 pts on 8% holdout with delta=0 fallback). Local 30k->fold4: desc2 g5000+m3000 ridge 22.04 meV -> Huber 20.48 meV at delta 0.015 (vs desc1 22.06 meV Huber).",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track3_formal_008",
+    "parent_submission_id": "track3_formal_007",
+    "mode": "formal",
+    "val_mae_ev": 0.018548146727496724,
+    "cv_mae_ev": 0.018548146727496724,
+    "cv_rmse_ev": 0.04630761799604185,
+    "fold_mae_ev": [
+      0.018323691760957134,
+      0.018327097535327592,
+      0.018622696955514672,
+      0.018223474063215773,
+      0.01924377332246846
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 3109.565585833974,
+    "inference_ms_per_1000": 1644.8766626707986,
+    "peak_memory_gb": 26.299560546875,
+    "artifact_size_mb": 589.5976198196411,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track1_formal_003",
+    "parent_submission_id": "track1_formal_002",
+    "track": "track1",
+    "timestamp_utc": "2026-12-28T16:28:05Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "114fd736004d277430f63c2d7658a399120543cec751f89ff95f7d9bcf915bf5",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.011924417090434916,
+    "val_mae_ev": 0.011924417090434916,
+    "status": "ok",
+    "train_wall_time_s": 3346.0067279571667,
+    "peak_memory_gb": 24.778976440429688,
+    "invariance_tests_passed": true,
+    "model_family": "sparse-atomic-rbf-krr-fps-mixed-lm",
+    "notes": "Scale atomic landmarks from ~30.8k to ~41.5k (11500/14500/6700/7500/1300) and mix 30% FPS-selected + 70% random landmarks per element for better rare-environment coverage (3% F pool from all F-molecules). Same rc=3.2 local D=5540 basis, mult=1.0, reg=5e-7, streaming Gram + in-place LAPACK Cholesky. Local 30k screening: FPS mix cut MAE 18.6->17.4 meV at fixed M. Smoke invariance 3.6e-12 eV.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track1_formal_003",
+    "parent_submission_id": "track1_formal_002",
+    "mode": "formal",
+    "val_mae_ev": 0.011924417090434916,
+    "cv_mae_ev": 0.011924417090434916,
+    "cv_rmse_ev": 0.024688243294800155,
+    "fold_mae_ev": [
+      0.011915564351597805,
+      0.011714360336367484,
+      0.012138911739385779,
+      0.0118240005822002,
+      0.012029248442623316
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 3346.0067279571667,
+    "inference_ms_per_1000": 3858.0547348495656,
+    "peak_memory_gb": 24.778976440429688,
+    "artifact_size_mb": 1754.3953304290771,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

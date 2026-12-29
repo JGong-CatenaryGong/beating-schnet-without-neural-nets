@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track2_formal_017",
+    "parent_submission_id": "track2_formal_016",
+    "track": "track2",
+    "timestamp_utc": "2026-12-29T07:56:15Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "712508528afacfbc881f1436eb833aae263d16cb12b9c8e068cbfec8c09b1966",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.010177640389245953,
+    "val_mae_ev": 0.010177640389245953,
+    "status": "ok",
+    "train_wall_time_s": 1752.135504168924,
+    "peak_memory_gb": 20.336639404296875,
+    "invariance_tests_passed": true,
+    "model_family": "Cross-paired multi-torsion block linear ensemble (ACE x BO/IM/outer/shell)",
+    "notes": "cand_017: cross-paired 10-member pool breaking fixed ACE-slot-to-torsion-block pairing (selected on fold0 subset, verified untouched fold2). Pairs: (ACEk8,A),(ACEk1,T1),(ACEk2,BO15+OW20+IM1k),(ACEk3,BO20+OW15+IM2_1.5k),(ACEk4,D3),(ACEk5,T1),(ACEk4,BO15+OF20+IM1k),(ACEk7,T2),(ACEk8,D3),(ACEk5,BO15+OF15+IM1k). New modes BO1500, IM2_15 (wide improper 2.15/1.80 Top-1500), OF2000. mean_w=0.85, alpha_ace=0.08 alpha_tor=0.05 delta=0.03 N_IRLS=2, residual clip unchanged, soft budget 820s. Local 25k/6k: f0 13.251/28.22->12.805/27.15, f2 13.263/29.88->12.794/28.89; all contiguous and interleaved subset halves improve in MAE and RMSE on both folds.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track2_formal_017",
+    "parent_submission_id": "track2_formal_016",
+    "mode": "formal",
+    "val_mae_ev": 0.010177640389245953,
+    "cv_mae_ev": 0.010177640389245953,
+    "cv_rmse_ev": 0.024325735991849676,
+    "fold_mae_ev": [
+      0.009979754911036061,
+      0.010020440198080826,
+      0.010311280847784472,
+      0.010263844970436557,
+      0.01031288101889185
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 1752.135504168924,
+    "inference_ms_per_1000": 405.66905847762644,
+    "peak_memory_gb": 20.336639404296875,
+    "artifact_size_mb": 13.819150924682617,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

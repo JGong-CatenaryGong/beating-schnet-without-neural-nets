@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track2_formal_016",
+    "parent_submission_id": "track2_formal_015",
+    "track": "track2",
+    "timestamp_utc": "2026-12-29T06:52:08Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "23e2a8bdd50a27e399e52806ad7c003f50ae10ed417b24be958dee4de34c2f7e",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.010386134088901664,
+    "val_mae_ev": 0.010386134088901664,
+    "status": "ok",
+    "train_wall_time_s": 2018.111623329576,
+    "peak_memory_gb": 19.60503387451172,
+    "invariance_tests_passed": true,
+    "model_family": "Multi-torsion block linear ensemble with improper and narrow bond-order torsion",
+    "notes": "cand_016: from best-MAE 015 pool, replace T2 slots k3,k7 with A=BO2000 (narrow central bond Gaussians centers 1.20/1.33/1.42/1.52 sigma=0.05 coupled to outer lengths/angles x T_0..4) + OW1500 + IM1000 (improper/out-of-plane basis: central species x 35 neighbor species multisets, symmetric angle polys + Gram determinant planar-nonplanarity measure x 3 mean-radial shells). mean_w 0.75->0.85; alpha_ace=0.08 alpha_tor=0.05 delta=0.03 N_IRLS=2; soft budget 820s. Local 25k/6k subsets: fold0 MAE 13.477->13.251 RMSE 28.639->28.216; fold2 MAE 13.437->13.263 RMSE 30.148->29.879; both fold halves improve.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track2_formal_016",
+    "parent_submission_id": "track2_formal_015",
+    "mode": "formal",
+    "val_mae_ev": 0.010386134088901664,
+    "cv_mae_ev": 0.010386134088901664,
+    "cv_rmse_ev": 0.025596431140432536,
+    "fold_mae_ev": [
+      0.010184247712361443,
+      0.010255704615656239,
+      0.010510587425483019,
+      0.010466581390385926,
+      0.010513549300621695
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 2018.111623329576,
+    "inference_ms_per_1000": 420.0499166760149,
+    "peak_memory_gb": 19.60503387451172,
+    "artifact_size_mb": 12.597394943237305,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track3_formal_015",
+    "parent_submission_id": "track3_formal_014",
+    "track": "track3",
+    "timestamp_utc": "2026-12-29T09:56:34Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "ffa575d281545ba9fef4d8faafa42a419265813565db51a1e6739c566e35eaea",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.014672653722397377,
+    "val_mae_ev": 0.014672653722397377,
+    "status": "ok",
+    "train_wall_time_s": 4139.6521683388855,
+    "peak_memory_gb": 20.897281646728516,
+    "invariance_tests_passed": true,
+    "model_family": "FixedMatern-Gauss-ExactFPS-FRealloc-HuberRLValley-IRLS-SoftBudget",
+    "notes": "014 exact single-variable refinement: tighten Huber rel_lambda candidate grid from {3.5e-13,5.5e-13,8e-13} to valley-floor {3e-13,4.5e-13,6e-13} (local valley bottom 3.5-4.5e-13 MAE 18.83 vs 8e-13 shoulder ~18.9; delta 0.014 confirmed optimal). Keeps exact10k FPS, F0 reallocation, s_m=0.45, cap0.15, 890s soft budget.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track3_formal_015",
+    "parent_submission_id": "track3_formal_014",
+    "mode": "formal",
+    "val_mae_ev": 0.014672653722397377,
+    "cv_mae_ev": 0.014672653722397377,
+    "cv_rmse_ev": 0.03332780397157649,
+    "fold_mae_ev": [
+      0.014583311434111394,
+      0.014472174588899125,
+      0.015088256438716243,
+      0.014493827747922485,
+      0.014725698402337646
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 4139.6521683388855,
+    "inference_ms_per_1000": 1798.479941509156,
+    "peak_memory_gb": 20.897281646728516,
+    "artifact_size_mb": 595.5501585006714,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

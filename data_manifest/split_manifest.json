@@ -1,0 +1,61 @@
+{
+  "protocol_version": "route-b-v1",
+  "public_split_npz_sha256": "8bb1c1248dc09e6e5f0eb7199cc98f861d55b749d7b4e063548b95728b1f5cfd",
+  "public_best_model_sha256": "ca567abbd43b5d0740a558d708761e232cf6d5e732f3ec498bc608e67105c62d",
+  "public_args_json": {
+    "batch_size": 100,
+    "checkpoint_interval": 1,
+    "cuda": true,
+    "cutoff": 10.0,
+    "cutoff_function": "cosine",
+    "datapath": "/tmp/stefaah94/qm9_energy_U0.98111.1/data/qm9.db",
+    "dataset": "qm9",
+    "dbpath": "db_path",
+    "features": 128,
+    "interactions": 6,
+    "keep_n_checkpoints": 3,
+    "log_every_n_epochs": 1,
+    "logger": "csv",
+    "lr": 0.0001,
+    "lr_decay": 0.8,
+    "lr_min": 1e-06,
+    "lr_patience": 25,
+    "max_epochs": 100000,
+    "max_steps": null,
+    "mode": "train",
+    "model": "schnet",
+    "modelpath": "/home/stefaah94/benchmark/qm9_energy_U0",
+    "n_epochs": 10000,
+    "num_gaussians": 50,
+    "overwrite": false,
+    "parallel": false,
+    "property": "energy_U0",
+    "remove_uncharacterized": true,
+    "seed": null,
+    "split": [
+      100000,
+      10000
+    ],
+    "split_path": null
+  },
+  "counts": {
+    "train": 97703,
+    "val": 9748,
+    "test": 23380,
+    "total": 130831
+  },
+  "cv": {
+    "n_folds": 5,
+    "seed": 20261228
+  },
+  "train_pack_path": "search/shared_data/train_molecules.npz",
+  "train_pack_sha256": "613ace93620ce3da703916778986fce271f8d400fef101bf916d2e98e9e9af35",
+  "train_pack_sha256_file": "data_manifest/train_pack.sha256",
+  "encrypted_eval_bundle": "frozen_data/eval_bundle.enc",
+  "encrypted_eval_bundle_sha256": "34c17b44c9d038c36d5a67dea09e801f5d2c16da569284a4cc89bd470647297f",
+  "encryption": "AES-256-GCM, 12-byte nonce prepended, aad='route-b-eval-bundle-v1'",
+  "key_custody_note": "Key temporarily in key_handover/EVAL_KEY.hex. Move off-machine and delete local copy BEFORE Stage 3 / formal HL search.",
+  "public_schnet_val_mae_ev": 0.011182241416091733,
+  "public_schnet_val_rmse_ev": 0.021602452516224425,
+  "target_test_predictions_sealed_in_bundle": true
+}

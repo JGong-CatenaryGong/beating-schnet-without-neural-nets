@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+title: "Beating Classic SchNet Without Neural Networks: Autonomous Program Search (Heuristic Learning) on QM9 U0"
+message: "If you use this software, please cite it using these metadata."
+type: software
+authors:
+  - given-names: "[GivenName]"
+    family-names: "[FamilyName]"
+date-released: "2026-12-29"
+license: LicenseRef-MITNC-1.1
+repository-code: "https://github.com/[YOUR_GITHUB_USERNAME]/beating-schnet-without-neural-nets"
+keywords:
+  - heuristic learning
+  - non-neural molecular machine learning
+  - quantum chemistry
+  - QM9
+  - kernel ridge regression
+  - coding agents

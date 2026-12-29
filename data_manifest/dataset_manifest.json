@@ -1,0 +1,31 @@
+{
+  "dataset": "QM9 (B3LYP/6-31G(2df,p)) characterized subset",
+  "num_rows": 130831,
+  "storage_db": "data/raw/qm9.db",
+  "db_sha256": "58b33b572f81f5ab2d1cb6e55f806911fc52a3d366b7d736d876181ab2cffa24",
+  "row_to_original_index_sha256": "7275e3e7c5cc858ff3ceaa15895fd17b7b327e042f97852e09565604e8b87669",
+  "raw_index_convention": "0-based index i in 0..133884 corresponding to file dsgdb9nsd_{i+1:06d}.xyz / gdb_{i+1}",
+  "u0_storage_unit": "Ha",
+  "u0_export_unit": "eV",
+  "ha_to_ev_factor_schnetpack": 27.211386024367243,
+  "coordinates_source": "gdb9.sdf (4 decimal places in Angstrom, exact decimal values in float64)",
+  "source_archives": {
+    "deepchem_qm9.zip": {
+      "url": "https://deepchemdata.s3-us-west-1.amazonaws.com/datasets/molnet_publish/qm9.zip",
+      "sha256": "f11d3f8ecc3097a72656a35c4847767852e6f346bf99a54619a1a3b6389ddc02"
+    },
+    "pyg_qm9_v3.zip": {
+      "url": "https://data.pyg.org/datasets/qm9_v3.zip",
+      "sha256": "21feb47bd6bd8fb4afb8644a354a983f5c4ed25a0cdc79781da2f82c7026bc07"
+    }
+  },
+  "crosscheck_vs_pyg": {
+    "max_abs_pos_diff_angstrom": 4.760742182696731e-07,
+    "max_abs_u0_diff_ev_vs_pyg_float32": 0.0017201088994625024
+  },
+  "u0_ev_min_max_median": [
+    -19444.3873485546,
+    -1101.4877900833399,
+    -11341.935957704805
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track3_formal_004",
+    "parent_submission_id": "track3_formal_003",
+    "track": "track3",
+    "timestamp_utc": "2026-12-28T14:30:42Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "76dd171e548404b21324c4d50b7ce8fa597b340195c64b2568f85b19a208811b",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.03104452812533614,
+    "val_mae_ev": 0.03104452812533614,
+    "status": "ok",
+    "train_wall_time_s": 1568.253125899937,
+    "peak_memory_gb": 22.111793518066406,
+    "invariance_tests_passed": true,
+    "model_family": "LocalMB-KRR-UnwhitenedDual",
+    "notes": "cand_004: scale unwhitened dual-scale local kernel ridge capacity: m_centers=[2300,4100,1500,1500,500] (~20k feature width), denom_sharp=0.32 denom_med=1.2, RMS floor 0.10, alpha2=0.45, 8% holdout, rel_lambda logspace(-8,-1.5,27), memory-lean two-pass Gram Cholesky.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track3_formal_004",
+    "parent_submission_id": "track3_formal_003",
+    "mode": "formal",
+    "val_mae_ev": 0.03104452812533614,
+    "cv_mae_ev": 0.03104452812533614,
+    "cv_rmse_ev": 0.05123684366334056,
+    "fold_mae_ev": [
+      0.03291315191389979,
+      0.030320341542312893,
+      0.031014167297043923,
+      0.03103400473663235,
+      0.029940975136791764
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 1568.253125899937,
+    "inference_ms_per_1000": 851.6037750947982,
+    "peak_memory_gb": 22.111793518066406,
+    "artifact_size_mb": 253.3143793106079,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

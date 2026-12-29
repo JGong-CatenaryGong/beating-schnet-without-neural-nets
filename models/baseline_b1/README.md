@@ -1,0 +1,3 @@
+# Baseline B1 source (FCHL + Nyström KRR)
+
+B1 uses `qml` 0.4.0.27 FCHL descriptors (compiled Fortran extension), so `predict.py` here is a wrapper originally configured for our host environment. Its frozen hyperparameters and freeze metadata are in `models/baseline_b0/../` manifest docs (`docs/g2_baselines_report.md`). To run B1 on your own machine, build `qml==0.4.0.27` (sdist sha256 `87ed611c214cf84bded1513243a03a00964578ad611306bbd42c673f88f5bb02`) in a non-torch Python 3.11 environment and adapt `predict.py` interpreter paths. Its frozen pre-fitted `model.npz` (SHA-256 `a1b326c3e073a67796f2a15a5a80b8031d5824d1e3b50e58a9bd1921d00d5dcb`) is attached to the GitHub Release. B1 is not part of the pre-specified HL-vs-SchNet primary comparison.

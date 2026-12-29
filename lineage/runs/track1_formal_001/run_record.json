@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track1_formal_001",
+    "parent_submission_id": null,
+    "track": "track1",
+    "timestamp_utc": "2026-12-28T13:22:13Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "1bd1424faeddb0d2b131ded4db9ae11c542276104b8df7bd07b0c8bd9576203a",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.02566034013630395,
+    "val_mae_ev": 0.02566034013630395,
+    "status": "ok",
+    "train_wall_time_s": 480.7241043560207,
+    "peak_memory_gb": 11.48366928100586,
+    "invariance_tests_passed": true,
+    "model_family": "sparse-atomic-rbf-krr-3body",
+    "notes": "Initial sparse additive atomic Gaussian kernel ridge: per-atom 2-body radial + 3D (rmin,rmax,cos) 3-body Gaussian basis (D=6630), M~11.8k random atomic landmarks, per-element median L2 kernel width mult=2.15, Cholesky ridge reg=5e-6; fold0 local guard MAE=0.02598 eV.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track1_formal_001",
+    "parent_submission_id": null,
+    "mode": "formal",
+    "val_mae_ev": 0.02566034013630395,
+    "cv_mae_ev": 0.02566034013630395,
+    "cv_rmse_ev": 0.04056264792909028,
+    "fold_mae_ev": [
+      0.025979052950417785,
+      0.025726228748234072,
+      0.02534043310757026,
+      0.025525178091123996,
+      0.02573080778417365
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 480.7241043560207,
+    "inference_ms_per_1000": 1194.450608254707,
+    "peak_memory_gb": 11.48366928100586,
+    "artifact_size_mb": 596.9727239608765,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

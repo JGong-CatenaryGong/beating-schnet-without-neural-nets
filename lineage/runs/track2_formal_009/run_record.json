@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track2_formal_009",
+    "parent_submission_id": "track2_formal_008",
+    "track": "track2",
+    "timestamp_utc": "2026-12-29T00:02:32Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "44b4f00cd7b4eeda3f40a4476a4c26b24af601c20a1eb2589300b830a93f5c4f",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.01262099085969454,
+    "val_mae_ev": 0.01262099085969454,
+    "status": "ok",
+    "train_wall_time_s": 1797.9801151377615,
+    "peak_memory_gb": 17.50283432006836,
+    "invariance_tests_passed": true,
+    "model_family": "dual-scale-torsion-ACE-Huber-ensemble-softbudget",
+    "notes": "Branch from formal_008 (CV 12.828 meV). Dual-scale torsion diversity within the same 10-member pool: even slots use flat-top bond cutoffs (rc_c=1.85 flat_c=1.62 rc_n=1.80 flat_n=1.58, full weight on covalent bonds instead of cosine suppression) and odd slots keep 008 cosine cutoffs (rc_c=2.05 rc_n=1.95), each with Top-3000 pilot-sd torsion cols and Top-K ACE (same K_ACE/alpha=0.08/delta=0.04/2 IRLS as 008), mean_w=0.75 (0.75 mean+0.25 trim1), residual clip as 003. Local 25k subset: 10-member interleaved pool MAE 16.456 vs 008-pool 16.867 (-0.41 meV), approaching 20-model blend 16.39. Built-in soft wall-clock budget 820s/fold (min 6 members + optional 2nd IRLS guard) and outer timeout 1500s per lead guidance. Smoke tests for full and budgeted paths passed.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track2_formal_009",
+    "parent_submission_id": "track2_formal_008",
+    "mode": "formal",
+    "val_mae_ev": 0.01262099085969454,
+    "cv_mae_ev": 0.01262099085969454,
+    "cv_rmse_ev": 0.03425075430920277,
+    "fold_mae_ev": [
+      0.012464458584980683,
+      0.012528680420166558,
+      0.012896658266409912,
+      0.012584036078701878,
+      0.012631120948213663
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 1797.9801151377615,
+    "inference_ms_per_1000": 419.0522450199155,
+    "peak_memory_gb": 17.50283432006836,
+    "artifact_size_mb": 4.288639068603516,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

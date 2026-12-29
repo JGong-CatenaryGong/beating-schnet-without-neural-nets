@@ -1,0 +1,446 @@
+{
+  "generated_at": "2026-12-29T14:35:01.912Z",
+  "formal_start_utc": "2026-12-28T13:06:03.000Z",
+  "tracks": {
+    "track1": {
+      "target_round": "track1_formal_014",
+      "cutoff_utc": "2026-12-29T13:37:13.871Z",
+      "cutoff_iso_utc": "2026-12-29T13:37:13ZZ",
+      "best_cv_mae_at_target": 0.009374608375631924,
+      "wall_hours_since_first_formal_start": 24.52,
+      "aggregate_formal_subagents": {
+        "sessions_started_before_cutoff": 3,
+        "llm_calls_or_steps": 368,
+        "distinct_turns_sum": 3,
+        "tool_calls": 575,
+        "inputTokens": 1000334,
+        "outputTokens": 765941,
+        "cacheReadTokens": 79490314,
+        "totalTokens": 81256589,
+        "nonCachedTokens": 1766275
+      },
+      "lead_shared_orchestration_window": {
+        "llm_calls_or_steps": 99,
+        "distinct_turns": 28,
+        "tool_calls": 110,
+        "user_messages_included": 54,
+        "inputTokens": 7155312,
+        "outputTokens": 181350,
+        "cacheReadTokens": 55308975,
+        "totalTokens": 62645637,
+        "cacheWriteOrOtherTokens": 0,
+        "nonCachedTokens": 7336662
+      },
+      "per_session": [
+        {
+          "label": "Formal HL track 1 batch 1",
+          "model": "k3.2-flash",
+          "created_utc": "2026-12-28T12:21:00.187Z",
+          "started_after_prev_cutoff_note": "",
+          "events_before_cutoff": {
+            "llm_calls_or_steps": 107,
+            "distinct_turns": 1,
+            "tool_calls": 213,
+            "user_messages_included": 43,
+            "inputTokens": 311322,
+            "outputTokens": 235860,
+            "cacheReadTokens": 19525619,
+            "totalTokens": 20072801,
+            "cacheWriteOrOtherTokens": 0,
+            "nonCachedTokens": 547182
+          },
+          "full_session_tokens_if_finished": {
+            "totalTokens": 20072801,
+            "nonCachedTokens": 547182,
+            "steps": 107
+          },
+          "session_finished_before_cutoff": true
+        },
+        {
+          "label": "Formal HL track 1 batch 2",
+          "model": "k3.2-flash",
+          "created_utc": "2026-12-28T19:48:50.596Z",
+          "started_after_prev_cutoff_note": "",
+          "events_before_cutoff": {
+            "llm_calls_or_steps": 167,
+            "distinct_turns": 1,
+            "tool_calls": 215,
+            "user_messages_included": 62,
+            "inputTokens": 439872,
+            "outputTokens": 343659,
+            "cacheReadTokens": 45457815,
+            "totalTokens": 46241346,
+            "cacheWriteOrOtherTokens": 0,
+            "nonCachedTokens": 783531
+          },
+          "full_session_tokens_if_finished": {
+            "totalTokens": 46241346,
+            "nonCachedTokens": 783531,
+            "steps": 167
+          },
+          "session_finished_before_cutoff": true
+        },
+        {
+          "label": "Formal HL track 1 batch 3",
+          "model": "k3.2-flash",
+          "created_utc": "2026-12-29T06:42:03.545Z",
+          "started_after_prev_cutoff_note": "",
+          "events_before_cutoff": {
+            "llm_calls_or_steps": 94,
+            "distinct_turns": 1,
+            "tool_calls": 147,
+            "user_messages_included": 38,
+            "inputTokens": 249140,
+            "outputTokens": 186422,
+            "cacheReadTokens": 14506880,
+            "totalTokens": 14942442,
+            "cacheWriteOrOtherTokens": 0,
+            "nonCachedTokens": 435562
+          },
+          "full_session_tokens_if_finished": {
+            "totalTokens": 17694431,
+            "nonCachedTokens": 475743,
+            "steps": 104
+          },
+          "session_finished_before_cutoff": false
+        }
+      ],
+      "recorded_formal_rounds_included": 14,
+      "formal_status_ok_count": 13,
+      "formal_status_failed_count": 1,
+      "outer_cumulative_train_wall_hours": 12.16
+    },
+    "track2": {
+      "target_round": "track2_formal_022",
+      "cutoff_utc": "2026-12-29T13:37:15.243Z",
+      "cutoff_iso_utc": "2026-12-29T13:37:15ZZ",
+      "best_cv_mae_at_target": 0.009813410855376356,
+      "wall_hours_since_first_formal_start": 24.52,
+      "aggregate_formal_subagents": {
+        "sessions_started_before_cutoff": 5,
+        "llm_calls_or_steps": 525,
+        "distinct_turns_sum": 5,
+        "tool_calls": 768,
+        "inputTokens": 1417940,
+        "outputTokens": 931319,
+        "cacheReadTokens": 97053694,
+        "totalTokens": 99402953,
+        "nonCachedTokens": 2349259
+      },
+      "lead_shared_orchestration_window": {
+        "llm_calls_or_steps": 99,
+        "distinct_turns": 28,
+        "tool_calls": 110,
+        "user_messages_included": 54,
+        "inputTokens": 7155312,
+        "outputTokens": 181350,
+        "cacheReadTokens": 55308975,
+        "totalTokens": 62645637,
+        "cacheWriteOrOtherTokens": 0,
+        "nonCachedTokens": 7336662
+      },
+      "per_session": [
+        {
+          "label": "Formal HL track 2 batch 1",
+          "model": "k3.2-flash",
+          "created_utc": "2026-12-28T12:21:00.188Z",
+          "started_after_prev_cutoff_note": "",
+          "events_before_cutoff": {
+            "llm_calls_or_steps": 168,
+            "distinct_turns": 1,
+            "tool_calls": 221,
+            "user_messages_included": 39,
+            "inputTokens": 407052,
+            "outputTokens": 302449,
+            "cacheReadTokens": 38323506,
+            "totalTokens": 39033007,
+            "cacheWriteOrOtherTokens": 0,
+            "nonCachedTokens": 709501
+          },
+          "full_session_tokens_if_finished": {
+            "totalTokens": 39033007,
+            "nonCachedTokens": 709501,
+            "steps": 168
+          },
+          "session_finished_before_cutoff": true
+        },
+        {
+          "label": "Formal HL track 2 batch 2",
+          "model": "k3.2-flash",
+          "created_utc": "2026-12-28T19:29:52.773Z",
+          "started_after_prev_cutoff_note": "",
+          "events_before_cutoff": {
+            "llm_calls_or_steps": 141,
+            "distinct_turns": 1,
+            "tool_calls": 226,
+            "user_messages_included": 33,
+            "inputTokens": 349007,
+            "outputTokens": 244512,
+            "cacheReadTokens": 27514799,
+            "totalTokens": 28108318,
+            "cacheWriteOrOtherTokens": 0,
+            "nonCachedTokens": 593519
+          },
+          "full_session_tokens_if_finished": {
+            "totalTokens": 28108318,
+            "nonCachedTokens": 593519,
+            "steps": 141
+          },
+          "session_finished_before_cutoff": true
+        },
+        {
+          "label": "Formal HL track 2 batch 3",
+          "model": "k3.2-flash",
+          "created_utc": "2026-12-29T00:46:17.949Z",
+          "started_after_prev_cutoff_note": "",
+          "events_before_cutoff": {
+            "llm_calls_or_steps": 82,
+            "distinct_turns": 1,
+            "tool_calls": 115,
+            "user_messages_included": 28,
+            "inputTokens": 213913,
+            "outputTokens": 140856,
+            "cacheReadTokens": 10369169,
+            "totalTokens": 10723938,
+            "cacheWriteOrOtherTokens": 0,
+            "nonCachedTokens": 354769
+          },
+          "full_session_tokens_if_finished": {
+            "totalTokens": 10723938,
+            "nonCachedTokens": 354769,
+            "steps": 82
+          },
+          "session_finished_before_cutoff": true
+        },
+        {
+          "label": "Formal HL track 2 batch 4",
+          "model": "k3.2-flash",
+          "created_utc": "2026-12-29T05:40:32.641Z",
+          "started_after_prev_cutoff_note": "",
+          "events_before_cutoff": {
+            "llm_calls_or_steps": 89,
+            "distinct_turns": 1,
+            "tool_calls": 122,
+            "user_messages_included": 33,
+            "inputTokens": 278413,
+            "outputTokens": 164810,
+            "cacheReadTokens": 15365768,
+            "totalTokens": 15808991,
+            "cacheWriteOrOtherTokens": 0,
+            "nonCachedTokens": 443223
+          },
+          "full_session_tokens_if_finished": {
+            "totalTokens": 15808991,
+            "nonCachedTokens": 443223,
+            "steps": 89
+          },
+          "session_finished_before_cutoff": true
+        },
+        {
+          "label": "Formal HL track 2 batch 5",
+          "model": "k3.2-flash",
+          "created_utc": "2026-12-29T11:39:54.262Z",
+          "started_after_prev_cutoff_note": "",
+          "events_before_cutoff": {
+            "llm_calls_or_steps": 45,
+            "distinct_turns": 1,
+            "tool_calls": 84,
+            "user_messages_included": 13,
+            "inputTokens": 169555,
+            "outputTokens": 78692,
+            "cacheReadTokens": 5480452,
+            "totalTokens": 5728699,
+            "cacheWriteOrOtherTokens": 0,
+            "nonCachedTokens": 248247
+          },
+          "full_session_tokens_if_finished": {
+            "totalTokens": 9441301,
+            "nonCachedTokens": 345222,
+            "steps": 63
+          },
+          "session_finished_before_cutoff": false
+        }
+      ],
+      "recorded_formal_rounds_included": 22,
+      "formal_status_ok_count": 21,
+      "formal_status_failed_count": 1,
+      "outer_cumulative_train_wall_hours": 12.81
+    },
+    "track3": {
+      "target_round": "track3_formal_016",
+      "cutoff_utc": "2026-12-29T11:58:39.506Z",
+      "cutoff_iso_utc": "2026-12-29T11:58:39ZZ",
+      "best_cv_mae_at_target": 0.014672653722397377,
+      "wall_hours_since_first_formal_start": 22.877,
+      "aggregate_formal_subagents": {
+        "sessions_started_before_cutoff": 4,
+        "llm_calls_or_steps": 437,
+        "distinct_turns_sum": 4,
+        "tool_calls": 709,
+        "inputTokens": 1728868,
+        "outputTokens": 730643,
+        "cacheReadTokens": 82591446,
+        "totalTokens": 85050957,
+        "nonCachedTokens": 2459511
+      },
+      "lead_shared_orchestration_window": {
+        "llm_calls_or_steps": 96,
+        "distinct_turns": 27,
+        "tool_calls": 107,
+        "user_messages_included": 52,
+        "inputTokens": 7020724,
+        "outputTokens": 179108,
+        "cacheReadTokens": 53176244,
+        "totalTokens": 60376076,
+        "cacheWriteOrOtherTokens": 0,
+        "nonCachedTokens": 7199832
+      },
+      "per_session": [
+        {
+          "label": "Formal HL track 3 batch 1",
+          "model": "k3.2-flash",
+          "created_utc": "2026-12-28T12:21:00.188Z",
+          "started_after_prev_cutoff_note": "",
+          "events_before_cutoff": {
+            "llm_calls_or_steps": 83,
+            "distinct_turns": 1,
+            "tool_calls": 130,
+            "user_messages_included": 19,
+            "inputTokens": 241322,
+            "outputTokens": 191348,
+            "cacheReadTokens": 12243757,
+            "totalTokens": 12676427,
+            "cacheWriteOrOtherTokens": 0,
+            "nonCachedTokens": 432670
+          },
+          "full_session_tokens_if_finished": {
+            "totalTokens": 12676427,
+            "nonCachedTokens": 432670,
+            "steps": 83
+          },
+          "session_finished_before_cutoff": true
+        },
+        {
+          "label": "Formal HL track 3 batch 2",
+          "model": "k3.2-flash",
+          "created_utc": "2026-12-28T15:21:05.383Z",
+          "started_after_prev_cutoff_note": "",
+          "events_before_cutoff": {
+            "llm_calls_or_steps": 137,
+            "distinct_turns": 1,
+            "tool_calls": 254,
+            "user_messages_included": 41,
+            "inputTokens": 976902,
+            "outputTokens": 241148,
+            "cacheReadTokens": 27563454,
+            "totalTokens": 28781504,
+            "cacheWriteOrOtherTokens": 0,
+            "nonCachedTokens": 1218050
+          },
+          "full_session_tokens_if_finished": {
+            "totalTokens": 28781504,
+            "nonCachedTokens": 1218050,
+            "steps": 137
+          },
+          "session_finished_before_cutoff": true
+        },
+        {
+          "label": "Formal HL track 3 batch 3",
+          "model": "k3.2-flash",
+          "created_utc": "2026-12-28T22:53:17.940Z",
+          "started_after_prev_cutoff_note": "",
+          "events_before_cutoff": {
+            "llm_calls_or_steps": 168,
+            "distinct_turns": 1,
+            "tool_calls": 249,
+            "user_messages_included": 59,
+            "inputTokens": 346936,
+            "outputTokens": 226931,
+            "cacheReadTokens": 37189502,
+            "totalTokens": 37763369,
+            "cacheWriteOrOtherTokens": 0,
+            "nonCachedTokens": 573867
+          },
+          "full_session_tokens_if_finished": {
+            "totalTokens": 37763369,
+            "nonCachedTokens": 573867,
+            "steps": 168
+          },
+          "session_finished_before_cutoff": true
+        },
+        {
+          "label": "Formal HL track 3 batch 4",
+          "model": "k3.2-flash",
+          "created_utc": "2026-12-29T09:57:42.061Z",
+          "started_after_prev_cutoff_note": "",
+          "events_before_cutoff": {
+            "llm_calls_or_steps": 49,
+            "distinct_turns": 1,
+            "tool_calls": 76,
+            "user_messages_included": 13,
+            "inputTokens": 163708,
+            "outputTokens": 71216,
+            "cacheReadTokens": 5594733,
+            "totalTokens": 5829657,
+            "cacheWriteOrOtherTokens": 0,
+            "nonCachedTokens": 234924
+          },
+          "full_session_tokens_if_finished": {
+            "totalTokens": 10983744,
+            "nonCachedTokens": 310389,
+            "steps": 75
+          },
+          "session_finished_before_cutoff": false
+        }
+      ],
+      "recorded_formal_rounds_included": 16,
+      "formal_status_ok_count": 15,
+      "formal_status_failed_count": 1,
+      "outer_cumulative_train_wall_hours": 12.38
+    }
+  },
+  "pilots": [
+    {
+      "label": "HL pilot track 2 coding search",
+      "model": "k3.2-flash",
+      "llm_calls_or_steps": 50,
+      "distinct_turns": 1,
+      "tool_calls": 79,
+      "user_messages_included": 11,
+      "inputTokens": 156702,
+      "outputTokens": 127393,
+      "cacheReadTokens": 4369282,
+      "totalTokens": 4653377,
+      "cacheWriteOrOtherTokens": 0,
+      "nonCachedTokens": 284095
+    },
+    {
+      "label": "HL pilot track 1 coding search",
+      "model": "k3.2-flash",
+      "llm_calls_or_steps": 63,
+      "distinct_turns": 1,
+      "tool_calls": 110,
+      "user_messages_included": 13,
+      "inputTokens": 180974,
+      "outputTokens": 127263,
+      "cacheReadTokens": 6623450,
+      "totalTokens": 6931687,
+      "cacheWriteOrOtherTokens": 0,
+      "nonCachedTokens": 308237
+    },
+    {
+      "label": "HL pilot track 3 coding search",
+      "model": "k3.2-flash",
+      "llm_calls_or_steps": 63,
+      "distinct_turns": 1,
+      "tool_calls": 88,
+      "user_messages_included": 10,
+      "inputTokens": 134331,
+      "outputTokens": 94605,
+      "cacheReadTokens": 5370600,
+      "totalTokens": 5599536,
+      "cacheWriteOrOtherTokens": 0,
+      "nonCachedTokens": 228936
+    }
+  ]
+}

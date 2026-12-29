@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track2_formal_022",
+    "parent_submission_id": "track2_formal_021",
+    "track": "track2",
+    "timestamp_utc": "2026-12-29T13:37:15Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "b2c43176677011c793e70a9dfedc43c82694e66b6ab9d6fe3cd29111d69686e0",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.009813410855376356,
+    "val_mae_ev": 0.009813410855376356,
+    "status": "ok",
+    "train_wall_time_s": 2194.306710622972,
+    "peak_memory_gb": 20.33901596069336,
+    "invariance_tests_passed": true,
+    "model_family": "Cross-paired linear ACE + ring-topology-resolved multi-torsion/improper ensemble (RS34/RS6/RP5/RTB/RP)",
+    "notes": "Branch from 021 (best 9.889 meV): on 021 pool apply J+K+RS20 ring-size refinements: m7 torsions -> OW20+RP5_15+SH15 (RP5 = consecutive ring-path puckering torsion restricted to 5-member rings, replacing OC15), m4 torsions -> OC25+RS6_20 (2-block: OC25 + new 6-7 ring outer torsion Top-2000 replacing OF25), m2 RS15 widened to RS20 (3-4 ring outer torsion Top-2000); alpha_ace=0.08 alpha_tor=0.035 delta=0.025 mean_w=0.85 and soft budget 820s unchanged. Local 4-fold 25k/6k subset vs 021 pool: MAE -0.101 meV (4/4 folds improved: [-0.090,-0.174,-0.123,-0.018]), dA=-0.088 dB=-0.115, trimRMSE10 -0.212 (4/4 folds improved). Smoke perm/rot/trans diff 1.8e-12 eV.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track2_formal_022",
+    "parent_submission_id": "track2_formal_021",
+    "mode": "formal",
+    "val_mae_ev": 0.009813410855376356,
+    "cv_mae_ev": 0.009813410855376356,
+    "cv_rmse_ev": 0.0240073777175803,
+    "fold_mae_ev": [
+      0.009654406072663907,
+      0.009650941419431213,
+      0.009916108667699684,
+      0.009873670941715061,
+      0.009971927175371919
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 2194.306710622972,
+    "inference_ms_per_1000": 458.0626569291934,
+    "peak_memory_gb": 20.33901596069336,
+    "artifact_size_mb": 13.865293502807617,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

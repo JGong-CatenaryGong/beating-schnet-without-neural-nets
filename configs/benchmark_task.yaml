@@ -1,0 +1,88 @@
+# Route B frozen task specification (v1.0)
+# Amends sections 3, 4, 9, 10 of the original QM9-SchNet HL plan.
+# Frozen BEFORE any HL search; must not be modified based on external/test results.
+
+protocol_name: qm9-schnet-public-checkpoint-hl-route-b
+protocol_version: "route-b-v1"
+
+benchmark:
+  dataset: QM9 (B3LYP/6-31G(2df,p)), uncharacterized removed (3,054 removed)
+  provider: local ASE db built via schnetpack.data.create_dataset, read via schnetpack load_dataset
+  raw_label_field: energy_U0
+  raw_label_unit: eV
+  label_precision: float64 from original Hartree CSV strings converted by schnetpack Ha->eV factor
+  coordinate_source: QM9 SDF geometries (4 decimal places in Angstrom, stored as float64)
+  primary_metric: mae_ev_per_molecule
+  auxiliary_metric: rmse_ev
+  divide_mae_by_n_atoms: false
+
+target_model:
+  type: publicly_released_pretrained_schnet_checkpoint
+  source_zip: data/raw/trained_schnet_models.zip
+  source_url: https://www.quantum-machine.org/datasets/trained_schnet_models.zip
+  member: trained_schnet_models/qm9_energy_U0/best_model
+  best_model_sha256: ca567abbd43b5d0740a558d708761e232cf6d5e732f3ec498bc608e67105c62d
+  split_npz_sha256: 8bb1c1248dc09e6e5f0eb7199cc98f861d55b749d7b4e063548b95728b1f5cfd
+  implementation: src/baselines/public_schnet.py (pure PyTorch inference, weights extracted via restricted Unpickler)
+  args_verified:
+    cutoff: 10.0
+    cutoff_function: cosine
+    features: 128
+    interactions: 6
+    num_gaussians: 50
+    lr_trained: 0.0001
+    lr_decay_trained: 0.8
+    lr_patience_trained: 25
+    split_trained: [100000, 10000]
+  full_val_mae_ev: 0.011182241416091733
+  test_predictions_location: sealed inside frozen_data/eval_bundle.enc (never exposed during search)
+
+split:
+  source: public model's native split.npz (train_idx, val_idx, test_idx on raw indices 0..133884),
+          filtered to the 130,831 characterized QM9 molecules via original molecule index join
+  counts:
+    train: 97703
+    val: 9748
+    test: 23380
+    total: 130831
+  disjointness_verified: true
+  covers_all_characterized_verified: true
+  manifest_file: data_manifest/split_manifest.json
+  encrypted_bundle: frozen_data/eval_bundle.enc
+  encrypted_bundle_aad: route-b-eval-bundle-v1
+  hl_train_pack: search/shared_data/train_molecules.npz
+  hl_train_pack_sha256: 613ace93620ce3da703916778986fce271f8d400fef101bf916d2e98e9e9af35
+  encrypted_bundle_sha256: 34c17b44c9d038c36d5a67dea09e801f5d2c16da569284a4cc89bd470647297f
+  hl_train_pack_exposes_original_qm9_indices: false
+
+information_rules_for_hl:
+  allowed_training_labels: ONLY the 97,703 training molecules in train_molecules.npz
+  official_public_val_labels_for_selection: false   # val_idx is sealed too (stricter than original plan)
+  official_public_test_labels_for_anything: false   # test_idx is sealed; never touched by HL
+  model_and_hyperparameter_selection: fixed 5-fold CV on train_idx (cv_fold array, seed 20261228)
+  final_refit_before_freeze: may refit chosen hyperparameters on all 97,703 train labels
+  pretrained_neural_representations_allowed: false
+  neural_networks_allowed_in_final_model: false
+  external_qm_labels_allowed: false
+  external_network_access_during_hl: false
+  atomref_and_feature_stats_from_train_only: true
+
+statistics:
+  primary_reference: public_schnet_checkpoint_test_predictions
+  primary_hl_model: <assigned by best train-CV score, frozen before unsealing test>
+  paired_bootstrap_repeats: 10000
+  confidence_level: 0.95
+  bootstrap_seed: 20261228
+  success_criteria:
+    - hl_test_mae_ev < target_test_mae_ev
+    - paired_bootstrap_95ci_upper_bound_for_hl_minus_target < 0
+  auxiliary_reporting:
+    - also evaluate once on sealed public val_idx (9,748 molecules, untouched by HL) as external validation
+    - compare HL against B0 (BoB + KRR) classical non-neural baseline on same train/test
+
+resource_budget:
+  # Adjusted from original plan's 256 GB per candidate: machine physical RAM is 251 GiB total.
+  per_candidate_cpu_cores: 32
+  per_candidate_memory_gb: 64
+  per_candidate_wall_time_hours: 2
+  max_concurrent_candidate_trainings: 2

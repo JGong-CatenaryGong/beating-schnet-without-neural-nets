@@ -1,0 +1,26 @@
+{
+  "model_dir": "models/track2_winner",
+  "refitted_from_formal_submission_id": "track2_formal_022",
+  "formal_cv_mae_ev": 0.009813410855376356,
+  "formal_cv_note": null,
+  "code_bundle_sha256": "b2c43176677011c793e70a9dfedc43c82694e66b6ab9d6fe3cd29111d69686e0",
+  "py_sha256": {
+    "ace_core.py": "1a8d38b45e181904e240d334632002c8c44ec26c3b9d87c485d98a093ddf472d",
+    "improper_core.py": "6c39ddb235318e7f3c0eb9d91e44008e5198dae67d97949b534cff9572e1b629",
+    "predict.py": "7ef21c76b43e9341886fa9cdc78a4e0a96ff2c627123dd8093dd36743bde4cec",
+    "torsion_base.py": "db25d919a0c85f09d2c2ebaff3ef0d2d200e78f83426f9460da156b65f1bb808",
+    "torsion_bo.py": "67aaa34d6e0680406e519b56578e73869c6e7502ad06acf7e309c27d8833b4cf",
+    "torsion_outer.py": "4295d7014f0bb76984e54fbdb6bc5f7df0d955da53386d196f33b26a00d68243",
+    "torsion_rich.py": "9166ab72810454359a7f28f61c886acf579c28e10b6e4013207f6d3f247701e6",
+    "torsion_ring.py": "dc74cfeedb5f1e7366f99026fa2ea40ef4922978eed84767a84a7c1964bdb76c",
+    "torsion_ring2.py": "03eb77e1da53d9367538c4f38030eb638723199c416c0063b5670259438b7792",
+    "torsion_shell.py": "ee0dc60216d8969edb21874d83cc85bd88684405c48c5b1f256c9dc360375937",
+    "train.py": "b4fa43d8363c176d96972ddf8e6eab1a7ee06fbe0485ecdd0ab4bff72a0cde9e"
+  },
+  "expected_artifact_model_npz_sha256": "06ccff30168d359f0639971a5ef30e18e2707af785701b76a30454ccc92b0417",
+  "artifact_size_bytes": 14538814,
+  "refit_seed": 0,
+  "refit_wall_time_s_outer": 649.4065839969553,
+  "refit_peak_rss_mb_guard": 23883.62109375,
+  "artifact_note": "Large model.npz is excluded from git (GitHub 100 MiB file limit). Rebuild with `python refit_all.py --train-data <train_pack.npz>` or download pre-fitted artifacts from the GitHub Release assets and verify against expected_artifact_model_npz_sha256 above."
+}

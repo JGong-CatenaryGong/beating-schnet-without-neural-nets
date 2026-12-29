@@ -1,0 +1,18 @@
+{
+  "model_dir": "models/baseline_b0",
+  "refitted_from_formal_submission_id": "frozen_baseline_b0_artifact",
+  "formal_cv_mae_ev": null,
+  "formal_cv_note": "5-fold CV MAE 89.842 meV recorded in docs/g2_baselines_report.md; pre-fitted frozen artifact reused",
+  "code_bundle_sha256": "0bb53bdbe6a4b22798e5bd031d71bc2b67b8a4b8890d8dd6ee5f88e1cf1b9534",
+  "py_sha256": {
+    "bob_krr.py": "2c064267690fcfecd8882d68813e6cabeb675b4152604a34cccde51dfcb1d338",
+    "predict.py": "009d8ac31a4b635a10549a0feb95afc6522659ad2358d30540375c4d05c4530f",
+    "train.py": "e67323db843b049ed38c3dc115fda8ab1f4d9758ecc4ba7fc6881d5f25b8990c"
+  },
+  "expected_artifact_model_npz_sha256": "50c9856ef357540808668b9dadadaff8d3dcc1ecd0165e10e3d78332d2a0ad49",
+  "artifact_size_bytes": 137091038,
+  "refit_seed": 20261228,
+  "refit_wall_time_s_outer": null,
+  "refit_peak_rss_mb_guard": null,
+  "artifact_note": "Large model.npz is excluded from git (GitHub 100 MiB file limit). Rebuild with `python refit_all.py --train-data <train_pack.npz>` or download pre-fitted artifacts from the GitHub Release assets and verify against expected_artifact_model_npz_sha256 above."
+}

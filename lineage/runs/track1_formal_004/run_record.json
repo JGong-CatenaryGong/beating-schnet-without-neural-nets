@@ -1,0 +1,39 @@
+{
+  "lineage": {
+    "submission_id": "track1_formal_004",
+    "parent_submission_id": "track1_formal_003",
+    "track": "track1",
+    "timestamp_utc": "2026-12-28T18:14:47Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "2a5c20cab9cd2439ad595596ba7b72d9a1ea98c8961ab24d8c9df6eb0d6e93d9",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": null,
+    "val_mae_ev": null,
+    "status": "train_failed",
+    "train_wall_time_s": 0.0,
+    "peak_memory_gb": 0.0,
+    "invariance_tests_passed": true,
+    "model_family": "sparse-atomic-rbf-krr-huber-irls",
+    "notes": "MAE-targeted optimization + kernel width tuning: same rc=3.2 D=5540 local basis and 30% FPS+70% random landmarks at M~28.9k, mult=1.2 (vs 1.0), Huber-L1 IRLS (delta=0.012 eV, 4 weighted re-solves after L2 init). Phi cached in RAM (~18GB) with pure-BLAS dgemm weighted Gram updates (~40-60s/iter). Local 20k subset: mult1.2 base 20.96 -> IRLS 20.01 (it3)/19.92 (it5) meV. Expected peak RSS ~27GB (<32GB target).",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track1_formal_004",
+    "parent_submission_id": "track1_formal_003",
+    "mode": "formal",
+    "val_mae_ev": null,
+    "cv_mae_ev": null,
+    "cv_rmse_ev": null,
+    "fold_mae_ev": [],
+    "train_mae_ev": null,
+    "train_wall_time_s": 0.0,
+    "inference_ms_per_1000": 0.0,
+    "peak_memory_gb": 0.0,
+    "artifact_size_mb": 0.0,
+    "invariance_tests_passed": true,
+    "status": "train_failed",
+    "error_message": "fold 3 train.py exited 124: <workspace>/.venvs/nonnn/lib/python3.12/site-packages/numba/np/ufunc/parallel.py:326: NumbaSystemWarning: Could not obtain multiprocessing lock due to OS level error: [Errno 13] Permission denied\nA likely cause of this problem is '/dev/shm' is missing or read-only such that necessary semaphores cannot be written.\n*** The responsibility of ensuring multiprocessing safe access to this initialization sequence/module import is deferred to the user! ***\n\n  warnings.warn(msg % str(e), errors.NumbaSystemWarning)\n"
+  }
+}

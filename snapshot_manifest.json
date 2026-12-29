@@ -1,0 +1,209 @@
+{
+  "package_version": "hl-qm9-snapshot-test-v1",
+  "freeze_decision_time_utc": "2026-12-29T14:11:16Z",
+  "lineage_snapshot_cutoff_utc": "2026-12-29T14:11:16Z",
+  "selection_rule": "Per-track minimum formal 5-fold CV MAE among status=='ok' formal submissions in lineage/submissions.jsonl at freeze cutoff; overall primary = minimum among track winners. Frozen BEFORE any test unblinding.",
+  "primary_model_dir": "models/track1_winner",
+  "primary_model_name": "track1_winner",
+  "models": [
+    {
+      "track": "track1",
+      "model_dir": "models/track1_winner",
+      "refitted_from_formal_submission_id": "track1_formal_014",
+      "parent_submission_id": "track1_formal_013",
+      "formal_cv_mae_ev": 0.009374608375631924,
+      "code_sha256_in_lineage": "dacb9e219bd43d31a7305fa6ce337c2205bc687dc82da3d6e6e449bdee590743",
+      "code_bundle_sha256": "dacb9e219bd43d31a7305fa6ce337c2205bc687dc82da3d6e6e449bdee590743",
+      "py_files": [
+        "gp_features.py",
+        "model_core.py",
+        "predict.py",
+        "train.py"
+      ],
+      "py_sha256": {
+        "gp_features.py": "bb48bbf952215909ac640ff40ab09de9c3c3c7f03e3bfd22085f62514bff74c5",
+        "model_core.py": "11b013ac33b4bb02973658a75cee9ae80946f0f9c734acd5d47e9a70da158d57",
+        "predict.py": "9d5866a3df352af6e813c1a4dd8c2f29db8d6caaf9c3013afd038527b375aa75",
+        "train.py": "c6ef56dbbdffba169d1d310b10f780f08c6c3179cdb9d9e911033426d0d965ce"
+      },
+      "artifact_model_npz_sha256": "2f19245358c5f6bce45e0f92fe29917e50b59ebb263708afd2b14de66cb838d8",
+      "artifact_size_bytes": 543045296,
+      "refit_train_labels": 97703,
+      "refit_seed": 0,
+      "refit_wall_time_s_outer": 1432.0403902868275,
+      "refit_wall_time_s_guard": 1431.9986582959536,
+      "refit_peak_rss_mb_guard": 32914.1640625,
+      "refit_cores": "240-271",
+      "refit_stderr_tail": "<workspace>/.venvs/nonnn/lib/python3.12/site-packages/numba/np/ufunc/parallel.py:326: NumbaSystemWarning: Could not obtain multiprocessing lock due to OS level error: [Errno 13] Permission denied\nA likely cause of this problem is '/dev/shm' is missing or read-only such that necessary semaphores cannot be written.\n*** The responsibility of ensuring multiprocessing safe access to this initialization sequence/module import is deferred to the user! ***\n\n  warnings.warn(msg % str(e), errors.NumbaSystemWarning)\n",
+      "refit_train_pack_file": "data/train_molecules.npz"
+    },
+    {
+      "track": "track2",
+      "model_dir": "models/track2_winner",
+      "refitted_from_formal_submission_id": "track2_formal_022",
+      "parent_submission_id": "track2_formal_021",
+      "formal_cv_mae_ev": 0.009813410855376356,
+      "code_sha256_in_lineage": "b2c43176677011c793e70a9dfedc43c82694e66b6ab9d6fe3cd29111d69686e0",
+      "code_bundle_sha256": "b2c43176677011c793e70a9dfedc43c82694e66b6ab9d6fe3cd29111d69686e0",
+      "py_files": [
+        "ace_core.py",
+        "improper_core.py",
+        "predict.py",
+        "torsion_base.py",
+        "torsion_bo.py",
+        "torsion_outer.py",
+        "torsion_rich.py",
+        "torsion_ring.py",
+        "torsion_ring2.py",
+        "torsion_shell.py",
+        "train.py"
+      ],
+      "py_sha256": {
+        "ace_core.py": "1a8d38b45e181904e240d334632002c8c44ec26c3b9d87c485d98a093ddf472d",
+        "improper_core.py": "6c39ddb235318e7f3c0eb9d91e44008e5198dae67d97949b534cff9572e1b629",
+        "predict.py": "7ef21c76b43e9341886fa9cdc78a4e0a96ff2c627123dd8093dd36743bde4cec",
+        "torsion_base.py": "db25d919a0c85f09d2c2ebaff3ef0d2d200e78f83426f9460da156b65f1bb808",
+        "torsion_bo.py": "67aaa34d6e0680406e519b56578e73869c6e7502ad06acf7e309c27d8833b4cf",
+        "torsion_outer.py": "4295d7014f0bb76984e54fbdb6bc5f7df0d955da53386d196f33b26a00d68243",
+        "torsion_rich.py": "9166ab72810454359a7f28f61c886acf579c28e10b6e4013207f6d3f247701e6",
+        "torsion_ring.py": "dc74cfeedb5f1e7366f99026fa2ea40ef4922978eed84767a84a7c1964bdb76c",
+        "torsion_ring2.py": "03eb77e1da53d9367538c4f38030eb638723199c416c0063b5670259438b7792",
+        "torsion_shell.py": "ee0dc60216d8969edb21874d83cc85bd88684405c48c5b1f256c9dc360375937",
+        "train.py": "b4fa43d8363c176d96972ddf8e6eab1a7ee06fbe0485ecdd0ab4bff72a0cde9e"
+      },
+      "artifact_model_npz_sha256": "06ccff30168d359f0639971a5ef30e18e2707af785701b76a30454ccc92b0417",
+      "artifact_size_bytes": 14538814,
+      "refit_train_labels": 97703,
+      "refit_seed": 0,
+      "refit_wall_time_s_outer": 649.4065839969553,
+      "refit_wall_time_s_guard": 649.3606736690272,
+      "refit_peak_rss_mb_guard": 23883.62109375,
+      "refit_cores": "240-271",
+      "refit_stderr_tail": "<workspace>/.venvs/nonnn/lib/python3.12/site-packages/numba/np/ufunc/parallel.py:326: NumbaSystemWarning: Could not obtain multiprocessing lock due to OS level error: [Errno 13] Permission denied\nA likely cause of this problem is '/dev/shm' is missing or read-only such that necessary semaphores cannot be written.\n*** The responsibility of ensuring multiprocessing safe access to this initialization sequence/module import is deferred to the user! ***\n\n  warnings.warn(msg % str(e), errors.NumbaSystemWarning)\n",
+      "refit_train_pack_file": "data/train_molecules.npz"
+    },
+    {
+      "track": "track3",
+      "model_dir": "models/track3_winner",
+      "refitted_from_formal_submission_id": "track3_formal_015",
+      "parent_submission_id": "track3_formal_014",
+      "formal_cv_mae_ev": 0.014672653722397377,
+      "code_sha256_in_lineage": "ffa575d281545ba9fef4d8faafa42a419265813565db51a1e6739c566e35eaea",
+      "code_bundle_sha256": "ffa575d281545ba9fef4d8faafa42a419265813565db51a1e6739c566e35eaea",
+      "py_files": [
+        "model_lib.py",
+        "predict.py",
+        "train.py"
+      ],
+      "py_sha256": {
+        "model_lib.py": "670fe6075fb043ee638604e19a096c379ba845943c8aa33dd118f0d37677d8b1",
+        "predict.py": "202cbd5f4b9fddec57e04d5401dd39710f52062e27850410fe29fe1c29c8d0d8",
+        "train.py": "d569fc9b8f7ec5131404e8264b9ab8ca40c7d2c0687743fe012b97e76e6350d3"
+      },
+      "artifact_model_npz_sha256": "f4ed8d1c97e4e54258a22308e30849827f7c7db49a4f47cd47318669330654d1",
+      "artifact_size_bytes": 624479258,
+      "refit_train_labels": 97703,
+      "refit_seed": 0,
+      "refit_wall_time_s_outer": 773.6715097329579,
+      "refit_wall_time_s_guard": 773.6283020179253,
+      "refit_peak_rss_mb_guard": 24371.25390625,
+      "refit_cores": "240-271",
+      "refit_stderr_tail": "<workspace>/.venvs/nonnn/lib/python3.12/site-packages/numba/np/ufunc/parallel.py:326: NumbaSystemWarning: Could not obtain multiprocessing lock due to OS level error: [Errno 13] Permission denied\nA likely cause of this problem is '/dev/shm' is missing or read-only such that necessary semaphores cannot be written.\n*** The responsibility of ensuring multiprocessing safe access to this initialization sequence/module import is deferred to the user! ***\n\n  warnings.warn(msg % str(e), errors.NumbaSystemWarning)\n",
+      "refit_train_pack_file": "data/train_molecules.npz"
+    },
+    {
+      "track": "baseline_b0",
+      "model_dir": "models/baseline_b0",
+      "refitted_from_formal_submission_id": "frozen_baseline_b0_artifact",
+      "parent_submission_id": null,
+      "formal_cv_mae_ev": null,
+      "formal_cv_note": "5-fold CV MAE 89.842 meV recorded in docs/g2_baselines_report.md; pre-fitted frozen artifact reused",
+      "code_bundle_sha256": "0bb53bdbe6a4b22798e5bd031d71bc2b67b8a4b8890d8dd6ee5f88e1cf1b9534",
+      "py_files": [
+        "bob_krr.py",
+        "predict.py",
+        "train.py"
+      ],
+      "py_sha256": {
+        "bob_krr.py": "2c064267690fcfecd8882d68813e6cabeb675b4152604a34cccde51dfcb1d338",
+        "predict.py": "009d8ac31a4b635a10549a0feb95afc6522659ad2358d30540375c4d05c4530f",
+        "train.py": "e67323db843b049ed38c3dc115fda8ab1f4d9758ecc4ba7fc6881d5f25b8990c"
+      },
+      "artifact_model_npz_sha256": "50c9856ef357540808668b9dadadaff8d3dcc1ecd0165e10e3d78332d2a0ad49",
+      "artifact_size_bytes": 137091038,
+      "refit_seed": 20261228
+    }
+  ],
+  "encrypted_eval_bundle_file": "eval_bundle.enc",
+  "encrypted_eval_bundle_sha256": "34c17b44c9d038c36d5a67dea09e801f5d2c16da569284a4cc89bd470647297f",
+  "encrypted_eval_bundle_aad": "route-b-eval-bundle-v1",
+  "expected_counts": {
+    "test": 23380,
+    "val": 9748,
+    "train": 97703
+  },
+  "bootstrap": {
+    "repeats": 10000,
+    "alpha": 0.05,
+    "seed": 20261228
+  },
+  "train_pack_sha256": "613ace93620ce3da703916778986fce271f8d400fef101bf916d2e98e9e9af35",
+  "notes_on_b1": "B1 is excluded from this portable package because its qml Fortran extension is tied to this machine's Python 3.11 / shared library build. B0 and the public SchNet target are included. B1 can be evaluated later on this host once HL search has ended.",
+  "notes_on_continued_search": "Formal HL search on the build machine was NOT stopped. Because test is unblinded on another machine, plaintext test predictions/labels never exist on the search machine. Do not share test scores back into ongoing HL agent prompts.",
+  "formal_submission_counts_at_lineage_cutoff": {
+    "track1": {
+      "total": 14,
+      "ok": 13,
+      "train_failed": 1
+    },
+    "track2": {
+      "total": 22,
+      "ok": 21,
+      "train_failed": 1
+    },
+    "track3": {
+      "total": 17,
+      "ok": 16,
+      "train_failed": 1
+    }
+  },
+  "packaging_smoke_test": {
+    "n_molecules": 32,
+    "geometry_only_input": true,
+    "environment": ".venvs/nonnn (Python 3.12, numpy/scipy/numba/threadpoolctl, no torch)",
+    "models": {
+      "track1_winner": {
+        "shape": [
+          32
+        ],
+        "rot_trans_max_abs_diff_ev": 1.4551915228366852e-11,
+        "two_runs_wall_s": 8.83,
+        "mean_pred_ev": -11118.79
+      },
+      "track2_winner": {
+        "shape": [
+          32
+        ],
+        "rot_trans_max_abs_diff_ev": 0.0,
+        "two_runs_wall_s": 23.85,
+        "mean_pred_ev": -11118.79
+      },
+      "track3_winner": {
+        "shape": [
+          32
+        ],
+        "rot_trans_max_abs_diff_ev": 1.0913936421275139e-11,
+        "two_runs_wall_s": 3.92,
+        "mean_pred_ev": -11118.8
+      },
+      "baseline_b0": {
+        "shape": [
+          32
+        ],
+        "rot_trans_max_abs_diff_ev": 3.637978807091713e-12,
+        "two_runs_wall_s": 4.67,
+        "mean_pred_ev": -11118.77
+      }
+    }
+  }
+}

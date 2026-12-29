@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track1_formal_014",
+    "parent_submission_id": "track1_formal_013",
+    "track": "track1",
+    "timestamp_utc": "2026-12-29T13:37:13Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "dacb9e219bd43d31a7305fa6ce337c2205bc687dc82da3d6e6e449bdee590743",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.009374608375631924,
+    "val_mae_ev": 0.009374608375631924,
+    "status": "ok",
+    "train_wall_time_s": 3455.7561416451354,
+    "peak_memory_gb": 31.851573944091797,
+    "invariance_tests_passed": true,
+    "model_family": "013 two-view global kernel backbone plus third-view global RBF kernel block Pg_C (2000 global landmarks on [Ga bond-angle, Gt torsion Chebyshev] fingerprint, mult_gC=1.0) -> M_g=6000 (A/B/C 2000 each) global kernel block, blocked in-place exact Schur-complement LU solve with block-A Gram unchanged",
+    "notes": "View C (Ga+Gt global RBF kernel) individually gave -0.205 meV on fold1 and A+B+C gave -0.098 meV over A+B at same M_k (10.519->10.421 meV, RMSE 20.97->20.86). Blocked in-place Schur (verified 1.2e-16 vs direct solve) stores only one C_AB. Guard precheck RSS 30.22GB, rel_res 5.5e-8, sym diff 7.3e-12 eV.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track1_formal_014",
+    "parent_submission_id": "track1_formal_013",
+    "mode": "formal",
+    "val_mae_ev": 0.009374608375631924,
+    "cv_mae_ev": 0.009374608375631924,
+    "cv_rmse_ev": 0.028953279357083958,
+    "fold_mae_ev": [
+      0.009254884255742288,
+      0.0091639753134221,
+      0.009586463839890792,
+      0.009286916347217,
+      0.009580802121887435
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 3455.7561416451354,
+    "inference_ms_per_1000": 1257.9196335044803,
+    "peak_memory_gb": 31.851573944091797,
+    "artifact_size_mb": 517.7307842254638,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

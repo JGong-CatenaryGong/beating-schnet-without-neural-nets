@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track1_formal_007",
+    "parent_submission_id": "track1_formal_006",
+    "track": "track1",
+    "timestamp_utc": "2026-12-29T00:54:22Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "c0e0acd7eddce22493459a85786fc54b96c639e34f949114ad3824c94a4f4217",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.014291121632277179,
+    "val_mae_ev": 0.014291121632277179,
+    "status": "ok",
+    "train_wall_time_s": 5576.033584923949,
+    "peak_memory_gb": 27.014602661132812,
+    "invariance_tests_passed": true,
+    "model_family": "PCA-compressed 2+3body atomic Gaussian SoR KRR (64+768 PCs), M~52k landmarks (60% FPS + 40% random), streaming Gram",
+    "notes": "cand_007: pure landmark-density scale-up of formal_006 (10.664 meV) from actual ~43.1k to target ~53k (m targets 14700/18550/8550/9640/1570, actual ~51.9k) with identical PCA basis, 60% FPS landmark selection and kernel hyperparams (mult=1.0, reg=4e-7). Uses StreamPhiBuilder (computes desc_basis + PCA projection on the fly per 1024-mol chunk; frees proj_data before G allocation) so peak RSS stays decoupled from N_train (~25.3GB measured at M=51.9k). Built-in soft wall guard (820s budget, skips optional reg retries near budget, emergency partial-Gram ridge fallback). 20k guard benchmark: 1st-pass chol at reg=4e-7, RSS 25.34GB, extrapolated ~500-540s/fold at 78k. Formal run executed in foreground with zero local BLAS jobs.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track1_formal_007",
+    "parent_submission_id": "track1_formal_006",
+    "mode": "formal",
+    "val_mae_ev": 0.014291121632277179,
+    "cv_mae_ev": 0.014291121632277179,
+    "cv_rmse_ev": 0.02675805310930597,
+    "fold_mae_ev": [
+      0.014288603615413358,
+      0.0141562531468133,
+      0.014468229301337317,
+      0.014072859140401656,
+      0.014469662957420259
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 5576.033584923949,
+    "inference_ms_per_1000": 1211.407068082513,
+    "peak_memory_gb": 27.014602661132812,
+    "artifact_size_mb": 438.82648181915283,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track2_formal_010",
+    "parent_submission_id": "track2_formal_009",
+    "track": "track2",
+    "timestamp_utc": "2026-12-29T00:45:21Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "04a364178c1fac5d134c38a492a862c2f1280878dfda4813e0031e81754cfc66",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.012076487995204723,
+    "val_mae_ev": 0.012076487995204723,
+    "status": "ok",
+    "train_wall_time_s": 1893.0792038147338,
+    "peak_memory_gb": 17.501327514648438,
+    "invariance_tests_passed": true,
+    "model_family": "mixed-RichFlat-V0torsion-ACE-Huber-ensemble",
+    "notes": "Final batch-2 refinement branching from formal_009 (CV 12.621 meV): keep 009's dual-torsion-scale interleaved 10-member architecture, but upgrade even slots from the coarse 4x3 torsion basis to a higher-order torsion basis (6 central-bond radial Gaussians sigma=0.12 on [1.05..1.80] x T_0..3(cos phi) x 6 symmetric angle polynomials up to degree 4, Top-3000 pilot-sd columns, flat-top cutoffs rc_c=1.85 flat_c=1.62 rc_n=1.80 flat_n=1.58); odd slots retain formal_008/009 V0 torsion basis (cosine rc_c=2.05 rc_n=1.95, K=3000). Same Top-K ACE K/alpha=0.08/delta=0.04/2 Huber-IRLS outlier-correction solver as 008/009, mean_w=0.85 (0.85 mean+0.15 trim1), residual clip as 003, soft budget 820s (min 6 members). Paired local 25k subset MAE 15.939 meV vs 009's 16.456 meV (-0.52 meV) and better than all-Rich (16.07) or all-V0 (16.87). Smoke train and CLI invariance (incl reflection/order) exact 0.0 diff.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track2_formal_010",
+    "parent_submission_id": "track2_formal_009",
+    "mode": "formal",
+    "val_mae_ev": 0.012076487995204723,
+    "cv_mae_ev": 0.012076487995204723,
+    "cv_rmse_ev": 0.0308118350104788,
+    "fold_mae_ev": [
+      0.011933727365551212,
+      0.012010349281210064,
+      0.012221678201913628,
+      0.012024335643672576,
+      0.012192349483676134
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 1893.0792038147338,
+    "inference_ms_per_1000": 443.1501311511184,
+    "peak_memory_gb": 17.501327514648438,
+    "artifact_size_mb": 5.478839874267578,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

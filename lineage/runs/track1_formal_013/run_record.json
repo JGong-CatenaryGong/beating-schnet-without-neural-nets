@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track1_formal_013",
+    "parent_submission_id": "track1_formal_012",
+    "track": "track1",
+    "timestamp_utc": "2026-12-29T11:47:49Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "a67857be5811644f727a94bce13c80dbc4606e8ee4d55969139e5b2166ffa61c",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.009405533080659287,
+    "val_mae_ev": 0.009405533080659287,
+    "status": "ok",
+    "train_wall_time_s": 3127.9799995890353,
+    "peak_memory_gb": 30.796913146972656,
+    "invariance_tests_passed": true,
+    "model_family": "012 two-block backbone plus second-view global RBF kernel block Pg_B (2000 global landmarks on [Gp, Ga bond-angle histogram] fingerprint, mult_gB=1.0, reg_g_rel=1e-6) -> M_g=4000 total global kernel block solved jointly via Schur complement with unchanged M_A block",
+    "notes": "Two complementary global kernel views jointly outperformed either view alone on local fold1 (same M_k=30k control main+Gp=10.810 meV: A(Gp,2500)=10.551, B(Gp+Ga,2500)=10.537, A+B combined=10.451 meV, RMSE 21.44->20.66). Local guard precheck RSS 29.25GB, rel_res 2.0e-10, sym diff 7.3e-12 eV.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track1_formal_013",
+    "parent_submission_id": "track1_formal_012",
+    "mode": "formal",
+    "val_mae_ev": 0.009405533080659287,
+    "cv_mae_ev": 0.009405533080659287,
+    "cv_rmse_ev": 0.026210447121693736,
+    "fold_mae_ev": [
+      0.009290625601338323,
+      0.009222354414457635,
+      0.009657680262898217,
+      0.00938772203235089,
+      0.009469283092251372
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 3127.9799995890353,
+    "inference_ms_per_1000": 1186.5135158302528,
+    "peak_memory_gb": 30.796913146972656,
+    "artifact_size_mb": 508.55837020874026,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

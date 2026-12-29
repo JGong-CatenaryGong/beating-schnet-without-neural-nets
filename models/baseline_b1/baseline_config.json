@@ -1,0 +1,7 @@
+{
+  "sigma": 8.0,
+  "reg_lambda": 1e-10,
+  "n_landmarks": 2000,
+  "fold0_val_mae_ev": 0.0563084891414899,
+  "fold0_val_rmse_ev": 0.08182615494130917
+}

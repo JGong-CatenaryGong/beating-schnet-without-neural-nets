@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track2_formal_001",
+    "parent_submission_id": null,
+    "track": "track2",
+    "timestamp_utc": "2026-12-28T14:17:29Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "733ae3babe0eb877a26fe90f08be17fa0101f0d46b9e702232c17b44110a4dd0",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.01714779054442021,
+    "val_mae_ev": 0.01714779054442021,
+    "status": "ok",
+    "train_wall_time_s": 1432.578248464968,
+    "peak_memory_gb": 35.4758415222168,
+    "invariance_tests_passed": true,
+    "model_family": "MultiScale-Linear-ACE-Ridge-Ensemble",
+    "notes": "Fresh track2 formal 001: 6-model equal-weight linear ACE (1+2-body radial + 3-body SOAP power spectrum, l_max 4-5, n_rad 8-9, rc 3.2-5.5 A, Gaussian radial basis) ridge ensemble, OLS atomref from train only, end-to-end float64. Fold0 smoke MAE 16.61 meV.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track2_formal_001",
+    "parent_submission_id": null,
+    "mode": "formal",
+    "val_mae_ev": 0.01714779054442021,
+    "cv_mae_ev": 0.01714779054442021,
+    "cv_rmse_ev": 0.08280423945191286,
+    "fold_mae_ev": [
+      0.016608066929860433,
+      0.016759330540539817,
+      0.017714940752541267,
+      0.016769130481354172,
+      0.017887484017805367
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 1432.578248464968,
+    "inference_ms_per_1000": 619.3062890194886,
+    "peak_memory_gb": 35.4758415222168,
+    "artifact_size_mb": 3.1592979431152344,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

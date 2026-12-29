@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track2_formal_012",
+    "parent_submission_id": "track2_formal_011",
+    "track": "track2",
+    "timestamp_utc": "2026-12-29T02:38:11Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "5bca7dab707043899548d8ec45f231adeb1d915e44b194d60701173d01a9246e",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.011112160373741492,
+    "val_mae_ev": 0.011112160373741492,
+    "status": "ok",
+    "train_wall_time_s": 2039.6685620709322,
+    "peak_memory_gb": 17.502986907958984,
+    "invariance_tests_passed": true,
+    "model_family": "Top-K linear ACE + 3-basis outer/rich torsion ensemble with separate alpha_tor and Huber delta tuning",
+    "notes": "cand_012: replace OC slots of cand_011 with wide flat-top outer torsion OFW (rc_c=2.10 flat_c=1.72, rc_n=2.00 flat_n=1.68, K_tor=3000) -> kinds [1,2,4,2,1,2,4,2,1,2] (5 OF, 3 RF, 2 OFW). Separate alpha_ace=0.08 and alpha_tor=0.05 on standardized blocks, Huber delta=0.03 with N_IRLS=2, mean_w=0.85. Local 25k/6k subset MAE 14.576 (011 pool) -> 14.311 meV and subset RMSE 34.06 -> 31.83 meV. Invariance diff 1.8e-12 eV.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track2_formal_012",
+    "parent_submission_id": "track2_formal_011",
+    "mode": "formal",
+    "val_mae_ev": 0.011112160373741492,
+    "cv_mae_ev": 0.011112160373741492,
+    "cv_rmse_ev": 0.02773876077030511,
+    "fold_mae_ev": [
+      0.01106488786710032,
+      0.010986188647173743,
+      0.011247913062102047,
+      0.011095721578006779,
+      0.011166090714324568
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 2039.6685620709322,
+    "inference_ms_per_1000": 428.33398933589154,
+    "peak_memory_gb": 17.502986907958984,
+    "artifact_size_mb": 7.294010162353516,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

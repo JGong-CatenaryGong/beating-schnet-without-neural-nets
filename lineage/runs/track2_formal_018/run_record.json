@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track2_formal_018",
+    "parent_submission_id": "track2_formal_017",
+    "track": "track2",
+    "timestamp_utc": "2026-12-29T09:27:23Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "961cc15858cfc17306c846981f3c157bb3c3d23c4bbcb2de90c8377c1b88dba3",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.010197866566623727,
+    "val_mae_ev": 0.010197866566623727,
+    "status": "ok",
+    "train_wall_time_s": 2545.982122896705,
+    "peak_memory_gb": 19.60717010498047,
+    "invariance_tests_passed": true,
+    "model_family": "14-member cross-paired multi-torsion linear ensemble",
+    "notes": "cand_018: 14-member cross-paired consensus pool found by 3-fold (folds 0,1,2) SA consensus (MAE + trimmed-RMSE objective, deduplicated members) and verified on untouched fold3. Mixes T1(OF15+RF15+SH15) at k1,k5,k9 with A(BO20+OW15+IM1k), BO20+SH15+IM1k, A8(BO20+OF15+IM1k), BO15+OC15+IM2_15, A7, C(BO15+OF15+IM1k), OC20+OW15+IM1k, T2 and D3. Adds OC2000 mode. mean_w=0.85, alpha_ace=0.08 alpha_tor=0.05 delta=0.03 N_IRLS=2, soft budget 820s. 4-fold subset avg MAE 12.864->12.693 (-0.171); untouched fold3 MAE 13.095->12.981, RMSE 30.25->29.74, trimRMSE 20.18->19.80 all improve.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track2_formal_018",
+    "parent_submission_id": "track2_formal_017",
+    "mode": "formal",
+    "val_mae_ev": 0.010197866566623727,
+    "cv_mae_ev": 0.010197866566623727,
+    "cv_rmse_ev": 0.02440962159747457,
+    "fold_mae_ev": [
+      0.010055331204871218,
+      0.010036177900505516,
+      0.010372869479821805,
+      0.010230071868542051,
+      0.010294882379378041
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 2545.982122896705,
+    "inference_ms_per_1000": 521.6278543629902,
+    "peak_memory_gb": 19.60717010498047,
+    "artifact_size_mb": 19.641813278198242,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

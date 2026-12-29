@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.cache/
+
+# Never commit model blobs to git (use GitHub Release / Zenodo assets)
+*.npz
+*.npy
+models/*/artifact/
+refit_empty_config.json
+_refit_out/
+
+# NEVER commit private keys or unblinded local outputs
+key_handover/
+EVAL_KEY*
+RAW_ASSETS*
+*.key
+*.hex
+results_test/
+data/raw/

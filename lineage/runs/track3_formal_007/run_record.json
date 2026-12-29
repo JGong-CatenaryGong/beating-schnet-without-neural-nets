@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track3_formal_007",
+    "parent_submission_id": "track3_formal_006",
+    "track": "track3",
+    "timestamp_utc": "2026-12-28T18:44:32Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "a8a0b8c2a259b7bf0fbf1322e53d7a1ca9325525843de9227727d9da2e59aee6",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.019607310707430194,
+    "val_mae_ev": 0.019607310707430194,
+    "status": "ok",
+    "train_wall_time_s": 3882.191631483147,
+    "peak_memory_gb": 25.535228729248047,
+    "invariance_tests_passed": true,
+    "model_family": "LocalBroad-GaussMatern-HuberIRLS-Ridge",
+    "notes": "cand_007: identical local features to cand_006 (Gaussian dm=50*med_d + Matern-5/2 dm=30*med_d, width 19800, projected-FPS centers) + Huber-IRLS ridge. Stage 1 selects rel_lambda on 8% holdout from 92% tr_sub Gram (chunked in-place F-order dsyrk). Stage 2 evaluates Huber deltas {0.02, 0.05} with 3 IRLS iters on the SAME tr_sub and lam_sub on holdout vs pure-ridge holdout MAE (delta=0 fallback). Final fit on 100% train with 5 IRLS iterations at chosen delta. Local 30k->fold4 check: holdout MAE 23.14->21.23 meV, fold4 MAE 26.77->24.26 meV (with deltas {0.015,0.03}).",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track3_formal_007",
+    "parent_submission_id": "track3_formal_006",
+    "mode": "formal",
+    "val_mae_ev": 0.019607310707430194,
+    "cv_mae_ev": 0.019607310707430194,
+    "cv_rmse_ev": 0.0496402943926393,
+    "fold_mae_ev": [
+      0.019207828998931593,
+      0.01920158994962151,
+      0.02003883862406119,
+      0.019501149216168957,
+      0.020087146748367726
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 3882.191631483147,
+    "inference_ms_per_1000": 1253.3782731845606,
+    "peak_memory_gb": 25.535228729248047,
+    "artifact_size_mb": 253.31444931030273,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

@@ -1,0 +1,174 @@
+# Beating Classic SchNet Without Neural Networks
+### Autonomous Heuristic Learning (Coding-Agent Program Search) for QM9 `U0` Molecular Energy Prediction
+
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)
+
+<!-- HERO_CLAIM_START -->
+**Current status — pre-unblinding snapshot (frozen before any test access):** Three CV-frozen non-neural model lineages were selected purely by training-pool 5-fold cross-validation and refitted on all **97,703** training molecules (`--seed 0`) while HL search continued on the host. **The sealed test partition (`test_idx`, 23,380 molecules) has never been decrypted or evaluated.** A one-shot locked-test evaluation of these exact frozen artifacts (SHA-256 pinned in `snapshot_manifest.json`) is performed off-machine, with results to be committed in a subsequent commit.
+<!-- HERO_CLAIM_END -->
+
+> **Motivation & context.** Following Jiayi Weng's *Beating Neural Nets with Code* ([blog](https://trinkle23897.github.io/beating-neural-nets/)) and contemporary coding-agent exploration such as Wu et al.'s [*Coding Agents Are Capable Generative Models*](https://nicholas0228.github.io/blog/coding-agents/) ([repo](https://github.com/a-little-hoof/beating-neural-nets-in-generation)), this repository tests **Heuristic Learning (HL)** on a quantum-chemistry regression task: **can coding agents, using zero neural networks and zero gradient-descent training, write programs that beat a classic end-to-end SchNet on QM9 atomization energy `U0`?**
+
+![Formal HL search trajectories](docs/search_trajectory.png)
+
+---
+
+## Highlights
+
+- **Sub-10 meV cross-validation MAE without any neural network**: Track 1 reached **9.3746 meV** (`track1_formal_014`) and Track 2 reached **9.8134 meV** (`track2_formal_022`) on the fixed 5-fold training-pool CV. The classic public SchNet target achieves **11.182 meV** MAE on its own validation split (`val_idx`, which it used for checkpoint selection). *Test-set confirmation is one-shot and reported below once unsealed.*
+- **Zero neural components, zero distillation**: No `torch`, no MLPs, no pre-trained neural descriptors, no neural teacher labels. Static AST audits + runtime audit hooks + a `nonnn` Python environment with **PyTorch not installed**.
+- **Unmerged, auditable agent lineages**: Unlike multi-agent workflows that manually or semi-automatically merge branches after inspecting results, each frozen winner here is the **exact unmodified `train.py`/`predict.py` snapshot** of one formal submission in `lineage/submissions.jsonl` (`code_sha256` cryptographically verified). All prompts (`prompts/TASK_SPEC.md`), agent journals (`lineage/journals/`), code snapshots (`lineage/snapshots/`), and `run_record.json` files are included.
+- **Deterministic, closed-form training**: Track 1 solves convex kernel ridge regression (LU with residual-norm guards + exact Schur complements for multi-block kernels); Track 2 solves linear Ridge / Huber-IRLS over analytic many-body basis blocks. Retraining twice in independent processes on the same subset yielded **`max |Δw| = 0.0` and `max |Δpred| = 0.0`**.
+- **Compact linear model option**: Track 2's entire prediction rule is **170,000 floating-point coefficients (1.36 MB FP64)** plus analytic basis code (~113 KB) — fewer parameters than classic SchNet (~456k parameters).
+
+## Pre-frozen CV Snapshot Results (Model Selection Never Touches `val_idx` or `test_idx`)
+
+<!-- RESULTS_TABLE_START -->
+| Model | Frozen from | Formal 5-fold CV MAE (meV) | Full-train refit labels | Full-train refit wall (s) | Code bundle SHA-256 (short) |
+|---|---|---:|---:|---:|---|
+| **`track1_winner` (pre-specified primary)** | `track1_formal_014` | **9.3746** | 97,703 | 1432 | `dacb9e219bd43d31...` |
+| `track2_winner` | `track2_formal_022` | 9.8134 | 97,703 | 649 | `b2c43176677011c7...` |
+| `track3_winner` | `track3_formal_015` | 14.6727 | 97,703 | 774 | `ffa575d281545ba9...` |
+| Public SchNet target (reference) | Official SchNetPack checkpoint | 11.182 (on `val_idx`, not CV) | Official checkpoint | — | `best_model` sha `ca567abb...` |
+
+*Pre-unblinding table above reports training-pool CV MAE (each fold model trained on 78,162 labels). After the one-shot locked test on the custodian's machine, this block is automatically replaced by test MAE/RMSE and paired bootstrap CIs via `tools/update_readme_with_results.py`.*
+<!-- RESULTS_TABLE_END -->
+
+### Literature context (cross-split reference only — not paired test claims)
+
+Our pre-declared target is **classic SchNet** (`qm9_energy_U0`, cutoff 10 Å, 128 features, 6 interactions). Modern QM9 `U0` models trained on ~110k labels from scratch achieve far lower absolute errors (pure-geometry neural SOTA GotenNet-L **~3.37 meV**; non-neural Wigner Kernels **~4.2 meV**; FCHL19 KRR **~10.84 meV** at 75k labels). We explicitly **do not** claim to beat modern QM9 SOTA in absolute MAE; our claim is about what autonomous non-neural program search achieves under a strict non-neural information budget.
+
+---
+
+## The Three Non-Neural Model Families Found by HL
+
+1. **Track 1 — Sparse additive local atomic RBF kernel + multi-view non-local global kernels (`9.375 meV` CV)**
+   - Tight-cutoff (`3.2 Å`) 2-body and 3-body atomic environment descriptors, PCA-compressed (`64 + 1024` PCs), Gaussian atomic kernel summed over `M = 57k` inducing environments (Nyström / subset-of-regressors KRR, `dsyrk` Gram accumulation, LU solve with residual-norm guard).
+   - Key breakthrough after plateauing around 10.12 meV: **parallel non-local global RBF kernel views** on molecular pair-distance (`Gp`), angle (`Ga`), and torsion (`Gt`) fingerprints, jointly solved via **exact block Schur complement**. Adding these global views from `formal_010` to `014` lowered CV MAE monotonically from `10.120` to `9.375` meV without increasing local inducing count.
+2. **Track 2 — Cross-paired linear multi-torsion basis ensemble (`9.813 meV` CV)**
+   - Pure linear combination of spherical-harmonic power-spectrum (ACE-style) bases plus **many-body torsion basis families** (bond-order-resolved torsions, improper/out-of-plane Gram-determinant bases, outer-shell torsions), with **BFS ring-topology typing** (ring-internal vs acyclic torsions split by ring size) that the agent introduced to model conjugated/ring strain differences.
+   - Trained by closed-form Cholesky Ridge + Huber-IRLS and residual bounding (`[min(res)-0.5, max(res)+0.5]` eV) to prevent catastrophic outlier extrapolation (early `formal_001` without bounding had a −21.95 eV outlier error and 82.8 meV CV RMSE; `formal_022` has 24.0 meV CV RMSE).
+   - 10 linear ensemble members with trimmed-mean aggregation: **170,000 weights total** (1.36 MB FP64).
+3. **Track 3 — Broad dual-kernel atomic features with Huber-IRLS and self-debugging (`14.673 meV` CV)**
+   - Gaussian + Matérn local kernels with exact-FPS landmarks and reallocation; Huber-IRLS regression to handle high-error ionic/tail molecules.
+   - Notable HL process episode: submissions `006–010` plateaued around 18.45 meV because, unbeknownst to the agent, a Matérn argument truncation reduced the Matérn term to **constant 1**. The agent later audited its own `model_lib.py`, identified the constant-truncation bug, fixed the kernel formula in `formal_011` (CV dropped `18.45 -> 16.32 meV`), and reached `14.67 meV` by `015`. This bug and its discovery are preserved verbatim in `lineage/` and `lineage/journals/track3_JOURNAL.md`.
+
+---
+
+## LLM Search Budget & Cost (Kimi K3.2 Flash)
+
+All formal HL subagents ran on **`k3.2-flash`** (`kimi-coding` provider). Token counts below are parsed from session logs and **truncated at exact formal submission completion timestamps** (tokens spent afterward on later candidates excluded, even within the same session):
+
+| Metric | Track 1 (through `014`) | Track 2 (through `022`) | Track 3 (through `016`) |
+|---|---:|---:|---:|
+| Formal submissions (`ok` / timeout) | 14 (13 / 1) | 22 (21 / 1) | 16 (15 / 1) |
+| Relay subagent sessions (incl. truncated) | 3 | 5 | 4 |
+| LLM steps (`assistant/message`) | 368 | 525 | 437 |
+| Non-cached input + output tokens | **1,766,275** | **2,349,259** | **2,459,511** |
+| Cache-read input tokens | 79,490,314 | 97,053,694 | 82,591,446 |
+| Nominal total tokens (incl. cache) | 81,256,589 | 99,402,953 | 85,050,957 |
+| Best formal CV MAE in window (meV) | 9.375 | 9.813 | 14.673 |
+
+Summed across all three tracks: **6.58M non-cached input + output tokens** (**265.71M** nominal tokens including cache reads). Most of the ~22.9–24.5 hour wall-clock span per track was spent waiting for outer Python 5-fold CV runs (12.2–12.8 h cumulative training subprocess wall per track, consuming **zero** LLM tokens). Full cost accounting — including separately listed shared Lead orchestration (~60.4–62.6M nominal tokens, counted once) and pilot sessions (17.18M nominal tokens) — is in [`docs/TECHNICAL_REPORT.md`](docs/TECHNICAL_REPORT.md) §5.4 and [`docs/formal_agent_cost_stats.json`](docs/formal_agent_cost_stats.json).
+
+---
+
+## Isolation, Leakage Prevention, and Pre-Registration
+
+- **Data partitions**: QM9 characterized molecules (`130,831` total) partitioned using SchNetPack's **official** `split.npz` indices (inside `trained_schnet_models.zip`): `train` 97,703, `val` 9,748, `test` 23,380. Original QM9 sequential IDs are hidden from HL.
+- **Two-layer encryption**: `val_idx` and `test_idx` geometries, labels, and precomputed target SchNet predictions were sealed in `eval_bundle.enc` (AES-256-GCM, AAD `route-b-eval-bundle-v1`, sha256 `34c17b44c9d038c36d5a67dea09e801f5d2c16da569284a4cc89bd470647297f`). Decryption keys were handed to the human custodian off-machine and deleted from the search machine (`key_handover/` removed) **before formal HL began**.
+- **Outer-CV harness holds labels**: HL agents call `scripts/run_hl_submission.py` (or formal submissions are run by it). Candidate `predict.py` receives geometry-only `z_flat`, `pos_flat`, `offsets` (`predict.py` never sees validation labels). Feedback JSON returns only aggregate CV MAE/RMSE, fold MAEs, timing/memory, and pass/fail invariance flags — see any `feedback_*.json` summary in `lineage/runs/<sid>/run_record.json`.
+- **Guarded execution**: `scripts/hl_guard_runner.py` enforces CPU/memory/wall-time limits, process affinity, filesystem/network audit hooks (`sys.addaudithook` blocking protected paths and socket connections), and forbids subprocess spawning from candidate code. `scripts/verify_nonnn_audit.py` performs static AST checks against neural frameworks (`torch`, `schnetpack`, `tensorflow`, `sklearn.neural_network`), pickle loading, and network imports.
+- **Pre-committed evaluator and model hashes**: `evaluate_snapshot.py`, `fill_report.py`, `snapshot_manifest.json` (containing `model.npz` SHA-256s of all full-train refits and per-file `.py` SHA-256s) are committed **before** test unblinding.
+
+---
+
+## Quick Start
+
+### 1. Offline lineage & code-hash audit (seconds, no heavy dependencies)
+
+```bash
+python3 tools/verify_lineage.py
+```
+This recomputes the archived code bundle SHA-256 for every formal submission in `lineage/submissions.jsonl` and checks them against the recorded `code_sha256` values, and verifies that `models/` frozen code matches lineage.
+
+### 2. Environment for non-neural models
+
+Python 3.11 or 3.12, **no PyTorch needed**:
+```bash
+python3 -m venv .venv-nonnn
+source .venv-nonnn/bin/activate
+pip install -r requirements.txt
+# Or install the exact full lock used during HL search (includes scikit-learn, ase, matplotlib):
+# pip install -r requirements-nonnn-lock.txt
+```
+
+### 3. Refit the frozen models from public training data
+
+We do not commit multi-hundred-MB `model.npz` binaries to git (GitHub's 100 MiB file limit). You have two options:
+
+**Option A — Download pre-fitted frozen artifacts from GitHub Release (after release is published):**
+Download `model.npz` for each model from the repository's GitHub Release into `models/<name>/artifact/model.npz` and verify SHA-256 against `snapshot_manifest.json` (checked automatically by `evaluate_snapshot.py`).
+
+**Option B — Rebuild from scratch on the full 97,703 training set (~10–24 min CPU per HL model):**
+You need `train_molecules.npz` (97,703 labeled training molecules, sha256 `613ace93...`):
+- Download it from the Release assets into `data/train_molecules.npz`, **or** generate it from public QM9 + official SchNet split yourself:
+  1. Run `python tools/download_schnet_target.py` to fetch `trained_schnet_models.zip` (contains official `split.npz` and `best_model`).
+  2. Build the QM9 ASE database (`scripts/00_prepare_qm9.py` uses public DeepChem QM9 `gdb9.sdf` + PyG cross-check and SchNetPack's ASE writer — run this step in the `schnetpack` environment described in `environments/schnetpack/requirements-lock.txt`; see script header for exact QM9 mirror URLs and rationale in `docs/deviations_from_official.md`).
+  3. Run `scripts/01_export_fixed_splits.py` (with `schnetpack` env) to produce `search/shared_data/train_molecules.npz` and an encrypted bundle.
+
+Then refit:
+```bash
+python refit_all.py --train-data data/train_molecules.npz --threads 32
+```
+Each `model.npz` is written to `models/<name>/artifact/model.npz`. On the same CPU/BLAS stack refits are byte-identical (`expected_pre_unblinding_sha256` in `MODEL_INFO.json`); across different CPUs/BLAS thread reductions tiny floating-point differences may occur.
+
+### 4. Run predictions on geometry-only inputs
+
+Each model exposes the standard CLI:
+```bash
+python models/track2_winner/predict.py   --artifact models/track2_winner/artifact   --input my_geometry_only.npz   --output preds.npy
+```
+`my_geometry_only.npz` contains `z_flat` (int), `pos_flat` (N×3 float Å), and `offsets` (int64 molecule atom offsets).
+
+### 5. One-shot locked test (custodian protocol — on a separate machine)
+
+`evaluate_snapshot.py` in this repository is the **exact** script that was frozen before unblinding. It requires `eval_bundle.enc` (encrypted with custodian `EVAL_KEY`, sha256 `34c17b44c9d038c36d5a67dea09e801f5d2c16da569284a4cc89bd470647297f`) and model `artifact/model.npz` files whose hashes match `snapshot_manifest.json`:
+
+```bash
+python evaluate_snapshot.py --key-file /path/to/EVAL_KEY.hex --output-dir results_test --threads 32
+python fill_report.py --results results_test/snapshot_test_results.json --out docs/TECHNICAL_REPORT.md
+```
+To fold verified aggregate metrics (no test labels) back into this README:
+```bash
+python tools/update_readme_with_results.py results_test/snapshot_test_results.json
+```
+
+> **Key-custody policy:** To prevent any plaintext test leakage back into ongoing HL agents on the host machine, `EVAL_KEY` is **not** published while HL search is running. Once HL search on the host has ended, `EVAL_KEY` may be released publicly (with an immutable Release tag) so anyone can reproduce our test MAE and bootstrap intervals bit-for-bit from `eval_bundle.enc`.
+
+---
+
+## Repository Map
+
+- `models/` — frozen `train.py`/`predict.py` code and `MODEL_INFO.json` hashes for Track 1/2/3 winners, B0 (portable BoB+Nyström KRR), and B1 (FCHL source; host-bound wrapper notes included).
+- `prompts/` — verbatim `TASK_SPEC.md`, `DATA_API.md`, and `example_baseline/` given to HL subagents (in Chinese, as used).
+- `lineage/` — `submissions.jsonl` filtered to the exact snapshot cutoff, `snapshots/<id>/` archived code for formal submissions, `runs/<id>/run_record.json` and audit/invariance reports, and `journals/` with per-submission agent research notes.
+- `scripts/`, `src/`, `configs/`, `data_manifest/` — complete outer-CV harness (`run_hl_submission.py`), sandbox guard (`hl_guard_runner.py`), non-neural static audit (`verify_nonnn_audit.py`), dataset preparation and encryption scripts, baseline trainers, and frozen `split_manifest.json` + protocol YAML configs.
+- `evaluate_snapshot.py`, `refit_all.py`, `fill_report.py` — portable off-machine test, refit, and report-generation scripts.
+- `docs/` — technical report (`TECHNICAL_REPORT.md`), search trajectory data/figure, exact token cost statistics, baseline gate reports (`g2_baselines_report.md`), pilot report, and documented protocol deviations (`deviations_from_official.md`).
+
+## Citation
+
+Please cite using GitHub's **Cite this repository** button (`CITATION.cff`) or:
+```bibtex
+@misc{hl_qm9_2026,
+  title = {Beating Classic SchNet Without Neural Networks: Autonomous Program Search (Heuristic Learning) on QM9 U0},
+  author = {[Author names]},
+  year = {2026},
+  howpublished = {\url{https://github.com/[YOUR_GITHUB_USERNAME]/beating-schnet-without-neural-nets}},
+}
+```
+
+## License & Acknowledgements
+
+**License — MIT + No Capture License (`MITNC-1.1`, SPDX `LicenseRef-MITNC-1.1`):** All original code, model `train.py`/`predict.py` source snapshots, prompts/journal logs, reports, and documentation authored for this project are released under the [MITNC-1.1](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE) license (full verbatim text in `LICENSE`). `NC` stands for **No Capture**, **not** NonCommercial: MIT-style use, modification, redistribution, and commercial use remain free for everyone except an `Excluded Party` as strictly defined in `LICENSE` Section 2(a) (entities whose Controlled Group trains on public third-party works and meets the defined asymmetric research-restriction or asymmetric VIP-gating conduct triggers). All text-and-data-mining rights are reserved (EU Directive 2019/790 Art. 4(3) and equivalents). Independent non-Excluded users may freely use AI coding/assistant services on their own behalf under `LICENSE` Section 2(d). This is a **source-available license (not OSI-approved open source)**; GitHub displays it as `Other`. Third-party software, libraries, datasets, and pre-trained weights referenced or downloaded (QM9 dataset, public SchNet checkpoint, SchNetPack, NumPy/SciPy/Numba, `qml`, etc.) remain governed by their own upstream licenses; `MITNC-1.1` applies only to original works owned by the copyright holder.  QM9 is by Ramakrishnan et al. (2014). The public SchNet weights and official split come from Schütt et al. / SchNetPack (`https://www.quantum-machine.org/datasets/trained_schnet_models.zip`). Inspired by Jiayi Weng's and Wu et al.'s Heuristic Learning demonstrations; none of their code is used in our models.

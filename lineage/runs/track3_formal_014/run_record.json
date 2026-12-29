@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track3_formal_014",
+    "parent_submission_id": "track3_formal_013",
+    "track": "track3",
+    "timestamp_utc": "2026-12-29T08:32:09Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "e071f4e1da8d3e37383c3a1eefbd9aa022e01b114e03c432a0108a1cd4a79412",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.014736500033002826,
+    "val_mae_ev": 0.014736500033002826,
+    "status": "ok",
+    "train_wall_time_s": 3883.765698265517,
+    "peak_memory_gb": 20.896167755126953,
+    "invariance_tests_passed": true,
+    "model_family": "FixedMatern-Gauss-ExactFPS-FRealloc-HuberRLValley-IRLS-SoftBudget",
+    "notes": "013 backbone with F-center FPS budget reallocated to C/N/O (m_centers [2300,4500,1600,1600,0], same total width 19800; F info kept in neighbor 2-body F channels; local +0.25meV on same pool) + tighter Huber rl valley grid {3.5e-13,5.5e-13,8e-13}, s_m=0.45, delta=0.014, 890s soft budget.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track3_formal_014",
+    "parent_submission_id": "track3_formal_013",
+    "mode": "formal",
+    "val_mae_ev": 0.014736500033002826,
+    "cv_mae_ev": 0.014736500033002826,
+    "cv_rmse_ev": 0.033625637064934766,
+    "fold_mae_ev": [
+      0.01465643371228286,
+      0.01455297652444544,
+      0.01516779668033194,
+      0.014509861684102027,
+      0.014795431563851859
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 3883.765698265517,
+    "inference_ms_per_1000": 1672.4586664291298,
+    "peak_memory_gb": 20.896167755126953,
+    "artifact_size_mb": 595.5501609802246,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

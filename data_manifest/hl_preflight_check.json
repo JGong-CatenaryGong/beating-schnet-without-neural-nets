@@ -1,0 +1,40 @@
+{
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "No decryption key files on machine (key_handover empty or removed)",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "name": "All full-dataset QM9 plaintext files sealed into encrypted archive",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "name": "eval_bundle.enc SHA-256 matches manifest",
+      "passed": true,
+      "detail": "34c17b44c9d038c36d5a67dea09e801f5d2c16da569284a4cc89bd470647297f"
+    },
+    {
+      "name": "raw_assets_sealed.tar.enc SHA-256 matches seal manifest",
+      "passed": true,
+      "detail": "<workspace>/data_manifest/raw_assets_seal_manifest.json"
+    },
+    {
+      "name": "HL train_molecules.npz SHA-256 matches frozen manifest",
+      "passed": true,
+      "detail": "613ace93620ce3da703916778986fce271f8d400fef101bf916d2e98e9e9af35"
+    },
+    {
+      "name": "nonnn interpreter has NO torch installed",
+      "passed": true,
+      "detail": "no_torch"
+    },
+    {
+      "name": "Frozen protocol files match git HEAD (committed)",
+      "passed": true,
+      "detail": "git diff rc=0"
+    }
+  ]
+}

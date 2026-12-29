@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track2_formal_015",
+    "parent_submission_id": "track2_formal_014",
+    "track": "track2",
+    "timestamp_utc": "2026-12-29T05:39:37Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "c06f50c6b1bb0729471ffa4dc18225f3b7db16c26e3ec086bb5b7cbfb5542787",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.010456110875205933,
+    "val_mae_ev": 0.010456110875205933,
+    "status": "ok",
+    "train_wall_time_s": 1940.8757990421727,
+    "peak_memory_gb": 20.325637817382812,
+    "invariance_tests_passed": true,
+    "model_family": "Multi-torsion block models (2/3 torsion bases per member) ensemble with OW/OC/SH triple block T2 and mean_w=0.75",
+    "notes": "cand_015: same code and regularization as cand_014 (alpha_ace=0.08, alpha_tor=0.05, delta=0.03, n_irls=2), period-4 sequence changed from [D3,T1,OW,D1] to [D3,T1,OW,T2] (D1 slots k3,k7 replaced by T2 = OW2000 + OC1500 + SH1500, 5000 torsion dims); mean_w 0.85 -> 0.75. Local 25k/6k subset MAE 13.595 -> 13.477 meV (split-halves 13.508/13.681 -> 13.470/13.484 both improved), subset RMSE 29.657 -> 28.639 meV. Smoke invariance diff 1.8e-12 eV.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track2_formal_015",
+    "parent_submission_id": "track2_formal_014",
+    "mode": "formal",
+    "val_mae_ev": 0.010456110875205933,
+    "cv_mae_ev": 0.010456110875205933,
+    "cv_rmse_ev": 0.025668607784432394,
+    "fold_mae_ev": [
+      0.010283732769622926,
+      0.010423296663660245,
+      0.010534881929360045,
+      0.010446657682415489,
+      0.010591985330970955
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 1940.8757990421727,
+    "inference_ms_per_1000": 431.3163282197858,
+    "peak_memory_gb": 20.325637817382812,
+    "artifact_size_mb": 13.361722946166992,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

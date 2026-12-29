@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track2_formal_019",
+    "parent_submission_id": "track2_formal_017",
+    "track": "track2",
+    "timestamp_utc": "2026-12-29T10:24:10Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "82322fc5bbe08b27c92d056d76061258c6dd8ced782075e799ff336f2f73b570",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.01007668984154295,
+    "val_mae_ev": 0.01007668984154295,
+    "status": "ok",
+    "train_wall_time_s": 2077.460374630755,
+    "peak_memory_gb": 20.333419799804688,
+    "invariance_tests_passed": true,
+    "model_family": "Ring-typed and cross-paired multi-torsion linear ensemble",
+    "notes": "cand_019: branches from best formal 017 pool (10 members), replaces m0 (ACE k8) torsion blocks with BO15+RTW20+IM1k (ring-bond wide-flat outer torsion Top-2000 + BO1500 + IM1000) and m2 (ACE k2) with RTF20+OW15+IM1k (ring-bond standard-flat outer torsion Top-2000 + OW1500 + IM1000). New torsion_ring.py: BFS on covalent heavy-atom graph excluding central bond tests ring membership of size 3-7 (max alt path 6 bonds), ring-bond torsions get independent species/angle/dihedral channels; outer torsion block like OF with central shells 1.25/1.39/1.53 sigma=0.10. mean_w=0.85, alpha_ace=0.08 alpha_tor=0.05 delta=0.03 N_IRLS=2, residual clip unchanged, soft budget 820s. Local subsets: MAE improves on all 4 folds vs 017 (f0 -0.098, f1 -0.104, f2 -0.156, f3 -0.033 meV; avg -0.098); f0 and f2 full RMSE and all A/B RMSE halves improve.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track2_formal_019",
+    "parent_submission_id": "track2_formal_017",
+    "mode": "formal",
+    "val_mae_ev": 0.01007668984154295,
+    "cv_mae_ev": 0.01007668984154295,
+    "cv_rmse_ev": 0.0240440219980449,
+    "fold_mae_ev": [
+      0.009905155765115069,
+      0.009909798546279902,
+      0.010218502042602731,
+      0.010129169919696718,
+      0.010220822934020324
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 2077.460374630755,
+    "inference_ms_per_1000": 455.027137658458,
+    "peak_memory_gb": 20.333419799804688,
+    "artifact_size_mb": 13.769651412963867,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

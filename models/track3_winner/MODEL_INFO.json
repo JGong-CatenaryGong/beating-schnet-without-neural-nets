@@ -1,0 +1,18 @@
+{
+  "model_dir": "models/track3_winner",
+  "refitted_from_formal_submission_id": "track3_formal_015",
+  "formal_cv_mae_ev": 0.014672653722397377,
+  "formal_cv_note": null,
+  "code_bundle_sha256": "ffa575d281545ba9fef4d8faafa42a419265813565db51a1e6739c566e35eaea",
+  "py_sha256": {
+    "model_lib.py": "670fe6075fb043ee638604e19a096c379ba845943c8aa33dd118f0d37677d8b1",
+    "predict.py": "202cbd5f4b9fddec57e04d5401dd39710f52062e27850410fe29fe1c29c8d0d8",
+    "train.py": "d569fc9b8f7ec5131404e8264b9ab8ca40c7d2c0687743fe012b97e76e6350d3"
+  },
+  "expected_artifact_model_npz_sha256": "f4ed8d1c97e4e54258a22308e30849827f7c7db49a4f47cd47318669330654d1",
+  "artifact_size_bytes": 624479258,
+  "refit_seed": 0,
+  "refit_wall_time_s_outer": 773.6715097329579,
+  "refit_peak_rss_mb_guard": 24371.25390625,
+  "artifact_note": "Large model.npz is excluded from git (GitHub 100 MiB file limit). Rebuild with `python refit_all.py --train-data <train_pack.npz>` or download pre-fitted artifacts from the GitHub Release assets and verify against expected_artifact_model_npz_sha256 above."
+}

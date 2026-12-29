@@ -1,0 +1,6 @@
+{
+  "max_symmetry_diff_ev": 1.8189894035458565e-12,
+  "order_sync_ok": true,
+  "passed": true,
+  "atol_ev": 1e-05
+}

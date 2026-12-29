@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track2_formal_020",
+    "parent_submission_id": "track2_formal_019",
+    "track": "track2",
+    "timestamp_utc": "2026-12-29T11:38:51Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "3a6ee76343ee20190e937888aaf79cb97e290f43f47fd3a63877941edc64e0f2",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.01000699505907199,
+    "val_mae_ev": 0.01000699505907199,
+    "status": "ok",
+    "train_wall_time_s": 2057.539681418333,
+    "peak_memory_gb": 20.337425231933594,
+    "invariance_tests_passed": true,
+    "model_family": "Regularization-tuned ring-typed cross-paired multi-torsion ensemble",
+    "notes": "cand_020: identical 10-member cross-paired + ring-torsion pool as formal 019 (code structure unchanged, includes torsion_ring.py RT blocks at m0,m2), retuned solver hyperparameters on concatenated 2-3 torsion block architecture: alpha_tor 0.05->0.035 (less L2 shrinkage on standardized torsion blocks) and Huber delta 0.03->0.025 (sharper bulk fit), alpha_ace=0.08, N_IRLS=2, mean_w=0.85, residual clip unchanged, soft budget 820s. Local subsets vs 019 config: MAE improves on folds 0/2/3 by -0.138/-0.089/-0.088 meV with all A/B and interleaved subset-half MAEs down; f0 full RMSE 26.95->26.84 and trimRMSE 19.54->19.28 also improve; smoke invariance diff exactly 0.0.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track2_formal_020",
+    "parent_submission_id": "track2_formal_019",
+    "mode": "formal",
+    "val_mae_ev": 0.01000699505907199,
+    "cv_mae_ev": 0.01000699505907199,
+    "cv_rmse_ev": 0.024146975174069978,
+    "fold_mae_ev": [
+      0.009831454216769987,
+      0.009855299816970723,
+      0.010146488968814326,
+      0.010042569651800747,
+      0.01015916264100416
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 2057.539681418333,
+    "inference_ms_per_1000": 422.2231724190071,
+    "peak_memory_gb": 20.337425231933594,
+    "artifact_size_mb": 13.769651412963867,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

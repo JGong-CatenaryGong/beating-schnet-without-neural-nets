@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track3_formal_002",
+    "parent_submission_id": "track3_formal_001",
+    "track": "track3",
+    "timestamp_utc": "2026-12-28T13:42:15Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "609afbec3e3094d975429aa8747b6ac6659a61aeec568c5c1909499096100de2",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.04424654167249995,
+    "val_mae_ev": 0.04424654167249995,
+    "status": "ok",
+    "train_wall_time_s": 1821.2205682473723,
+    "peak_memory_gb": 25.223033905029297,
+    "invariance_tests_passed": true,
+    "model_family": "LocalMB-KRR-Nystrom",
+    "notes": "cand_002: sharpen multi-scale local kernel (denom 0.35 & 1.2 * med_d, weights 0.6/0.4); scale inducing to M=20k (H5000,C8500,N2800,O3000,F700); 50% FPS + 50% random inducing; 35k pool molecules (more F coverage); Cholesky lambda selection over logspace(-3,5,17).",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track3_formal_002",
+    "parent_submission_id": "track3_formal_001",
+    "mode": "formal",
+    "val_mae_ev": 0.04424654167249995,
+    "cv_mae_ev": 0.04424654167249995,
+    "cv_rmse_ev": 0.07292900923426475,
+    "fold_mae_ev": [
+      0.04305738439396265,
+      0.04431830902569327,
+      0.04681053186311511,
+      0.04285330057169715,
+      0.0441931825080316
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 1821.2205682473723,
+    "inference_ms_per_1000": 1635.511931782678,
+    "peak_memory_gb": 25.223033905029297,
+    "artifact_size_mb": 1341.2121435165404,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

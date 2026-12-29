@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track2_formal_005",
+    "parent_submission_id": "track2_formal_003",
+    "track": "track2",
+    "timestamp_utc": "2026-12-28T19:28:16Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "dd186be04126451180e57fe624dd0f4aaa96671c0d28de99411a7918074f6f55",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.016389120957933462,
+    "val_mae_ev": 0.016389120957933462,
+    "status": "ok",
+    "train_wall_time_s": 3448.0409525721334,
+    "peak_memory_gb": 27.500289916992188,
+    "invariance_tests_passed": true,
+    "model_family": "HuberIRLS-MultiScale-Linear-ACE-Ensemble",
+    "notes": "Parent 003 (best 16.21 meV): test Huber-IRLS MAE-aligned fitting on a 7-member subset of 003's proven diverse ACE ensemble (alpha=0.3, sd floor 0.01, L2 init + 1 Huber IRLS weighted ridge re-solve with delta=0.05 eV). Keep 003 residual clip [min-0.5,max+0.5] and 0.5*mean+0.5*trim1 aggregation.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track2_formal_005",
+    "parent_submission_id": "track2_formal_003",
+    "mode": "formal",
+    "val_mae_ev": 0.016389120957933462,
+    "cv_mae_ev": 0.016389120957933462,
+    "cv_rmse_ev": 0.038012797935410424,
+    "fold_mae_ev": [
+      0.016085192534288365,
+      0.01609543584767509,
+      0.017093897244040583,
+      0.016155014047181844,
+      0.01651606511648144
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 3448.0409525721334,
+    "inference_ms_per_1000": 707.6139813162172,
+    "peak_memory_gb": 27.500289916992188,
+    "artifact_size_mb": 3.7281150817871094,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

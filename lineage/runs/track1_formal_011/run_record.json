@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track1_formal_011",
+    "parent_submission_id": "track1_formal_010",
+    "track": "track1",
+    "timestamp_utc": "2026-12-29T08:42:09Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "9e5909f2be168466c9e78f17e3e8ec538edbcd06a1a32596aad28ca3cb1f3742",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.009716433243952194,
+    "val_mae_ev": 0.009716433243952194,
+    "status": "ok",
+    "train_wall_time_s": 2537.9794314878527,
+    "peak_memory_gb": 31.186832427978516,
+    "invariance_tests_passed": true,
+    "model_family": "SoR atomic Gaussian KRR (PCA 64+1024, M=57k, 60% FPS, mult=1) + global non-local pair-distance linear branch (Gp 555 cols to 8.2A + composition products), dsyrk Gram, LU ridge reg_w=4e-7 reg_b=2e-8*diag",
+    "notes": "Add compact non-local global pair-distance linear branch to fix non-additive residuals (local fold1 at M=35k: MAE 10.950->10.383, RMSE 20.97->20.50); dsyrk halves Gram GEMM wall time. Local guard precheck RSS 29.67GB, sym diff 7.3e-12 eV.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track1_formal_011",
+    "parent_submission_id": "track1_formal_010",
+    "mode": "formal",
+    "val_mae_ev": 0.009716433243952194,
+    "cv_mae_ev": 0.009716433243952194,
+    "cv_rmse_ev": 0.0281535723839346,
+    "fold_mae_ev": [
+      0.009617445886578292,
+      0.009457918793945787,
+      0.009942904645358677,
+      0.009662398474193593,
+      0.009901498419684617
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 2537.9794314878527,
+    "inference_ms_per_1000": 1055.7489262665651,
+    "peak_memory_gb": 31.186832427978516,
+    "artifact_size_mb": 484.7184196472168,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

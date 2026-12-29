@@ -1,0 +1,9 @@
+{
+  "freeze_cutoff_utc": "2026-12-29T14:11:16Z",
+  "n_submission_records_in_file": 63,
+  "n_formal_records": 53,
+  "n_formal_snapshots_present_and_sha256_verified": 53,
+  "formal_submission_ids_missing_snapshot_dir": [],
+  "formal_snapshot_hash_mismatches": [],
+  "hash_formula": "SHA256 over sorted relative file paths (excluding __pycache__): for each sorted relative path k -> sha256.update(k + '\\0' + sha256_hex_file(k) + '\\n')"
+}

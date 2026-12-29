@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track2_formal_003",
+    "parent_submission_id": "track2_formal_002",
+    "track": "track2",
+    "timestamp_utc": "2026-12-28T17:22:27Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "a2e13fd03cac77569f5ac19d7f2b6a89f6e150a196c153df9a600dff9cc3e8db",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.016212030185913044,
+    "val_mae_ev": 0.016212030185913044,
+    "status": "ok",
+    "train_wall_time_s": 2752.3095954267774,
+    "peak_memory_gb": 34.25748062133789,
+    "invariance_tests_passed": true,
+    "model_family": "MultiScale-Linear-ACE-Ridge-Ensemble-10-Trim",
+    "notes": "Parent 002 (16.83 meV): expand to 10 diverse linear ACE members (add (8,5,5.0,0.20,0.1) and (8,4,3.5,0.22,0.1)); add train-only residual clipping [min-0.5,max+0.5] per member and aggregation 0.5*mean + 0.5*trimmed_mean(drop min,max) to suppress rare member extrapolation spikes (001 had -21.95 eV C2F6 error).",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track2_formal_003",
+    "parent_submission_id": "track2_formal_002",
+    "mode": "formal",
+    "val_mae_ev": 0.016212030185913044,
+    "cv_mae_ev": 0.016212030185913044,
+    "cv_rmse_ev": 0.03773063744742888,
+    "fold_mae_ev": [
+      0.01596085394556328,
+      0.016042388453748987,
+      0.01681980412199652,
+      0.016090073284263262,
+      0.016147031123993183
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 2752.3095954267774,
+    "inference_ms_per_1000": 1045.058555369727,
+    "peak_memory_gb": 34.25748062133789,
+    "artifact_size_mb": 5.655162811279297,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

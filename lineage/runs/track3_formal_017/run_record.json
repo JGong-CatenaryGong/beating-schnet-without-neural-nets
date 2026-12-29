@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track3_formal_017",
+    "parent_submission_id": "track3_formal_015",
+    "track": "track3",
+    "timestamp_utc": "2026-12-29T14:03:53Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "df9a514e9ad51ee9ea3f40d9e053b76a5e4cde8572f3ad8e3e879b8556bb558a",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.014805839072263618,
+    "val_mae_ev": 0.014805839072263618,
+    "status": "ok",
+    "train_wall_time_s": 4111.4363595678005,
+    "peak_memory_gb": 20.893550872802734,
+    "invariance_tests_passed": true,
+    "model_family": "FixedMatern-Gauss-ExactFPS-SmScaleValley-HuberRLBracket-SoftBudget",
+    "notes": "cand_017: direct branch from best 015 (identical Stage1 scan, 6 final IRLS, delta=0.014, cap0.15, 890s budget, exact10k FPS, m_centers=[2300,4500,1600,1600,0]); only changes matern_block_scale 0.45->0.26 and huber_rl_grid [3,4.5,6]e-13 -> [2.5,3.5,4.5]e-13, plus non-behavioral feature block variance logging. Motivation: zero-FPS-variance cached-P screen showed s_m=0.26 improves both MAE and RMSE on local 30k (s_m=0.24-0.27 valley MAE 18.71-18.74 vs 18.82-18.85 at s_m=0.45, RMSE 38.4-38.8 vs 38.9-39.3). End-to-end local 30k with bracket gave fold4 MAE 18.754 RMSE 38.48; guard smoke symmetry diff 1.0e-10 eV.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track3_formal_017",
+    "parent_submission_id": "track3_formal_015",
+    "mode": "formal",
+    "val_mae_ev": 0.014805839072263618,
+    "cv_mae_ev": 0.014805839072263618,
+    "cv_rmse_ev": 0.03390451373806668,
+    "fold_mae_ev": [
+      0.014733171333107772,
+      0.014608986807400177,
+      0.015271731900064048,
+      0.014550254288156279,
+      0.014865051032589824
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 4111.4363595678005,
+    "inference_ms_per_1000": 1705.2666606636635,
+    "peak_memory_gb": 20.893550872802734,
+    "artifact_size_mb": 595.55016040802,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

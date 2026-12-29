@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track2_formal_002",
+    "parent_submission_id": "track2_formal_001",
+    "track": "track2",
+    "timestamp_utc": "2026-12-28T16:33:05Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "4dc5af4e534b48a7f72c6966664bd001a7fc3ebce1100c5b8a7c90657245ac43",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.01682652631811893,
+    "val_mae_ev": 0.01682652631811893,
+    "status": "ok",
+    "train_wall_time_s": 2487.114584849449,
+    "peak_memory_gb": 34.268959045410156,
+    "invariance_tests_passed": true,
+    "model_family": "MultiScale-Linear-ACE-Ridge-Ensemble-8",
+    "notes": "Expand formal_001 6-model ACE ridge ensemble to 8 equal-weight members adding (n_rad=9,l_max=5,rc=4.4,sig=0.20,alpha=0.15) and (n_rad=10,l_max=4,rc=4.5,sig=0.18,alpha=0.15). Memory: centered einsum variance (no X.std temp) + del X before Cholesky to cut peak RSS from 35.5 GB to <30 GB.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track2_formal_002",
+    "parent_submission_id": "track2_formal_001",
+    "mode": "formal",
+    "val_mae_ev": 0.01682652631811893,
+    "cv_mae_ev": 0.01682652631811893,
+    "cv_rmse_ev": 0.08146994166727152,
+    "fold_mae_ev": [
+      0.017016245887181397,
+      0.01633698720108475,
+      0.017505881547964692,
+      0.01632946485107982,
+      0.016944052103283976
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 2487.114584849449,
+    "inference_ms_per_1000": 850.24264558872,
+    "peak_memory_gb": 34.268959045410156,
+    "artifact_size_mb": 4.611843109130859,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "lineage": {
+    "submission_id": "track2_formal_014",
+    "parent_submission_id": "track2_formal_013",
+    "track": "track2",
+    "timestamp_utc": "2026-12-29T04:36:48Z",
+    "mode": "formal",
+    "seed": 0,
+    "code_sha256": "6cb886d55269c37a07e7b8964310ec6f7f6682dca0a92458dd126555aff4e3bf",
+    "config_sha256": null,
+    "data_manifest_sha256": "6052dc7e389118a7c86ff0954a0ec792842bee5a87942f567fa577a9df7b61c9",
+    "cv_mae_ev": 0.010471842611213594,
+    "val_mae_ev": 0.010471842611213594,
+    "status": "ok",
+    "train_wall_time_s": 2490.5773877603933,
+    "peak_memory_gb": 18.889366149902344,
+    "invariance_tests_passed": true,
+    "model_family": "Multi-torsion block models (2/3 torsion bases per member) mixed with single torsion in Top-K ACE ensemble",
+    "notes": "cand_014: 10-member period-4 sequence [D3, T1, OW, D1] -> [D3,T1,OW,D1,D3,T1,OW,D1,D3,T1]. D3 = OC2500(outer cosine 2.05/1.95) + OF2500(outer flat); T1 = OF1500 + RF1500 + SH1500 (triple torsion concat, 3 blocks in one ridge solve); OW = outer wide flat 3000 single; D1 = OF2000 + SH2000. Generalized train/predict for 1/2/3 torsion blocks with shared pilot sd cache per basis+cutoff. alpha_ace=0.08, alpha_tor=0.05, delta=0.03, n_irls=2, mean_w=0.85, soft budget 820s/min6. Local 25k/6k subset 013 pool 13.919 -> 13.595 meV (halves 13.96/13.88 -> 13.51/13.68). Smoke invariance 1.8e-12 eV, budget truncation verified.",
+    "static_audit_passed": true
+  },
+  "feedback": {
+    "submission_id": "track2_formal_014",
+    "parent_submission_id": "track2_formal_013",
+    "mode": "formal",
+    "val_mae_ev": 0.010471842611213594,
+    "cv_mae_ev": 0.010471842611213594,
+    "cv_rmse_ev": 0.024866615825628945,
+    "fold_mae_ev": [
+      0.010329399847404792,
+      0.010385382986609328,
+      0.010564664033990936,
+      0.01049125455795167,
+      0.010588511630111243
+    ],
+    "train_mae_ev": null,
+    "train_wall_time_s": 2490.5773877603933,
+    "inference_ms_per_1000": 495.02033260937327,
+    "peak_memory_gb": 18.889366149902344,
+    "artifact_size_mb": 12.453840255737305,
+    "invariance_tests_passed": true,
+    "status": "ok",
+    "error_message": ""
+  }
+}
