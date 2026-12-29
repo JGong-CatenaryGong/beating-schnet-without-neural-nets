@@ -3,6 +3,8 @@
 
 [![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)
 
+**Pre-fitted model weights & data assets**: https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/tag/v1.0.1 (attached `<model_name>_model.npz` files match the SHA-256 hashes in `snapshot_manifest.json` and the one-shot test results).
+
 <!-- HERO_CLAIM_START -->
 **One-shot locked-test results (evaluated 2026-12-29T17:01:58Z UTC on 23,380 locked test molecules): two non-neural models beat classic SchNet — and our featured pure linear model uses only 170,000 weights (~1.36 MB FP64).**
 
@@ -142,8 +144,8 @@ The output **must** show `'internal_api': 'openblas'` with `filepath` pointing t
 
 We do not commit multi-hundred-MB `model.npz` binaries to git (GitHub's 100 MiB file limit). You have two options:
 
-**Option A — Download pre-fitted frozen artifacts from GitHub Release (after release is published):**
-Download `model.npz` for each model from the repository's GitHub Release into `models/<name>/artifact/model.npz` and verify SHA-256 against `snapshot_manifest.json` (checked automatically by `evaluate_snapshot.py`).
+**Option A — Download pre-fitted frozen artifacts from GitHub Release (available now):**
+From the [v1.0.1 Release](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/tag/v1.0.1), download the attached files and place them into `models/<name>/artifact/model.npz` (create `artifact/` if absent): `track2_winner_model.npz` → `models/track2_winner/artifact/model.npz`, `track1_winner_model.npz` → `models/track1_winner/artifact/model.npz`, `track3_winner_model.npz` → `models/track3_winner/artifact/model.npz`, `baseline_b0_model.npz` → `models/baseline_b0/artifact/model.npz`. Verify their SHA-256 against `snapshot_manifest.json` (checked automatically by `evaluate_snapshot.py`). Also available on the Release: `train_molecules.npz` (training pack) and `eval_bundle.enc` (encrypted evaluation bundle ciphertext) plus `RELEASE_ASSETS_SHA256SUMS.txt`.
 
 **Option B — Rebuild from scratch on the full 97,703 training set (~10–24 min CPU per HL model):**
 You need `train_molecules.npz` (97,703 labeled training molecules, sha256 `613ace93...`):
