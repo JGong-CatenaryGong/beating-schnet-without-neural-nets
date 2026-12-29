@@ -163,7 +163,7 @@ Please cite using GitHub's **Cite this repository** button (`CITATION.cff`) or:
 ```bibtex
 @misc{hl_qm9_2026,
   title = {Beating Classic SchNet Without Neural Networks: Autonomous Program Search (Heuristic Learning) on QM9 U0},
-  author = {[Author names]},
+  author = {Junyi Gong},
   year = {2026},
   howpublished = {\url{https://github.com/[YOUR_GITHUB_USERNAME]/beating-schnet-without-neural-nets}},
 }
