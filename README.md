@@ -9,10 +9,10 @@
 <!-- HERO_CLAIM_START -->
 **One-shot locked-test results (evaluated 2026-12-29T17:01:58Z UTC on 23,380 locked test molecules): two non-neural models beat classic SchNet — and our featured pure linear model uses only 170,000 weights (~1.36 MB FP64).**
 
-- **Featured compact linear model — Track 2 (`track2_formal_022`)**: test MAE **10.443 meV** vs public SchNet **11.540 meV** (paired MAE difference **-1.097 meV**, 95% bootstrap CI **[-1.570, -0.562] meV** — significantly lower). It is a closed-form Ridge/Huber linear expansion over analytic many-body and ring-resolved torsion bases: **170k weights** (<40% of SchNet's 455,909 parameters; weight state 1.36 MB FP64 vs 1.89 MB SchNet checkpoint), with `model.npz` at **13.87 MiB** on disk (lossless-compact state ~1.97 MB including indices) vs **517.89 MiB** for Track 1's prototype kernel artifact. It also predicted test+val faster on this machine (**73.2 s** vs 102.1 s).
+- **Featured compact linear model — Track 2 (`track2_formal_022`)**: test MAE **10.443 meV** vs public SchNet **11.540 meV** (paired MAE difference **-1.097 meV**, 95% bootstrap CI **[-1.570, -0.562] meV** — significantly lower). Closed-form Ridge/Huber linear expansion over analytic many-body and ring-resolved torsion bases: **170k weights** (<40% of SchNet's 455,909 parameters; FP64 weight vector 1.36 MB; non-redundant state **1.98 MB** with FP64 weights and compact indices, vs 1.89 MB FP32 SchNet checkpoint), and faster measured prediction on this machine (**73.2 s** vs 102.1 s for test+val).
 - **Pre-specified CV primary — Track 1 (`track1_formal_014`)**: designated `primary_model_name` before unblinding under the pre-declared lowest-CV rule; its pre-specified primary test result also **MET** the formal criterion (test MAE **10.074 meV**, diff -1.466 meV, 95% CI [-2.074, -0.713] meV).
 
-*Transparency note on emphasis*: `snapshot_manifest.json` and the raw `docs/snapshot_test_results.json` (byte-unchanged) retain Track 1's `primary` label by the pre-registered CV-only selection rule. Highlighting Track 2 as our featured model is a disclosed narrative emphasis based on parameter size, inference speed, and linear interpretability — not test-outcome cherry-picking, since both models independently beat SchNet with 95% paired bootstrap upper bounds < 0.
+*Transparency note on emphasis*: `snapshot_manifest.json` and raw `docs/snapshot_test_results.json` retain Track 1's `primary` label by the pre-registered CV-only rule. Highlighting Track 2 is a disclosed narrative emphasis on parameter size, training/predict efficiency, and linear interpretability — both models independently beat SchNet with 95% paired bootstrap upper bounds < 0.
 <!-- HERO_CLAIM_END -->
 
 > **Motivation & context.** Following Jiayi Weng's *Beating Neural Nets with Code* ([blog](https://trinkle23897.github.io/beating-neural-nets/)) and contemporary coding-agent exploration such as Wu et al.'s [*Coding Agents Are Capable Generative Models*](https://nicholas0228.github.io/blog/coding-agents/) ([repo](https://github.com/a-little-hoof/beating-neural-nets-in-generation)), this repository tests **Heuristic Learning (HL)** on a quantum-chemistry regression task: **can coding agents, using zero neural networks and zero gradient-descent training, write programs that beat a classic end-to-end SchNet on QM9 atomization energy `U0`?**
@@ -40,16 +40,35 @@
 | `track3_winner` | track_winner (`track3_formal_015`) | 14.673 | **19.426** | 72.688 | +7.886 | [+7.275, +8.625] |
 | `baseline_b0` | baseline_b0 (`frozen_baseline_b0_artifact`) | 89.84 (CV) | **89.055** | 132.937 | +77.515 | [+76.371, +78.677] |
 
-**Size & inference efficiency comparison (measured `predict.py` subprocess wall times on the evaluation CPU, 16 threads pinned to 16 physical cores of NUMA node 0):**
+**Parameter count, non-redundant state size, and measured prediction wall time:**
 
-| Model | Weight / state structure | `model.npz` on disk | Predict wall: test / val / total | Test MAE (meV) | Test RMSE (meV) |
-|---|---|---:|---:|---:|---:|
-| Public SchNet target | 455,909 NN parameters (1.89 MB checkpoint) | 1.89 MB | — (precomputed) | 11.540 | 30.068 |
-| **Track 2 (featured)** | **170,000 linear weights** (1.36 MB FP64; compact lossless ~1.97 MB) | 13.87 MiB | 61.7 / 11.5 / 73.2 s | 10.443 | 57.209 |
-| Track 1 (CV primary) | 57k prototype atomic kernels + global kernels (prototype dictionary) | 517.89 MiB | 74.1 / 28.0 / 102.1 s | 10.074 | 68.797 |
-| Track 3 | broad-kernel landmark model | 595.55 MiB | 153.4 / 65.1 / 218.5 s | 19.426 | 72.688 |
-| Baseline B0 | BoB + Nyström KRR (24k landmarks) | 130.74 MiB | 41.2 / 15.7 / 57.0 s | 89.055 | 132.937 |
+| Model | Learned weights / parameters | Non-redundant state size (precision) | Predict wall: test / val / total | Test MAE (meV) | Test RMSE (meV) |
+|---|---|---|---|---:|---:|
+| Public SchNet target | **455,909 NN weights** | 1.89 MB file (FP32 weights; 1.82 MB tensors) | — (precomputed) | 11.540 | 30.068 |
+| **Track 2 (featured)** | **170,000 linear weights** | **1.98 MB** (FP64 weights 1.36 MB + compact indices & meta) | 61.7&nbsp;/&nbsp;11.5&nbsp;/&nbsp;73.2&nbsp;s | 10.443 | 57.209 |
+| Track 1 (CV primary) | 63,555 coeffs + **57k prototypes** | 543.05 MB (FP64 prototype descriptors & PCA matrices) | 74.1&nbsp;/&nbsp;28.0&nbsp;/&nbsp;102.1&nbsp;s | 10.074 | 68.797 |
+| Track 3 | 20,000 coeffs + **landmark dict** | 624.48 MB (FP64 landmark dictionaries & features) | 153.4&nbsp;/&nbsp;65.1&nbsp;/&nbsp;218.5&nbsp;s | 19.426 | 72.688 |
+| Baseline B0 | 24k landmarks (KRR) | 137.09 MB (FP64 BoB landmarks) | 41.2&nbsp;/&nbsp;15.7&nbsp;/&nbsp;57.0&nbsp;s | 89.055 | 132.937 |
+
+*Size accounting note*: "Non-redundant state size" excludes dense `-1`-padded `int64` column-lookup maps that inflate raw `.npz` containers. For Track 2, replacing those maps (13.16 MB uncompressed) with equivalent sorted `int32` selected-column index lists and deduplicated shared torsion maps reconstructs every original map bit-for-bit, giving **1,984,292 bytes = 1.98 MB** (1.89 MiB) of non-redundant arrays with unchanged FP64 weights (1.36 MB); raw uncompressed `model.npz` on disk is 14.54 MB. Other rows' `.npz` files are already non-redundant state (stored precision noted; sizes in decimal MB). Wall times are `predict.py` subprocess walls measured on the evaluation CPU (dual Xeon E5-2696 v4, 16 threads pinned to 16 physical cores of NUMA node 0).
 <!-- RESULTS_TABLE_END -->
+
+<!-- PARETO_SECTION_START -->
+## Pareto Perspective: Parameter Efficiency and Training Barrier
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/figures/pareto_parameter_mae.png" alt="Parameter count vs. locked-test MAE" width="100%"></td>
+    <td width="50%"><img src="docs/figures/pareto_training_mae.png" alt="Single-model training wall time vs. locked-test MAE" width="100%"></td>
+  </tr>
+</table>
+
+- **Parameter efficiency (Panel A)**: On the locked test set (`test_idx`, N = 23,380), our featured Track 2 pure linear model achieves **10.443 meV MAE with 170,000 learned weights (0.17M)** — **2.68× fewer parameters** than classic SchNet (**455,909 weights, 0.456M**) while achieving significantly lower MAE (**11.540 meV** SchNet; paired difference **−1.097 meV**, 95% CI **[−1.570, −0.562] meV**). The dashed blue curve is the combined non-dominated parametric frontier computed over both measured and literature parametric points (open markers = literature on different test splits). Kernel models lack a single fixed parameter vector, so Track 1 (with 57k stored prototypes) and Wigner Kernels (full-KRR retaining/querying training environments) are drawn as explicitly labeled MAE reference lines rather than given artificial parameter counts.
+- **Scope vs. SOTA**: Modern high-parameter neural models (GotenNet-L 18.3M params, `U0` ~3.37 meV; TensorNet 4.0M, ~3.9 meV) and non-neural full-KRR Wigner Kernels (~4.2 meV) achieve higher absolute accuracy. We do **not** claim QM9 SOTA accuracy; our point is a distinct trade-off on the **parameter-efficiency frontier** (sub-0.2M fixed linear weights, no prototypes needed at inference).
+- **Training resource barrier (Panel B)**: Y is the **test MAE of each full-train artifact** (`--seed 0`, all 97,703 training labels). Track 2 refits on CPU (32 threads assigned on build host) in **~10.8 minutes** (10 members fitted, below its 820 s soft budget) via closed-form Ridge / few-step Huber-IRLS, compared with A100 multi-day non-convex training in literature (GotenNet Table 8 mean ± min–max error bars). Since the public SchNet checkpoint's training wall time was not published, it is shown as its measured test-MAE line (11.54 meV) rather than an estimated X coordinate. Cross-hardware wall times compare **training resource barriers** (CPU-only vs multi-day GPU access), not hardware-normalized speedup.
+
+Exact coordinates, literature table citations, and a one-command reproduction script are provided in [`docs/figures/pareto_sources.json`](docs/figures/pareto_sources.json) and [`scripts/make_pareto_figures.py`](scripts/make_pareto_figures.py) (`python scripts/make_pareto_figures.py`).
+<!-- PARETO_SECTION_END -->
 
 ### Literature context (cross-split reference only — not paired test claims)
 

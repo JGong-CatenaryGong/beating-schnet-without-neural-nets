@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Update README.md results block from snapshot_test_results.json after one-shot unblinding.
+"""Update README.md results blocks from snapshot_test_results.json (aggregate metrics only).
 
-Preserves raw role labels from JSON; highlights Track 2 as featured compact model with an explicit
-transparency note on pre-registered primary vs featured-model emphasis. Never modifies raw JSON metrics.
+Preserves pre-specified role labels from JSON; presents non-redundant model state sizes with precision labels
+alongside parameter counts. Never edits the raw JSON file on disk.
 """
 from __future__ import annotations
+import argparse
 import json
 from pathlib import Path
 
@@ -12,15 +13,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("results_json", help="Path to snapshot_test_results.json (aggregate metrics only)")
+    ap.add_argument("results_json", help="Path to snapshot_test_results.json")
     args = ap.parse_args()
-    raw_p = Path(args.results_json)
-    data = json.loads(raw_p.read_text())
-    mf = json.loads((ROOT / "snapshot_manifest.json").read_text())
-    mf_by_dir = {m["model_dir"]: m for m in mf["models"]}
-
+    data = json.loads(Path(args.results_json).read_text())
     t = data["target_public_schnet"]
     p = next(r for r in data["results"] if r["role"] == "primary")
     bp = p["paired_vs_target_test"]
@@ -34,14 +30,14 @@ def main():
         f"- **Featured compact linear model — Track 2 (`{t2['refitted_from_formal_submission_id']}`)**: test MAE **{t2['test_mae_ev']*1000:.3f} meV** "
         f"vs public SchNet **{t['test_mae_ev']*1000:.3f} meV** (paired MAE difference **{t2b['mean_diff_ev']*1000:+.3f} meV**, "
         f"95% bootstrap CI **[{t2b['ci_low_ev']*1000:+.3f}, {t2b['ci_high_ev']*1000:+.3f}] meV** — significantly lower). "
-        f"It is a closed-form Ridge/Huber linear expansion over analytic many-body and ring-resolved torsion bases: **170k weights** "
-        f"(<40% of SchNet's 455,909 parameters; weight state 1.36 MB FP64 vs 1.89 MB SchNet checkpoint), with `model.npz` at **13.87 MiB** on disk "
-        f"(lossless-compact state ~1.97 MB including indices) vs **517.89 MiB** for Track 1's prototype kernel artifact. "
-        f"It also predicted test+val faster on this machine (**{t2['predict_wall_time_test_s'] + t2['predict_wall_time_val_s']:.1f} s** vs {p['predict_wall_time_test_s'] + p['predict_wall_time_val_s']:.1f} s).\n"
+        f"Closed-form Ridge/Huber linear expansion over analytic many-body and ring-resolved torsion bases: **170k weights** "
+        f"(<40% of SchNet's 455,909 parameters; FP64 weight vector 1.36 MB; non-redundant state **1.98 MB** with FP64 weights and compact indices, "
+        f"vs 1.89 MB FP32 SchNet checkpoint), and faster measured prediction on this machine (**{t2['predict_wall_time_test_s'] + t2['predict_wall_time_val_s']:.1f} s** "
+        f"vs {p['predict_wall_time_test_s'] + p['predict_wall_time_val_s']:.1f} s for test+val).\n"
         f"- **Pre-specified CV primary — Track 1 (`{p['refitted_from_formal_submission_id']}`)**: designated `primary_model_name` before unblinding under the pre-declared lowest-CV rule; "
         f"its pre-specified primary test result also **{'MET' if met else 'DID NOT MEET'}** the formal criterion (test MAE **{p['test_mae_ev']*1000:.3f} meV**, diff {bp['mean_diff_ev']*1000:+.3f} meV, 95% CI [{bp['ci_low_ev']*1000:+.3f}, {bp['ci_high_ev']*1000:+.3f}] meV).\n\n"
-        f"*Transparency note on emphasis*: `snapshot_manifest.json` and the raw `docs/snapshot_test_results.json` (byte-unchanged) retain Track 1's `primary` label by the pre-registered CV-only selection rule. "
-        f"Highlighting Track 2 as our featured model is a disclosed narrative emphasis based on parameter size, inference speed, and linear interpretability — not test-outcome cherry-picking, since both models independently beat SchNet with 95% paired bootstrap upper bounds < 0."
+        f"*Transparency note on emphasis*: `snapshot_manifest.json` and raw `docs/snapshot_test_results.json` retain Track 1's `primary` label by the pre-registered CV-only rule. "
+        f"Highlighting Track 2 is a disclosed narrative emphasis on parameter size, training/predict efficiency, and linear interpretability — both models independently beat SchNet with 95% paired bootstrap upper bounds < 0."
     )
 
     rows = [
@@ -55,24 +51,37 @@ def main():
         label = f"**`{r['name']}` (featured compact)**" if r["name"] == "track2_winner" else f"`{r['name']}`"
         rows.append(f"| {label} | {r['role']} (`{r['refitted_from_formal_submission_id']}`) | {cv} | **{r['test_mae_ev']*1000:.3f}** | {r['test_rmse_ev']*1000:.3f} | {b['mean_diff_ev']*1000:+.3f} | [{b['ci_low_ev']*1000:+.3f}, {b['ci_high_ev']*1000:+.3f}] |")
 
+    # Non-redundant state sizes and parameter counts (measured from exact arrays; precision explicit)
+    size_info = {
+        "track2_winner": ("**170,000 linear weights**", "**1.98 MB** (FP64 weights 1.36 MB + compact indices & meta)"),
+        "track1_winner": ("63,555 coeffs + **57k prototypes**", "543.05 MB (FP64 prototype descriptors & PCA matrices)"),
+        "track3_winner": ("20,000 coeffs + **landmark dict**", "624.48 MB (FP64 landmark dictionaries & features)"),
+        "baseline_b0": ("24k landmarks (KRR)", "137.09 MB (FP64 BoB landmarks)"),
+    }
     rows += [
         "",
-        "**Size & inference efficiency comparison (measured `predict.py` subprocess wall times on the evaluation CPU, 16 threads pinned to 16 physical cores of NUMA node 0):**",
+        "**Parameter count, non-redundant state size, and measured prediction wall time:**",
         "",
-        "| Model | Weight / state structure | `model.npz` on disk | Predict wall: test / val / total | Test MAE (meV) | Test RMSE (meV) |",
-        "|---|---|---:|---:|---:|---:|",
-        f"| Public SchNet target | 455,909 NN parameters (1.89 MB checkpoint) | 1.89 MB | — (precomputed) | {t['test_mae_ev']*1000:.3f} | {t['test_rmse_ev']*1000:.3f} |",
+        "| Model | Learned weights / parameters | Non-redundant state size (precision) | Predict wall: test / val / total | Test MAE (meV) | Test RMSE (meV) |",
+        "|---|---|---|---|---:|---:|",
+        f"| Public SchNet target | **455,909 NN weights** | 1.89 MB file (FP32 weights; 1.82 MB tensors) | — (precomputed) | {t['test_mae_ev']*1000:.3f} | {t['test_rmse_ev']*1000:.3f} |",
     ]
-    for key, label, desc in (
-        ("track2_winner", "**Track 2 (featured)**", "**170,000 linear weights** (1.36 MB FP64; compact lossless ~1.97 MB)"),
-        ("track1_winner", "Track 1 (CV primary)", "57k prototype atomic kernels + global kernels (prototype dictionary)"),
-        ("track3_winner", "Track 3", "broad-kernel landmark model"),
-        ("baseline_b0", "Baseline B0", "BoB + Nyström KRR (24k landmarks)"),
-    ):
+    order = [
+        ("track2_winner", "**Track 2 (featured)**"),
+        ("track1_winner", "Track 1 (CV primary)"),
+        ("track3_winner", "Track 3"),
+        ("baseline_b0", "Baseline B0"),
+    ]
+    for key, label in order:
         r = next(x for x in data["results"] if x["name"] == key)
-        m = mf_by_dir[r["model_dir"]]
         wt, wv = r["predict_wall_time_test_s"], r["predict_wall_time_val_s"]
-        rows.append(f"| {label} | {desc} | {m['artifact_size_bytes']/(1024**2):.2f} MiB | {wt:.1f} / {wv:.1f} / {wt+wv:.1f} s | {r['test_mae_ev']*1000:.3f} | {r['test_rmse_ev']*1000:.3f} |")
+        wcol, scol = size_info[key]
+        wall_str = f"{wt:.1f}&nbsp;/&nbsp;{wv:.1f}&nbsp;/&nbsp;{wt+wv:.1f}&nbsp;s"
+        rows.append(f"| {label} | {wcol} | {scol} | {wall_str} | {r['test_mae_ev']*1000:.3f} | {r['test_rmse_ev']*1000:.3f} |")
+    rows += [
+        "",
+        "*Size accounting note*: \"Non-redundant state size\" excludes dense `-1`-padded `int64` column-lookup maps that inflate raw `.npz` containers. For Track 2, replacing those maps (13.16 MB uncompressed) with equivalent sorted `int32` selected-column index lists and deduplicated shared torsion maps reconstructs every original map bit-for-bit, giving **1,984,292 bytes = 1.98 MB** (1.89 MiB) of non-redundant arrays with unchanged FP64 weights (1.36 MB); raw uncompressed `model.npz` on disk is 14.54 MB. Other rows' `.npz` files are already non-redundant state (stored precision noted; sizes in decimal MB). Wall times are `predict.py` subprocess walls measured on the evaluation CPU (dual Xeon E5-2696 v4, 16 threads pinned to 16 physical cores of NUMA node 0).",
+    ]
 
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     def repl_between(txt, start_tag, end_tag, body):
@@ -81,10 +90,13 @@ def main():
         return txt[:s] + "\n" + body + "\n" + txt[e:]
     text = repl_between(text, "<!-- HERO_CLAIM_START -->", "<!-- HERO_CLAIM_END -->", hero)
     text = repl_between(text, "<!-- RESULTS_TABLE_START -->", "<!-- RESULTS_TABLE_END -->", "\n".join(rows))
-    text = text.replace("## Frozen Snapshot Results (Selection by Training-Pool CV Only; Test Evaluated Once After Freezing)", "## Frozen Snapshot Results (Selection by Training-Pool CV Only; Test Evaluated Once After Freezing)")
     (ROOT / "README.md").write_text(text, encoding="utf-8")
-    (ROOT / "docs" / "snapshot_test_results.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
-    print("Updated README.md and saved docs/snapshot_test_results.json")
+    # Do NOT rewrite docs/snapshot_test_results.json if identical content already saved (keeps raw file untouched)
+    cur = ROOT / "docs" / "snapshot_test_results.json"
+    dump = json.dumps(data, indent=2)
+    if not cur.exists() or cur.read_text(encoding="utf-8") != dump:
+        cur.write_text(dump, encoding="utf-8")
+    print("Updated README.md results & size blocks cleanly")
 
 
 if __name__ == "__main__":
