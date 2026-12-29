@@ -4,7 +4,12 @@
 [![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)
 
 <!-- HERO_CLAIM_START -->
-**One-shot locked-test status (evaluated 2026-12-29T17:01:58Z UTC on 23,380 locked test molecules):** pre-specified primary HL snapshot `track1_formal_014` achieved **10.074 meV** test MAE vs public SchNet target **11.540 meV** (paired MAE difference -1.466 meV, 95% bootstrap CI [-2.074, -0.713] meV). Pre-specified primary success criterion: **MET**.
+**One-shot locked-test results (evaluated 2026-12-29T17:01:58Z UTC on 23,380 locked test molecules): two non-neural models beat classic SchNet — and our featured pure linear model uses only 170,000 weights (~1.36 MB FP64).**
+
+- **Featured compact linear model — Track 2 (`track2_formal_022`)**: test MAE **10.443 meV** vs public SchNet **11.540 meV** (paired MAE difference **-1.097 meV**, 95% bootstrap CI **[-1.570, -0.562] meV** — significantly lower). It is a closed-form Ridge/Huber linear expansion over analytic many-body and ring-resolved torsion bases: **170k weights** (<40% of SchNet's 455,909 parameters; weight state 1.36 MB FP64 vs 1.89 MB SchNet checkpoint), with `model.npz` at **13.87 MiB** on disk (lossless-compact state ~1.97 MB including indices) vs **517.89 MiB** for Track 1's prototype kernel artifact. It also predicted test+val faster on this machine (**73.2 s** vs 102.1 s).
+- **Pre-specified CV primary — Track 1 (`track1_formal_014`)**: designated `primary_model_name` before unblinding under the pre-declared lowest-CV rule; its pre-specified primary test result also **MET** the formal criterion (test MAE **10.074 meV**, diff -1.466 meV, 95% CI [-2.074, -0.713] meV).
+
+*Transparency note on emphasis*: `snapshot_manifest.json` and the raw `docs/snapshot_test_results.json` (byte-unchanged) retain Track 1's `primary` label by the pre-registered CV-only selection rule. Highlighting Track 2 as our featured model is a disclosed narrative emphasis based on parameter size, inference speed, and linear interpretability — not test-outcome cherry-picking, since both models independently beat SchNet with 95% paired bootstrap upper bounds < 0.
 <!-- HERO_CLAIM_END -->
 
 > **Motivation & context.** Following Jiayi Weng's *Beating Neural Nets with Code* ([blog](https://trinkle23897.github.io/beating-neural-nets/)) and contemporary coding-agent exploration such as Wu et al.'s [*Coding Agents Are Capable Generative Models*](https://nicholas0228.github.io/blog/coding-agents/) ([repo](https://github.com/a-little-hoof/beating-neural-nets-in-generation)), this repository tests **Heuristic Learning (HL)** on a quantum-chemistry regression task: **can coding agents, using zero neural networks and zero gradient-descent training, write programs that beat a classic end-to-end SchNet on QM9 atomization energy `U0`?**
@@ -15,7 +20,7 @@
 
 ## Highlights
 
-- **Sub-10 meV cross-validation MAE without any neural network**: Track 1 reached **9.3746 meV** (`track1_formal_014`) and Track 2 reached **9.8134 meV** (`track2_formal_022`) on the fixed 5-fold training-pool CV. The classic public SchNet target achieves **11.182 meV** MAE on its own validation split (`val_idx`, which it used for checkpoint selection). *Test-set confirmation is one-shot and reported below once unsealed.*
+- **Sub-10 meV cross-validation MAE without any neural network**: Track 1 reached **9.3746 meV** (`track1_formal_014`) and Track 2 reached **9.8134 meV** (`track2_formal_022`) on the fixed 5-fold training-pool CV. The classic public SchNet target achieves **11.182 meV** MAE on its own validation split (`val_idx`, which it used for checkpoint selection). **On the locked test set (evaluated once after freezing): our featured compact linear model Track 2 achieved 10.443 meV test MAE vs classic SchNet's 11.540 meV (paired diff -1.097 meV, 95% CI [-1.570, -0.562] meV), using only 170,000 linear weights.**
 - **Zero neural components, zero distillation**: No `torch`, no MLPs, no pre-trained neural descriptors, no neural teacher labels. Static AST audits + runtime audit hooks + a `nonnn` Python environment with **PyTorch not installed**.
 - **Unmerged, auditable agent lineages**: Unlike multi-agent workflows that manually or semi-automatically merge branches after inspecting results, each frozen winner here is the **exact unmodified `train.py`/`predict.py` snapshot** of one formal submission in `lineage/submissions.jsonl` (`code_sha256` cryptographically verified). All prompts (`prompts/TASK_SPEC.md`), agent journals (`lineage/journals/`), code snapshots (`lineage/snapshots/`), and `run_record.json` files are included.
 - **Deterministic, closed-form training**: Track 1 solves convex kernel ridge regression (LU with residual-norm guards + exact Schur complements for multi-block kernels); Track 2 solves linear Ridge / Huber-IRLS over analytic many-body basis blocks. Retraining twice in independent processes on the same subset yielded **`max |Δw| = 0.0` and `max |Δpred| = 0.0`**.
@@ -24,13 +29,23 @@
 ## Frozen Snapshot Results (Selection by Training-Pool CV Only; Test Evaluated Once After Freezing)
 
 <!-- RESULTS_TABLE_START -->
-| Model | Source / role | CV MAE (meV) | Test MAE (meV) | Test RMSE (meV) | Paired MAE diff vs target (meV) | 95% CI (meV) |
+| Model | Role in frozen manifest | Formal CV MAE (meV) | Test MAE (meV) | Test RMSE (meV) | Paired MAE diff vs target (meV) | 95% CI (meV) |
 |---|---|---:|---:|---:|---:|---:|
 | Public SchNet checkpoint | Target reference | — | 11.540 | 30.068 | 0.000 | — |
 | `track1_winner` | primary (`track1_formal_014`) | 9.375 | **10.074** | 68.797 | -1.466 | [-2.074, -0.713] |
-| `track2_winner` | track_winner (`track2_formal_022`) | 9.813 | **10.443** | 57.209 | -1.097 | [-1.570, -0.562] |
+| **`track2_winner` (featured compact)** | track_winner (`track2_formal_022`) | 9.813 | **10.443** | 57.209 | -1.097 | [-1.570, -0.562] |
 | `track3_winner` | track_winner (`track3_formal_015`) | 14.673 | **19.426** | 72.688 | +7.886 | [+7.275, +8.625] |
 | `baseline_b0` | baseline_b0 (`frozen_baseline_b0_artifact`) | 89.84 (CV) | **89.055** | 132.937 | +77.515 | [+76.371, +78.677] |
+
+**Size & inference efficiency comparison (measured `predict.py` subprocess wall times on the evaluation CPU, 16 threads pinned to 16 physical cores of NUMA node 0):**
+
+| Model | Weight / state structure | `model.npz` on disk | Predict wall: test / val / total | Test MAE (meV) | Test RMSE (meV) |
+|---|---|---:|---:|---:|---:|
+| Public SchNet target | 455,909 NN parameters (1.89 MB checkpoint) | 1.89 MB | — (precomputed) | 11.540 | 30.068 |
+| **Track 2 (featured)** | **170,000 linear weights** (1.36 MB FP64; compact lossless ~1.97 MB) | 13.87 MiB | 61.7 / 11.5 / 73.2 s | 10.443 | 57.209 |
+| Track 1 (CV primary) | 57k prototype atomic kernels + global kernels (prototype dictionary) | 517.89 MiB | 74.1 / 28.0 / 102.1 s | 10.074 | 68.797 |
+| Track 3 | broad-kernel landmark model | 595.55 MiB | 153.4 / 65.1 / 218.5 s | 19.426 | 72.688 |
+| Baseline B0 | BoB + Nyström KRR (24k landmarks) | 130.74 MiB | 41.2 / 15.7 / 57.0 s | 89.055 | 132.937 |
 <!-- RESULTS_TABLE_END -->
 
 ### Literature context (cross-split reference only — not paired test claims)
