@@ -1,0 +1,1008 @@
+{
+  "evaluation_time_utc": "2026-12-29T17:01:58Z",
+  "manifest_sha256": "51ff419c1d0c1518fa035d56074876723a9fdc55b1a374a1a62cbcc4dfa47c82",
+  "eval_bundle_sha256": "34c17b44c9d038c36d5a67dea09e801f5d2c16da569284a4cc89bd470647297f",
+  "n_test": 23380,
+  "n_val": 9748,
+  "primary_model_name": "track1_winner",
+  "target_public_schnet": {
+    "test_mae_ev": 0.011539902816312207,
+    "test_rmse_ev": 0.030068401329352255,
+    "test_error_tails": {
+      "p95_ae_ev": 0.03240594363223863,
+      "p99_ae_ev": 0.059835305507149314,
+      "max_ae_ev": 1.8463724131142953,
+      "frac_ae_gt_50mev": 0.01573994867408041,
+      "frac_ae_gt_100mev": 0.00320786997433704
+    },
+    "val_mae_ev": 0.011182241416091733,
+    "val_rmse_ev": 0.021602452516224425
+  },
+  "primary_test_success_against_target": {
+    "criterion": "primary test MAE < target test MAE AND paired bootstrap 95% CI upper bound < 0",
+    "met": true
+  },
+  "primary_vs_b0_test_paired": {
+    "mean_diff_ev": -0.07898069086800882,
+    "ci_low_ev": -0.08022139256472578,
+    "ci_high_ev": -0.07772050790645094,
+    "n_boot": 10000,
+    "alpha": 0.05,
+    "seed": 20261228,
+    "significant_negative": true
+  },
+  "results": [
+    {
+      "name": "track1_winner",
+      "model_dir": "models/track1_winner",
+      "role": "primary",
+      "refitted_from_formal_submission_id": "track1_formal_014",
+      "code_bundle_sha256": "dacb9e219bd43d31a7305fa6ce337c2205bc687dc82da3d6e6e449bdee590743",
+      "artifact_model_npz_sha256": "2f19245358c5f6bce45e0f92fe29917e50b59ebb263708afd2b14de66cb838d8",
+      "formal_cv_mae_ev": 0.009374608375631924,
+      "test_mae_ev": 0.0100742317712551,
+      "test_rmse_ev": 0.06879675888051548,
+      "test_error_tails": {
+        "p95_ae_ev": 0.025117760004104626,
+        "p99_ae_ev": 0.047435416390489815,
+        "max_ae_ev": 4.7246222992180265,
+        "frac_ae_gt_50mev": 0.008768177929854577,
+        "frac_ae_gt_100mev": 0.0025662959794696323
+      },
+      "test_by_chemical_slice": [
+        {
+          "slice": "All molecules (overall)",
+          "n_molecules": 23380,
+          "model_mae_ev": 0.0100742317712551,
+          "target_mae_ev": 0.011539902816312207,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": -0.0014656710450571071,
+            "ci_low_ev": -0.002064675126359085,
+            "ci_high_ev": -0.0007092375959088634,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": true
+          }
+        },
+        {
+          "slice": "Hydrocarbons only (C, H)",
+          "n_molecules": 815,
+          "model_mae_ev": 0.008201080357808857,
+          "target_mae_ev": 0.010437911458846295,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": -0.0022368311010374387,
+            "ci_low_ev": -0.004440775654507383,
+            "ci_high_ev": -0.0007511344607611556,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": true
+          }
+        },
+        {
+          "slice": "Contains N",
+          "n_molecules": 14251,
+          "model_mae_ev": 0.01158335771288502,
+          "target_mae_ev": 0.012721493721768558,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": -0.0011381360088835364,
+            "ci_low_ev": -0.0018867474912403,
+            "ci_high_ev": -0.00014562225674739638,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": true
+          }
+        },
+        {
+          "slice": "Contains O (and no N)",
+          "n_molecules": 8290,
+          "model_mae_ev": 0.007068210984369379,
+          "target_mae_ev": 0.009621989076782182,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": -0.0025537780924128044,
+            "ci_low_ev": -0.0027862393481614,
+            "ci_high_ev": -0.0023156788881425533,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": true
+          }
+        },
+        {
+          "slice": "Contains F",
+          "n_molecules": 348,
+          "model_mae_ev": 0.024503757107537952,
+          "target_mae_ev": 0.008598286919100926,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.015905470188437024,
+            "ci_low_ev": 0.001231490348187702,
+            "ci_high_ev": 0.04410179598555806,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "H count <= 6 (unsaturated-rich)",
+          "n_molecules": 3848,
+          "model_mae_ev": 0.01596892429506506,
+          "target_mae_ev": 0.013273451116643766,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.0026954731784212976,
+            "ci_low_ev": -0.00031640866639605093,
+            "ci_high_ev": 0.006555679626721751,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "H count 7-11",
+          "n_molecules": 14373,
+          "model_mae_ev": 0.00968884974036657,
+          "target_mae_ev": 0.012115792472878585,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": -0.0024269427325120173,
+            "ci_low_ev": -0.002890057080317965,
+            "ci_high_ev": -0.0018118182299517152,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": true
+          }
+        },
+        {
+          "slice": "H count >= 12 (saturated-rich)",
+          "n_molecules": 5159,
+          "model_mae_ev": 0.006751168987448178,
+          "target_mae_ev": 0.008642450617532514,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": -0.0018912816300843364,
+            "ci_low_ev": -0.0022793898707401837,
+            "ci_high_ev": -0.001559419891675418,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": true
+          }
+        },
+        {
+          "slice": "<= 8 heavy atoms",
+          "n_molecules": 3911,
+          "model_mae_ev": 0.0058393947301963655,
+          "target_mae_ev": 0.006608446237955467,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": -0.0007690515077591026,
+            "ci_low_ev": -0.0010631959429888206,
+            "ci_high_ev": -0.0004912957272794165,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": true
+          }
+        },
+        {
+          "slice": "9 heavy atoms",
+          "n_molecules": 19469,
+          "model_mae_ev": 0.01092494047060179,
+          "target_mae_ev": 0.012530550855654401,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": -0.0016056103850526126,
+            "ci_low_ev": -0.0023428424060457386,
+            "ci_high_ev": -0.0007347542075641989,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": true
+          }
+        },
+        {
+          "slice": "Acyclic (0 rings)",
+          "n_molecules": 2337,
+          "model_mae_ev": 0.014115390176621766,
+          "target_mae_ev": 0.01156910125958894,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.002546288917032825,
+            "ci_low_ev": -0.001365563609795307,
+            "ci_high_ev": 0.00838154224319419,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "1 ring",
+          "n_molecules": 9232,
+          "model_mae_ev": 0.009644937404873166,
+          "target_mae_ev": 0.010312362374692694,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": -0.0006674249698195296,
+            "ci_low_ev": -0.0014907895000949422,
+            "ci_high_ev": 0.00044161102525532426,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "2 rings",
+          "n_molecules": 7183,
+          "model_mae_ev": 0.008645562190440215,
+          "target_mae_ev": 0.010465612378596672,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": -0.0018200501881564576,
+            "ci_low_ev": -0.0023647394412200516,
+            "ci_high_ev": -0.0009628429882761422,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": true
+          }
+        },
+        {
+          "slice": ">= 3 rings",
+          "n_molecules": 4628,
+          "model_mae_ev": 0.01110733289400562,
+          "target_mae_ev": 0.015641252170072853,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": -0.004533919276067231,
+            "ci_low_ev": -0.005141041967864062,
+            "ci_high_ev": -0.003933258408481704,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": true
+          }
+        }
+      ],
+      "val_mae_ev": 0.009011143040081571,
+      "val_rmse_ev": 0.02039359781056851,
+      "paired_vs_target_test": {
+        "mean_diff_ev": -0.0014656710450571071,
+        "ci_low_ev": -0.002074187300738221,
+        "ci_high_ev": -0.0007131301182149275,
+        "n_boot": 10000,
+        "alpha": 0.05,
+        "seed": 20261228,
+        "significant_negative": true
+      },
+      "predict_wall_time_test_s": 74.1359779329996,
+      "predict_wall_time_val_s": 27.96218225499979
+    },
+    {
+      "name": "track2_winner",
+      "model_dir": "models/track2_winner",
+      "role": "track_winner",
+      "refitted_from_formal_submission_id": "track2_formal_022",
+      "code_bundle_sha256": "b2c43176677011c793e70a9dfedc43c82694e66b6ab9d6fe3cd29111d69686e0",
+      "artifact_model_npz_sha256": "06ccff30168d359f0639971a5ef30e18e2707af785701b76a30454ccc92b0417",
+      "formal_cv_mae_ev": 0.009813410855376356,
+      "test_mae_ev": 0.010442646661368793,
+      "test_rmse_ev": 0.057208844055931206,
+      "test_error_tails": {
+        "p95_ae_ev": 0.02603618223447482,
+        "p99_ae_ev": 0.052675721654268204,
+        "max_ae_ev": 4.738324724043196,
+        "frac_ae_gt_50mev": 0.011248930710008554,
+        "frac_ae_gt_100mev": 0.0036355859709153123
+      },
+      "test_by_chemical_slice": [
+        {
+          "slice": "All molecules (overall)",
+          "n_molecules": 23380,
+          "model_mae_ev": 0.010442646661368793,
+          "target_mae_ev": 0.011539902816312207,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": -0.0010972561549434136,
+            "ci_low_ev": -0.0015684212106904152,
+            "ci_high_ev": -0.0005502075333116376,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": true
+          }
+        },
+        {
+          "slice": "Hydrocarbons only (C, H)",
+          "n_molecules": 815,
+          "model_mae_ev": 0.007849887567139365,
+          "target_mae_ev": 0.010437911458846295,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": -0.00258802389170693,
+            "ci_low_ev": -0.004684361350552181,
+            "ci_high_ev": -0.0008299998315140707,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": true
+          }
+        },
+        {
+          "slice": "Contains N",
+          "n_molecules": 14251,
+          "model_mae_ev": 0.01209278473675223,
+          "target_mae_ev": 0.012721493721768558,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": -0.0006287089850163292,
+            "ci_low_ev": -0.0013356052604944647,
+            "ci_high_ev": 0.0002420191533845184,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "Contains O (and no N)",
+          "n_molecules": 8290,
+          "model_mae_ev": 0.007656904130760791,
+          "target_mae_ev": 0.009621989076782182,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": -0.001965084946021392,
+            "ci_low_ev": -0.002278447489766455,
+            "ci_high_ev": -0.0016160019372274924,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": true
+          }
+        },
+        {
+          "slice": "Contains F",
+          "n_molecules": 348,
+          "model_mae_ev": 0.03128702286319341,
+          "target_mae_ev": 0.008598286919100926,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.022688735944092483,
+            "ci_low_ev": 0.015543078548652656,
+            "ci_high_ev": 0.03091688398206406,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "H count <= 6 (unsaturated-rich)",
+          "n_molecules": 3848,
+          "model_mae_ev": 0.017162356895989293,
+          "target_mae_ev": 0.013273451116643766,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.003888905779345529,
+            "ci_low_ev": 0.001728579220437441,
+            "ci_high_ev": 0.0065874233118635795,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "H count 7-11",
+          "n_molecules": 14373,
+          "model_mae_ev": 0.01018909897928493,
+          "target_mae_ev": 0.012115792472878585,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": -0.001926693493593657,
+            "ci_low_ev": -0.0023919737881399434,
+            "ci_high_ev": -0.0014259802075108528,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": true
+          }
+        },
+        {
+          "slice": "H count >= 12 (saturated-rich)",
+          "n_molecules": 5159,
+          "model_mae_ev": 0.006136927694858164,
+          "target_mae_ev": 0.008642450617532514,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": -0.00250552292267435,
+            "ci_low_ev": -0.0028565059218073085,
+            "ci_high_ev": -0.0021715359130306355,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": true
+          }
+        },
+        {
+          "slice": "<= 8 heavy atoms",
+          "n_molecules": 3911,
+          "model_mae_ev": 0.006535099455664613,
+          "target_mae_ev": 0.006608446237955467,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": -7.334678229085483e-05,
+            "ci_low_ev": -0.0005077941075724288,
+            "ci_high_ev": 0.00032746024984897057,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "9 heavy atoms",
+          "n_molecules": 19469,
+          "model_mae_ev": 0.011227608247557556,
+          "target_mae_ev": 0.012530550855654401,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": -0.001302942608096845,
+            "ci_low_ev": -0.0018704721630223365,
+            "ci_high_ev": -0.0006112301103204131,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": true
+          }
+        },
+        {
+          "slice": "Acyclic (0 rings)",
+          "n_molecules": 2337,
+          "model_mae_ev": 0.012656522029806251,
+          "target_mae_ev": 0.01156910125958894,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.001087420770217311,
+            "ci_low_ev": -0.0011068621446138078,
+            "ci_high_ev": 0.003740913740808689,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "1 ring",
+          "n_molecules": 9232,
+          "model_mae_ev": 0.010435298843338508,
+          "target_mae_ev": 0.010312362374692694,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.0001229364686458131,
+            "ci_low_ev": -0.0007514571695261975,
+            "ci_high_ev": 0.0011997215897575832,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "2 rings",
+          "n_molecules": 7183,
+          "model_mae_ev": 0.009132691947991147,
+          "target_mae_ev": 0.010465612378596672,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": -0.001332920430605525,
+            "ci_low_ev": -0.0018305397658748724,
+            "ci_high_ev": -0.0006650521651738176,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": true
+          }
+        },
+        {
+          "slice": ">= 3 rings",
+          "n_molecules": 4628,
+          "model_mae_ev": 0.01137251118734305,
+          "target_mae_ev": 0.015641252170072853,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": -0.004268740982729803,
+            "ci_low_ev": -0.004855431243803295,
+            "ci_high_ev": -0.003667395968819388,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": true
+          }
+        }
+      ],
+      "val_mae_ev": 0.009719326810883635,
+      "val_rmse_ev": 0.02746479305397178,
+      "paired_vs_target_test": {
+        "mean_diff_ev": -0.0010972561549434136,
+        "ci_low_ev": -0.0015700900121025999,
+        "ci_high_ev": -0.0005624318623870153,
+        "n_boot": 10000,
+        "alpha": 0.05,
+        "seed": 20261228,
+        "significant_negative": true
+      },
+      "predict_wall_time_test_s": 61.69497121400127,
+      "predict_wall_time_val_s": 11.54668886699983
+    },
+    {
+      "name": "track3_winner",
+      "model_dir": "models/track3_winner",
+      "role": "track_winner",
+      "refitted_from_formal_submission_id": "track3_formal_015",
+      "code_bundle_sha256": "ffa575d281545ba9fef4d8faafa42a419265813565db51a1e6739c566e35eaea",
+      "artifact_model_npz_sha256": "f4ed8d1c97e4e54258a22308e30849827f7c7db49a4f47cd47318669330654d1",
+      "formal_cv_mae_ev": 0.014672653722397377,
+      "test_mae_ev": 0.019426238917721255,
+      "test_rmse_ev": 0.0726878885331368,
+      "test_error_tails": {
+        "p95_ae_ev": 0.052124413340789016,
+        "p99_ae_ev": 0.09060277665286763,
+        "max_ae_ev": 6.154593947348985,
+        "frac_ae_gt_50mev": 0.055603079555175364,
+        "frac_ae_gt_100mev": 0.007656116338751069
+      },
+      "test_by_chemical_slice": [
+        {
+          "slice": "All molecules (overall)",
+          "n_molecules": 23380,
+          "model_mae_ev": 0.019426238917721255,
+          "target_mae_ev": 0.011539902816312207,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.00788633610140905,
+            "ci_low_ev": 0.007304842690651326,
+            "ci_high_ev": 0.008603461539093015,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "Hydrocarbons only (C, H)",
+          "n_molecules": 815,
+          "model_mae_ev": 0.016028132586653317,
+          "target_mae_ev": 0.010437911458846295,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.00559022112780702,
+            "ci_low_ev": 0.003421889915990007,
+            "ci_high_ev": 0.007625395549936485,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "Contains N",
+          "n_molecules": 14251,
+          "model_mae_ev": 0.022380706572389438,
+          "target_mae_ev": 0.012721493721768558,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.009659212850620881,
+            "ci_low_ev": 0.008736600434768094,
+            "ci_high_ev": 0.010820083507446855,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "Contains O (and no N)",
+          "n_molecules": 8290,
+          "model_mae_ev": 0.014524837249415166,
+          "target_mae_ev": 0.009621989076782182,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.004902848172632982,
+            "ci_low_ev": 0.004549136304858429,
+            "ci_high_ev": 0.005237143844109321,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "Contains F",
+          "n_molecules": 348,
+          "model_mae_ev": 0.028520490978615105,
+          "target_mae_ev": 0.008598286919100926,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.019922204059514177,
+            "ci_low_ev": 0.014884378857392357,
+            "ci_high_ev": 0.027990000058710926,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "H count <= 6 (unsaturated-rich)",
+          "n_molecules": 3848,
+          "model_mae_ev": 0.02869898633333839,
+          "target_mae_ev": 0.013273451116643766,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.015425535216694626,
+            "ci_low_ev": 0.012956822657047543,
+            "ci_high_ev": 0.018554118091042484,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "H count 7-11",
+          "n_molecules": 14373,
+          "model_mae_ev": 0.01931863044620003,
+          "target_mae_ev": 0.012115792472878585,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.007202837973321445,
+            "ci_low_ev": 0.006548605909849797,
+            "ci_high_ev": 0.008041601605337621,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "H count >= 12 (saturated-rich)",
+          "n_molecules": 5159,
+          "model_mae_ev": 0.012809670688583791,
+          "target_mae_ev": 0.008642450617532514,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.004167220071051277,
+            "ci_low_ev": 0.0037367124779481295,
+            "ci_high_ev": 0.00457405031519606,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "<= 8 heavy atoms",
+          "n_molecules": 3911,
+          "model_mae_ev": 0.013177261189199312,
+          "target_mae_ev": 0.006608446237955467,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.006568814951243843,
+            "ci_low_ev": 0.006075320738419813,
+            "ci_high_ev": 0.007065642571296497,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "9 heavy atoms",
+          "n_molecules": 19469,
+          "model_mae_ev": 0.020681555158732573,
+          "target_mae_ev": 0.012530550855654401,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.008151004303078172,
+            "ci_low_ev": 0.00742188035636727,
+            "ci_high_ev": 0.009061802069881365,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "Acyclic (0 rings)",
+          "n_molecules": 2337,
+          "model_mae_ev": 0.02109005478099159,
+          "target_mae_ev": 0.01156910125958894,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.009520953521402652,
+            "ci_low_ev": 0.006289689743264551,
+            "ci_high_ev": 0.014970397737686714,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "1 ring",
+          "n_molecules": 9232,
+          "model_mae_ev": 0.01873663231939051,
+          "target_mae_ev": 0.010312362374692694,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.008424269944697816,
+            "ci_low_ev": 0.007438831460494447,
+            "ci_high_ev": 0.009655195666857016,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "2 rings",
+          "n_molecules": 7183,
+          "model_mae_ev": 0.01785597742013397,
+          "target_mae_ev": 0.010465612378596672,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.007390365041537299,
+            "ci_low_ev": 0.0068334831484877,
+            "ci_high_ev": 0.00811386131133046,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": ">= 3 rings",
+          "n_molecules": 4628,
+          "model_mae_ev": 0.022398861817569168,
+          "target_mae_ev": 0.015641252170072853,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.006757609647496315,
+            "ci_low_ev": 0.005958708087185359,
+            "ci_high_ev": 0.00757914438239949,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        }
+      ],
+      "val_mae_ev": 0.018548242056980264,
+      "val_rmse_ev": 0.0302830516482117,
+      "paired_vs_target_test": {
+        "mean_diff_ev": 0.00788633610140905,
+        "ci_low_ev": 0.007275480421806354,
+        "ci_high_ev": 0.008624964877360489,
+        "n_boot": 10000,
+        "alpha": 0.05,
+        "seed": 20261228,
+        "significant_negative": false
+      },
+      "predict_wall_time_test_s": 153.43595317999825,
+      "predict_wall_time_val_s": 65.0535367299999
+    },
+    {
+      "name": "baseline_b0",
+      "model_dir": "models/baseline_b0",
+      "role": "baseline_b0",
+      "refitted_from_formal_submission_id": "frozen_baseline_b0_artifact",
+      "code_bundle_sha256": "0bb53bdbe6a4b22798e5bd031d71bc2b67b8a4b8890d8dd6ee5f88e1cf1b9534",
+      "artifact_model_npz_sha256": "50c9856ef357540808668b9dadadaff8d3dcc1ecd0165e10e3d78332d2a0ad49",
+      "formal_cv_mae_ev": null,
+      "test_mae_ev": 0.08905492263926393,
+      "test_rmse_ev": 0.13293736558414287,
+      "test_error_tails": {
+        "p95_ae_ev": 0.2393894728761552,
+        "p99_ae_ev": 0.42765599719241426,
+        "max_ae_ev": 3.6390221285382722,
+        "frac_ae_gt_50mev": 0.6037639007698888,
+        "frac_ae_gt_100mev": 0.31740804106073567
+      },
+      "test_by_chemical_slice": [
+        {
+          "slice": "All molecules (overall)",
+          "n_molecules": 23380,
+          "model_mae_ev": 0.08905492263926393,
+          "target_mae_ev": 0.011539902816312207,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.07751501982295173,
+            "ci_low_ev": 0.07638228012191661,
+            "ci_high_ev": 0.07869911710230852,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "Hydrocarbons only (C, H)",
+          "n_molecules": 815,
+          "model_mae_ev": 0.09737629124268381,
+          "target_mae_ev": 0.010437911458846295,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.08693837978383752,
+            "ci_low_ev": 0.07932923874413855,
+            "ci_high_ev": 0.09485980616668013,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "Contains N",
+          "n_molecules": 14251,
+          "model_mae_ev": 0.09466787372064352,
+          "target_mae_ev": 0.012721493721768558,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.08194637999887495,
+            "ci_low_ev": 0.08041346074156386,
+            "ci_high_ev": 0.0835352005739372,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "Contains O (and no N)",
+          "n_molecules": 8290,
+          "model_mae_ev": 0.07858874852756072,
+          "target_mae_ev": 0.009621989076782182,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.06896675945077854,
+            "ci_low_ev": 0.0673306497152996,
+            "ci_high_ev": 0.07054547961426698,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "Contains F",
+          "n_molecules": 348,
+          "model_mae_ev": 0.08233624277426807,
+          "target_mae_ev": 0.008598286919100926,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.07373795585516714,
+            "ci_low_ev": 0.06646758511229739,
+            "ci_high_ev": 0.082002252320023,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "H count <= 6 (unsaturated-rich)",
+          "n_molecules": 3848,
+          "model_mae_ev": 0.10515380317312767,
+          "target_mae_ev": 0.013273451116643766,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.0918803520564839,
+            "ci_low_ev": 0.08871832191452776,
+            "ci_high_ev": 0.09530163077545592,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "H count 7-11",
+          "n_molecules": 14373,
+          "model_mae_ev": 0.09308392371413182,
+          "target_mae_ev": 0.012115792472878585,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.08096813124125322,
+            "ci_low_ev": 0.07942415153944005,
+            "ci_high_ev": 0.08244189219658915,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "H count >= 12 (saturated-rich)",
+          "n_molecules": 5159,
+          "model_mae_ev": 0.06582225647462274,
+          "target_mae_ev": 0.008642450617532514,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.057179805857090225,
+            "ci_low_ev": 0.05554930018891933,
+            "ci_high_ev": 0.05879853419807717,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "<= 8 heavy atoms",
+          "n_molecules": 3911,
+          "model_mae_ev": 0.06830568132936517,
+          "target_mae_ev": 0.006608446237955467,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.0616972350914097,
+            "ci_low_ev": 0.059647966122415574,
+            "ci_high_ev": 0.06374294026700562,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "9 heavy atoms",
+          "n_molecules": 19469,
+          "model_mae_ev": 0.0932231019377905,
+          "target_mae_ev": 0.012530550855654401,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.0806925510821361,
+            "ci_low_ev": 0.0793417398024636,
+            "ci_high_ev": 0.08197131710694419,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "Acyclic (0 rings)",
+          "n_molecules": 2337,
+          "model_mae_ev": 0.06956651905394433,
+          "target_mae_ev": 0.01156910125958894,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.05799741779435539,
+            "ci_low_ev": 0.05481815705880027,
+            "ci_high_ev": 0.06158738588014643,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "1 ring",
+          "n_molecules": 9232,
+          "model_mae_ev": 0.07596553544257188,
+          "target_mae_ev": 0.010312362374692694,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.06565317306787918,
+            "ci_low_ev": 0.06429254999291943,
+            "ci_high_ev": 0.06708187302114048,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": "2 rings",
+          "n_molecules": 7183,
+          "model_mae_ev": 0.08245921626963042,
+          "target_mae_ev": 0.010465612378596672,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.07199360389103374,
+            "ci_low_ev": 0.07042116890262004,
+            "ci_high_ev": 0.07353108087575451,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        },
+        {
+          "slice": ">= 3 rings",
+          "n_molecules": 4628,
+          "model_mae_ev": 0.13524389857526875,
+          "target_mae_ev": 0.015641252170072853,
+          "paired_vs_target_slice": {
+            "mean_diff_ev": 0.1196026464051959,
+            "ci_low_ev": 0.11574178174473447,
+            "ci_high_ev": 0.12360723538038912,
+            "n_boot": 2000,
+            "alpha": 0.05,
+            "seed": 20261228,
+            "significant_negative": false
+          }
+        }
+      ],
+      "val_mae_ev": 0.08857418530746142,
+      "val_rmse_ev": 0.1284481811633965,
+      "paired_vs_target_test": {
+        "mean_diff_ev": 0.07751501982295173,
+        "ci_low_ev": 0.07637077032948779,
+        "ci_high_ev": 0.07867691986902123,
+        "n_boot": 10000,
+        "alpha": 0.05,
+        "seed": 20261228,
+        "significant_negative": false
+      },
+      "predict_wall_time_test_s": 41.2460869839997,
+      "predict_wall_time_val_s": 15.706037433999882
+    }
+  ]
+}

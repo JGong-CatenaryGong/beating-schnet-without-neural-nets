@@ -42,6 +42,7 @@ def main():
         return txt[:s] + "\n" + body + "\n" + txt[e:]
     text = repl_between(text, "<!-- HERO_CLAIM_START -->", "<!-- HERO_CLAIM_END -->", hero)
     text = repl_between(text, "<!-- RESULTS_TABLE_START -->", "<!-- RESULTS_TABLE_END -->", "\n".join(rows))
+    text = text.replace("## Pre-frozen CV Snapshot Results (Model Selection Never Touches `val_idx` or `test_idx`)", "## Frozen Snapshot Results (Selection by Training-Pool CV Only; Test Evaluated Once After Freezing)")
     (ROOT / "README.md").write_text(text, encoding="utf-8")
     (ROOT / "docs" / "snapshot_test_results.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
     print("Updated README.md and saved docs/snapshot_test_results.json")

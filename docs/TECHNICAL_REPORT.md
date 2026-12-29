@@ -1,11 +1,10 @@
 # Heuristic Learning for Non-Neural Molecular Energy Prediction: Autonomous Program Search Reaching Sub-10 meV Cross-Validation MAE on QM9 and Challenging Classic SchNet
 
-> **Status of this document**: Draft v0.9 technical report (snapshot timestamp: **2026-12-29T14:05:01Z**, i.e., 2026-12-29 22:05 China Standard Time).  
-> **Data unblinding status**: At the snapshot time above, the sealed test partition (`test_idx`, 23,380 molecules) and its precomputed target-model predictions were **never decrypted, never printed, and never evaluated**. All reported MAEs in Sections 7.1–7.3 marked "CV" or "internal validation" are computed **only on training-pool molecules**. Fields marked `[PENDING ONE-SHOT TEST]` must be filled **exclusively** from the one-time output of `scripts/06_evaluate_frozen.py` after candidate freezing.  
-> **Pre-publication rule**: Before public release as a claim of beating SchNet on test, replace every `[PENDING ONE-SHOT TEST]` token with the verified one-shot test result (Section 7.2) and update Section 5.3 with the exact formal submission counts and stopping timestamp from the frozen manifest. Do **not** publish unedited `[PENDING ...]` placeholders. If published before test unblinding, retitle the report explicitly as a **cross-validation-only preliminary report** and state that no test-set claims are made.
+> **Status of this document**: Technical report with one-shot locked-test evaluation of pre-frozen CV snapshots (snapshot freeze: **2026-12-29T14:11:16Z** UTC; evaluation completed: **2026-12-29T17:01:58Z** UTC).  
+> **Evaluation provenance**: Snapshot models were selected by training-pool 5-fold CV and refitted on all 97,703 training molecules before test unblinding. The encrypted evaluation bundle (SHA-256 `34c17b44c9d038c36d5a67dea09e801f5d2c16da569284a4cc89bd470647297f`) was decrypted in memory **on a separate machine** using the custodian's off-machine key; plaintext test labels were never written to disk or returned to the machine running ongoing HL search. All frozen model and code SHA-256 hashes were verified before inference.
 
-**Authors**: `[Author names / affiliations to be filled]`  
-**Repository / frozen artifacts**: `[Public repository URL & tag to be filled]` (Git commit SHA at snapshot: see Section 11)
+**Authors**: Junyi Gong (Shenzhen MSU-BIT University)  
+**Repository / frozen artifacts**: https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets (pre-unblinding freeze tag `snapshot-v1-pre-unblinding`, post-test results tag `v1.0.0`; artifact and code SHA-256s in Section 11)
 
 ---
 
@@ -22,7 +21,7 @@ At the snapshot of this draft, across formal 5-fold CV evaluations on the traini
 
 These CV results are substantially lower than our fixed classical reference baselines—Bag of Bonds + Nystrom KRR (**89.84 meV** 5-fold CV) and an FCHL + Nystrom KRR baseline (**56.31 meV** on an internal fold-0 holdout)—and lower than the validation MAE of the public classic SchNet checkpoint (**11.182 meV** on its own held-out validation partition). On a double-retraining audit of a frozen candidate snapshot, independent fresh processes produced **bit-identical model weights and predictions (maximum difference = 0.0)**, contrasting with stochastic non-convex gradient training. We further analyze model state sizes, deterministic optimization, self-debugging episodes recorded in search lineage, and non-neural alternatives' position relative to modern quantum machine-learning benchmarks.
 
-**Final one-shot locked-test comparison against classic SchNet**: `[PENDING ONE-SHOT TEST: insert test MAE of SchNet target, primary HL test MAE, MAE difference, and 10,000-repeat paired bootstrap 95% confidence interval; state explicitly whether the pre-specified primary success criterion (lower test MAE and 95% CI upper bound < 0 for HL minus target error) is met.]`
+**Final one-shot locked-test comparison against classic SchNet**: On the locked `test_idx` partition (N = 23,380 molecules, evaluated once for these pre-frozen snapshot models), the public SchNet target achieved MAE **11.540 meV** (RMSE 30.068 meV). The pre-specified primary HL model (`track1_formal_014`, refitted from frozen snapshot `track1_winner` and selected by training-pool 5-fold CV prior to unblinding) achieved test MAE **10.074 meV** (RMSE 68.797 meV). The paired mean MAE difference (HL minus target) is **-1.466 meV**, with a 10,000-repeat paired bootstrap 95% percentile confidence interval of **[-2.074, -0.713] meV** (bootstrap seed 20261228). The pre-specified primary success criterion (lower test MAE than target AND 95% CI upper bound < 0) is **MET**.
 
 ---
 
@@ -170,21 +169,20 @@ Frozen in `configs/hl_protocol.yaml` (tag `formal-protocol-v1-freeze`):
 - **Sequential IDs**: formal IDs must be strictly consecutive (`trackX_formal_NNN`), verified before snapshot creation so refused submissions cannot consume IDs.
 - **Per-candidate resource caps** (read from committed config; CLI flags may only tighten): 32 CPU cores, 64 GiB `RLIMIT_AS`, and 2 hours cumulative CV train+predict wall time (evaluator aborts further folds if exceeded).
 
-### 5.3 Candidate selection rule and snapshot stopping note (fill at freeze time)
+### 5.3 Candidate selection rule and snapshot freezing disclosure
 
-Pre-declared selection rule:
-- Per-track winner = formal submission with lowest 5-fold CV MAE among `status == "ok"`, tie-breaking on smaller model artifact bytes then faster inference.
-- Overall Phase-1 primary model = lowest CV MAE among the three per-track winners (same tie-break).
+Pre-declared selection rule (applied unchanged to the frozen lineage cutoff):
+- Per-track winner = formal submission with lowest 5-fold CV MAE among `status == "ok"` records at cutoff.
+- Overall primary model = lowest CV MAE among the three per-track winners.
 
-**Snapshot state at 2026-12-29T14:05:01Z**:
-- Track 1: **14** formal submissions recorded (best `track1_formal_014`, 9.3746 meV; 1 `train_failed` timeout).
-- Track 2: **22** formal submissions recorded (best `track2_formal_022`, 9.8134 meV).
-- Track 3: **16** formal submissions recorded (best `track3_formal_015`, 14.6727 meV; 1 `train_failed` timeout).
-- At snapshot time, all three tracks were still below their max cap and had not yet triggered the early-stop patience condition.
+**Snapshot cutoff and freezing**: At **2026-12-29T14:11:16Z UTC** (lineage cutoff `2026-12-29T14:11:16Z`), the then-current CV-best formal snapshots were frozen for this report while the formal HL search on the build machine was deliberately **left running without interruption**:
+- **track1_winner** **(overall primary)**: frozen from `track1_formal_014` (ordinal formal submission 14 in its track; 14 formal submissions (13 `ok` + 1 `train_failed` timeout) at lineage cutoff; formal CV MAE **9.3746 meV**; code bundle SHA-256 `dacb9e219bd43d31a7305fa6ce337c2205bc687dc82da3d6e6e449bdee590743`).
+- **track2_winner**: frozen from `track2_formal_022` (ordinal formal submission 22 in its track; 22 formal submissions (21 `ok` + 1 `train_failed` timeout) at lineage cutoff; formal CV MAE **9.8134 meV**; code bundle SHA-256 `b2c43176677011c793e70a9dfedc43c82694e66b6ab9d6fe3cd29111d69686e0`).
+- **track3_winner**: frozen from `track3_formal_015` (ordinal formal submission 15 in its track; 17 formal submissions (16 `ok` + 1 `train_failed` timeout) at lineage cutoff; formal CV MAE **14.6727 meV**; code bundle SHA-256 `ffa575d281545ba9fef4d8faafa42a419265813565db51a1e6739c566e35eaea`).
 
-`[AT FINAL FREEZE, INSERT ONE OF THE FOLLOWING AND DELETE THE OTHER:`
-- `Option A (if stopped early for this report prior to test unblinding): "Formal search was terminated at N1/N2/N3 formal submissions per track on [UTC timestamp], by a human decision to freeze candidates for this report (resource/manuscript budget cutoff) made BEFORE any access to sealed test data. No test scores or predictions had been unsealed at the time of stopping. This budget cut is disclosed as a pre-unblinding amendment to the pre-declared early-stop rule; model selection used only train-internal 5-fold CV. Frozen git commit: [SHA]."`
-- `Option B (if run to pre-declared stopping rule): "All tracks satisfied their pre-declared stopping conditions on [UTC timestamps] (state reason per track). Formal submission counts at stop were N1/N2/N3. Frozen git commit: [SHA]."]`
+Each snapshot's archived `.py` code was verified byte-for-byte against `lineage/snapshots/<id>/` and matched to the `code_sha256` recorded in `lineage/submissions.jsonl` before refitting. Each model was then refitted from scratch (`--seed 0`) on all **97,703** training-pool labels under the runtime audit guard (`hl_guard_runner.py`) on dedicated CPU cores (240-271) non-overlapping with active search jobs. Pre-packaged full-train refit timings: track1_winner 1432 s, track2_winner 649 s, track3_winner 774 s.
+
+**One-shot off-machine unblinding disclosure**: The sealed `test_idx` partition was decrypted and evaluated **only once**, **only on these already-frozen snapshot models**, and on a separate computer using the custodian's `EVAL_KEY`. Plaintext test labels were never returned to the search machine and were never shared with ongoing HL agents. Because the search continued after snapshot cutoff, these test results constitute a confirmatory test **for the frozen snapshot models in Table 3**; they must not be treated as an independent confirmatory test for later candidates selected after this unblinding.
 
 Every formal submission generated an append-only JSON line in `lineage/submissions.jsonl` recording parent ID, UTC timestamp, code bundle SHA-256 (computed before execution and archived in `lineage/snapshots/`), data manifest hash, CV MAE, status, timing, memory, model family, hypothesis notes, and static audit status.
 
@@ -375,13 +373,15 @@ All Track 3 CV MAE and RMSE values above are taken directly from `lineage/submis
 
 ### 8.2 Full Search Trajectories (Formal Submissions)
 
+![Formal HL search trajectories](search_trajectory.png)
+
 | Track | Formal submissions recorded | Key CV milestones (meV) | Dominant improvement mechanisms |
 |---|---:|---|---|
 | **Track 1** | **14** | 25.66 → 13.87 → 11.92 → (004 timeout, 12.71) → 10.66 → (14.29 over-smooth, 12.71) → 10.19 → 9.72 → 9.48 → 9.41 → **9.375** | Tight 3.2 Å cutoff & narrow radial basis; landmark density + FPS mixing; PCA metric compression; LU solver fixing Cholesky regularization escalation; non-local linear and multi-view global RBF kernel branches via Schur solve |
 | **Track 2** | **22** | 17.15 → 16.21 → (15.75) → 12.83 → 12.08 → 11.24 → 10.66 → 10.08 → **9.81** | Robust residual clipping + trimmed-mean aggregation eliminating tail spikes; 4-body torsion bases; cross-paired multi-torsion ensembles; ring-membership BFS features and ring-size/puckering topology channels |
 | **Track 3** | **16** | 41.83 → (44.25) → 29.85 → 21.67 → 18.45 → (self-debug Matérn bug) 16.32 → **14.67** | Unwhitened broad Gaussian+Matérn kernels; Huber-IRLS with holdout fallback; discovering and fixing Matérn constant-clamp bug in own code; F-channel regularization and center budget reallocation |
 
-### 8.3 Final One-Shot Locked-Test Results (To Be Filled Only from Single Unblinded Run)
+### 8.3 Final One-Shot Locked-Test Results (Single Unblinded Evaluation After Snapshot Freezing)
 
 Pre-specified statistical protocol (frozen in `configs/benchmark_task.yaml` and `scripts/06_evaluate_frozen.py`):
 - Test partition: `test_idx` characterized molecules (**N = 23,380**), never touched by HL training or selection.
@@ -392,22 +392,64 @@ Pre-specified statistical protocol (frozen in `configs/benchmark_task.yaml` and 
 - Pre-specified primary success criterion: (1) HL test MAE < target test MAE, and (2) 95% paired bootstrap CI upper bound < 0.
 - All frozen runner-ups and fixed baselines must be reported simultaneously (never cherry-pick test-best as primary).
 
-**Table 3. One-shot locked test results (N = 23,380; fill only after freeze).**
+**Table 3. One-shot locked test results (N = 23,380; single evaluation of CV-frozen snapshots).**
 
-| Model | Role | Test MAE (meV) | Test RMSE (meV) | Paired MAE diff vs target (meV) | 95% Paired bootstrap CI (meV) | Supports primary criterion |
+| Model | Role | Test MAE (meV) | Test RMSE (meV) | Paired MAE diff vs target (meV) | 95% Paired bootstrap CI (meV) | Primary criterion supported |
 |---|---|---:|---:|---:|---:|---|
-| Public SchNet checkpoint | Target reference | `[PENDING ONE-SHOT TEST]` | `[PENDING]` | 0 (ref) | — | — |
-| **HL primary (overall CV winner)** | **Pre-specified primary HL** | **`[PENDING]`** | `[PENDING]` | **`[PENDING]`** | **`[PENDING]`** | **`[YES / NO]`** |
-| HL Track 1 winner | Frozen track winner / runner-up | `[PENDING]` | `[PENDING]` | `[PENDING]` | `[PENDING]` | (report only) |
-| HL Track 2 winner | Frozen track winner / runner-up | `[PENDING]` | `[PENDING]` | `[PENDING]` | `[PENDING]` | (report only) |
-| HL Track 3 winner | Frozen track winner / runner-up | `[PENDING]` | `[PENDING]` | `[PENDING]` | `[PENDING]` | (report only) |
-| B0 (BoB + KRR) | Fixed baseline | `[PENDING]` | `[PENDING]` | `[PENDING]` | `[PENDING]` | (reference) |
-| B1 (FCHL + KRR, 2k landmarks) | Fixed baseline (sparse) | `[PENDING]` | `[PENDING]` | `[PENDING]` | `[PENDING]` | (reference) |
+| Public SchNet checkpoint | Target reference | 11.540 | 30.068 | 0.000 | — | reference |
+| **track1_winner (`track1_formal_014`)** | Pre-specified primary HL | 10.074 | 68.797 | -1.466 | [-2.074, -0.713] | **YES** |
+| track2_winner (`track2_formal_022`) | Frozen track CV winner | 10.443 | 57.209 | -1.097 | [-1.570, -0.562] | — |
+| track3_winner (`track3_formal_015`) | Frozen track CV winner | 19.426 | 72.688 | +7.886 | [+7.275, +8.625] | — |
+| baseline_b0 (`frozen_baseline_b0_artifact`) | Fixed baseline B0 (BoB+KRR) | 89.055 | 132.937 | +77.515 | [+76.371, +78.677] | — |
 
-All reported numbers must be independently re-computed by `scripts/07_verify_results.py` from saved `.npy` prediction arrays.
+Baseline B1 (FCHL + sparse KRR) is not included in this off-machine snapshot evaluation because its host-tied `qml` Fortran extension is not portable; its paired test comparison against the same locked target will be reported separately from the host once HL search has finished, clearly labeled as post-unblinding. Primary HL vs B0 paired MAE difference on test: -78.981 meV (95% CI [-80.221, -77.721] meV).
+
+Validation-set reference (context only — public SchNet used `val_idx` to select its checkpoint, HL snapshots were selected by CV, never by val MAE): public SchNet val MAE = **11.182 meV** (RMSE 21.602 meV); track1_winner val MAE = 9.011 meV, track2_winner val MAE = 9.719 meV, track3_winner val MAE = 18.548 meV, baseline_b0 val MAE = 88.574 meV.
+
+**Verification & reproduction of Table 3**: All reported test numbers were computed directly by `evaluate_snapshot.py` from decrypted labels held only in memory and the saved prediction arrays in `results_test/predictions/` (never labels on disk). Any holder of `EVAL_KEY` can re-run `python evaluate_snapshot.py` to reproduce Table 3 bit-for-bit on the same environment. Manifest SHA-256: `51ff419c1d0c1518fa035d56074876723a9fdc55b1a374a1a62cbcc4dfa47c82`.
 
 ---
 
+### 8.4 Error Tails and Chemical-Subset Generalization (Automatically Added from One-Shot Results)
+
+A lower mean MAE can in principle hide heavy-tailed failures or uneven performance across chemical classes. The tables below report tail-error statistics and pure-geometry chemical subsets (computed without using labels to define groups). Subset bootstrap intervals use 2,000 paired repeats (overall intervals above use the pre-declared 10,000).
+
+**Table 3B. Absolute-error tail statistics on `test_idx` (all error magnitudes in meV).**
+
+| Model | MAE | RMSE | P95 AE | P99 AE | Max AE | Share >50 meV | Share >100 meV |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Public SchNet (target) | 11.540 | 30.068 | 32.41 | 59.84 | 1846.4 | 1.57% | 0.32% |
+| track1_winner (primary) | 10.074 | 68.797 | 25.12 | 47.44 | 4724.6 | 0.88% | 0.26% |
+| track2_winner | 10.443 | 57.209 | 26.04 | 52.68 | 4738.3 | 1.12% | 0.36% |
+| track3_winner | 19.426 | 72.688 | 52.12 | 90.60 | 6154.6 | 5.56% | 0.77% |
+| baseline_b0 | 89.055 | 132.937 | 239.39 | 427.66 | 3639.0 | 60.38% | 31.74% |
+
+**Table 3C. Chemical-subset MAE breakdown on `test_idx` (groups defined from `z`, `pos` only).** Primary model paired difference and 95% bootstrap CI (meV) are shown against SchNet. Track 2 test MAE is also shown for comparison.
+
+| Chemical subset | N | SchNet MAE | Primary MAE | Primary − SchNet (95% CI) | Track 2 MAE |
+|---|---:|---:|---:|---:|---:|
+| All molecules (overall) | 23,380 | 11.540 | 10.074 | -1.466 [-2.065, -0.709] | 10.443 |
+| Hydrocarbons only (C, H) | 815 | 10.438 | 8.201 | -2.237 [-4.441, -0.751] | 7.850 |
+| Contains N | 14,251 | 12.721 | 11.583 | -1.138 [-1.887, -0.146] | 12.093 |
+| Contains O (and no N) | 8,290 | 9.622 | 7.068 | -2.554 [-2.786, -2.316] | 7.657 |
+| Contains F | 348 | 8.598 | 24.504 | +15.905 [+1.231, +44.102] | 31.287 |
+| H count <= 6 (unsaturated-rich) | 3,848 | 13.273 | 15.969 | +2.695 [-0.316, +6.556] | 17.162 |
+| H count 7-11 | 14,373 | 12.116 | 9.689 | -2.427 [-2.890, -1.812] | 10.189 |
+| H count >= 12 (saturated-rich) | 5,159 | 8.642 | 6.751 | -1.891 [-2.279, -1.559] | 6.137 |
+| <= 8 heavy atoms | 3,911 | 6.608 | 5.839 | -0.769 [-1.063, -0.491] | 6.535 |
+| 9 heavy atoms | 19,469 | 12.531 | 10.925 | -1.606 [-2.343, -0.735] | 11.228 |
+| Acyclic (0 rings) | 2,337 | 11.569 | 14.115 | +2.546 [-1.366, +8.382] | 12.657 |
+| 1 ring | 9,232 | 10.312 | 9.645 | -0.667 [-1.491, +0.442] | 10.435 |
+| 2 rings | 7,183 | 10.466 | 8.646 | -1.820 [-2.365, -0.963] | 9.133 |
+| >= 3 rings | 4,628 | 15.641 | 11.107 | -4.534 [-5.141, -3.933] | 11.373 |
+**Factual summary of one-shot test patterns (auto-computed from `snapshot_test_results.json`):**
+
+1. **Pre-specified primary success PASSED**: primary `track1_formal_014` test MAE 10.074 meV vs public SchNet target 11.540 meV (paired difference -1.466 meV, 95% CI [-2.074, -0.713] meV). The Track 2 winner also achieves a statistically significant MAE reduction on test.
+2. **Central accuracy vs. tail trade-off**: The primary model improves body-of-distribution errors (P95 absolute error 25.12 vs 32.41 meV; P99 47.44 vs 59.84 meV) and has lower shares of errors >50 meV (0.88% vs 1.57%) and >100 meV (0.26% vs 0.32%). However, its test RMSE (68.80 vs 30.07 meV) and maximum absolute error (4.725 vs 1.846 eV) are higher: a small number of extreme outlier predictions inflate RMSE despite better typical accuracy.
+3. **Where the primary model wins vs. struggles (chemical subsets)**: Subsets where paired 95% CI excludes zero in favor of the primary model: Hydrocarbons only (C, H) (8.201 vs 10.438 meV, diff -2.237 meV); Contains N (11.583 vs 12.721 meV, diff -1.138 meV); Contains O (and no N) (7.068 vs 9.622 meV, diff -2.554 meV); H count 7-11 (9.689 vs 12.116 meV, diff -2.427 meV); H count >= 12 (saturated-rich) (6.751 vs 8.642 meV, diff -1.891 meV); <= 8 heavy atoms (5.839 vs 6.608 meV, diff -0.769 meV); 9 heavy atoms (10.925 vs 12.531 meV, diff -1.606 meV); 2 rings (8.646 vs 10.466 meV, diff -1.820 meV); >= 3 rings (11.107 vs 15.641 meV, diff -4.534 meV). Subsets where the primary model is significantly worse than SchNet (95% CI lower bound > 0): Contains F (24.504 vs 8.598 meV, diff +15.905 meV, 95% CI [+1.231, +44.102] meV). This indicates the HL search, which optimized mean CV MAE, exploited ring/conformational and heteroatom-O environments well while leaving rare chemical environments (notably F-containing molecules) as extrapolation blind spots.
+4. **CV-to-test generalization**: track1_winner formal CV 9.375 meV (78,162 fit labels/fold) -> full-train test MAE 10.074 meV (gap +0.700 meV); track2_winner formal CV 9.813 meV (78,162 fit labels/fold) -> full-train test MAE 10.443 meV (gap +0.629 meV); track3_winner formal CV 14.673 meV (78,162 fit labels/fold) -> full-train test MAE 19.426 meV (gap +4.754 meV). By comparison, the public SchNet target moved from val MAE 11.182 meV to test MAE 11.540 meV. Differences between formal CV MAE (trained per fold on 78,162 labels, repeatedly used as the agent's optimization signal over 14–22 formal submissions) and one-shot test MAE (trained once on 97,703 labels) reflect adaptive CV selection, distribution shift across splits, and training-set size effects combined; they are reported without post-hoc selection.
+
+---
 ## 9. Analysis: Determinism, Numerical Stability, and Model Size
 
 ### 9.1 Bit-exact training reproducibility
@@ -484,7 +526,14 @@ We separate source code, learned regression coefficients, normalization/index st
   - `track2_formal_021`: `730d0924eb1043ece42fd1a4085ccf2023b5d52fad53c4faa909538126d0533c`
   - `track3_formal_015`: `ffa575d281545ba9fef4d8faafa42a419265813565db51a1e6739c566e35eaea`
 
-`[AT FINAL FREEZE, ADD: FINAL_FROZEN_MANIFEST.json SHA-256, frozen artifact SHA-256s for refitted full-train models (seeds 0/1/2), git commit SHA of freeze, and output hashes of final_metrics.json verified by 07_verify_results.py.]`
+Full-train snapshot artifacts (`--seed 0`, 97,703 train labels) and verification hashes:
+- `models/track1_winner` (`track1_formal_014`): `model.npz` SHA-256 `2f19245358c5f6bce45e0f92fe29917e50b59ebb263708afd2b14de66cb838d8` (517.89 MiB)
+- `models/track2_winner` (`track2_formal_022`): `model.npz` SHA-256 `06ccff30168d359f0639971a5ef30e18e2707af785701b76a30454ccc92b0417` (13.87 MiB)
+- `models/track3_winner` (`track3_formal_015`): `model.npz` SHA-256 `f4ed8d1c97e4e54258a22308e30849827f7c7db49a4f47cd47318669330654d1` (595.55 MiB)
+- `models/baseline_b0` (`frozen_baseline_b0_artifact`): `model.npz` SHA-256 `50c9856ef357540808668b9dadadaff8d3dcc1ecd0165e10e3d78332d2a0ad49` (130.74 MiB)
+- `snapshot_manifest.json` SHA-256: `51ff419c1d0c1518fa035d56074876723a9fdc55b1a374a1a62cbcc4dfa47c82`
+- `snapshot_test_results.json` SHA-256 (on evaluation machine): `19a79cc439f523c0f9d02a69c8f82cd7d23309fb1a54be3531d8599b8d55b4d4`
+- Encrypted `eval_bundle.enc` SHA-256: `34c17b44c9d038c36d5a67dea09e801f5d2c16da569284a4cc89bd470647297f`
 
 ---
 

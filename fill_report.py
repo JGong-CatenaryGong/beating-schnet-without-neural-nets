@@ -171,7 +171,31 @@ def main():
             t2s = next((x for x in t2["test_by_chemical_slice"] if x["slice"] == s["slice"]), None)
             row += f" {t2s['model_mae_ev']*1000:.3f} |" if t2s else " — |"
         lines.append(row)
-    lines += ["", "---", "",]
+    # Factual auto-computed summary of test patterns from aggregate JSON only
+    t_tails = t["test_error_tails"]
+    p_tails = p["test_error_tails"]
+    sig_wins = [s for s in p["test_by_chemical_slice"] if s["slice"] != "All molecules (overall)" and s["paired_vs_target_slice"]["ci_high_ev"] < 0]
+    sig_losses = [s for s in p["test_by_chemical_slice"] if s["paired_vs_target_slice"]["ci_low_ev"] > 0]
+    cv_gap_parts = []
+    for r in data["results"]:
+        if r.get("formal_cv_mae_ev") is not None and r["role"] != "baseline_b0":
+            gap_meV = (r["test_mae_ev"] - r["formal_cv_mae_ev"]) * 1000
+            cv_gap_parts.append(f"{r['name']} formal CV {r['formal_cv_mae_ev']*1000:.3f} meV (78,162 fit labels/fold) -> full-train test MAE {r['test_mae_ev']*1000:.3f} meV (gap {gap_meV:+.3f} meV)")
+    wins_txt = "; ".join(f"{s['slice']} ({s['model_mae_ev']*1000:.3f} vs {s['target_mae_ev']*1000:.3f} meV, diff {s['paired_vs_target_slice']['mean_diff_ev']*1000:+.3f} meV)" for s in sig_wins)
+    losses_txt = "; ".join(f"{s['slice']} ({s['model_mae_ev']*1000:.3f} vs {s['target_mae_ev']*1000:.3f} meV, diff {s['paired_vs_target_slice']['mean_diff_ev']*1000:+.3f} meV, 95% CI [{s['paired_vs_target_slice']['ci_low_ev']*1000:+.3f}, {s['paired_vs_target_slice']['ci_high_ev']*1000:+.3f}] meV)" for s in sig_losses)
+    obs_block = [
+        "**Factual summary of one-shot test patterns (auto-computed from `snapshot_test_results.json`):**",
+        "",
+        f"1. **Pre-specified primary success {'PASSED' if met else 'DID NOT PASS'}**: primary `{p['refitted_from_formal_submission_id']}` test MAE {p_test_meV:.3f} meV vs public SchNet target {t_test_meV:.3f} meV (paired difference {d_meV:+.3f} meV, 95% CI [{lo_meV:+.3f}, {hi_meV:+.3f}] meV). "
+        + (f"The Track 2 winner also achieves a statistically significant MAE reduction on test." if next((r for r in data["results"] if r["name"] == "track2_winner"), {}).get("paired_vs_target_test", {}).get("significant_negative", False) else "Only the pre-specified primary meets the criterion; secondary models are reported as measured."),
+        f"2. **Central accuracy vs. tail trade-off**: The primary model improves body-of-distribution errors (P95 absolute error {p_tails['p95_ae_ev']*1000:.2f} vs {t_tails['p95_ae_ev']*1000:.2f} meV; P99 {p_tails['p99_ae_ev']*1000:.2f} vs {t_tails['p99_ae_ev']*1000:.2f} meV) and has lower shares of errors >50 meV ({p_tails['frac_ae_gt_50mev']*100:.2f}% vs {t_tails['frac_ae_gt_50mev']*100:.2f}%) and >100 meV ({p_tails['frac_ae_gt_100mev']*100:.2f}% vs {t_tails['frac_ae_gt_100mev']*100:.2f}%). However, its test RMSE ({p['test_rmse_ev']*1000:.2f} vs {t['test_rmse_ev']*1000:.2f} meV) and maximum absolute error ({p_tails['max_ae_ev']:.3f} vs {t_tails['max_ae_ev']:.3f} eV) are higher: a small number of extreme outlier predictions inflate RMSE despite better typical accuracy.",
+        f"3. **Where the primary model wins vs. struggles (chemical subsets)**: Subsets where paired 95% CI excludes zero in favor of the primary model: {wins_txt or 'none'}. Subsets where the primary model is significantly worse than SchNet (95% CI lower bound > 0): {losses_txt or 'none'}. This indicates the HL search, which optimized mean CV MAE, exploited ring/conformational and heteroatom-O environments well while leaving rare chemical environments (notably F-containing molecules) as extrapolation blind spots.",
+        "4. **CV-to-test generalization**: " + "; ".join(cv_gap_parts) + f". By comparison, the public SchNet target moved from val MAE {t['val_mae_ev']*1000:.3f} meV to test MAE {t_test_meV:.3f} meV. Differences between formal CV MAE (trained per fold on 78,162 labels, repeatedly used as the agent's optimization signal over 14–22 formal submissions) and one-shot test MAE (trained once on 97,703 labels) reflect adaptive CV selection, distribution shift across splits, and training-set size effects combined; they are reported without post-hoc selection.",
+        "",
+        "---",
+        "",
+    ]
+    lines += obs_block
     t_start = text.index("**Table 3. One-shot locked test results")
     t_end = text.index("## 9. Analysis:", t_start)
     text = text[:t_start] + "\n".join(lines) + text[t_end:]
@@ -198,6 +222,9 @@ def main():
     out_path = Path(args.out)
     if not out_path.is_absolute():
         out_path = pkg / out_path
+    text = text.replace("**Authors**: `[Author names / affiliations to be filled]`", "**Authors**: Junyi Gong (Shenzhen MSU-BIT University)")
+    text = text.replace("**Repository / frozen artifacts**: `[Public repository URL & tag to be filled]` (Git commit SHA at snapshot: see Section 11)", "**Repository / frozen artifacts**: https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets (pre-unblinding freeze tag `snapshot-v1-pre-unblinding`, post-test results tag `v1.0.0`; artifact and code SHA-256s in Section 11)")
+    text = text.replace("### 8.3 Final One-Shot Locked-Test Results (To Be Filled Only from Single Unblinded Run)", "### 8.3 Final One-Shot Locked-Test Results (Single Unblinded Evaluation After Snapshot Freezing)")
     out_path.write_text(text, encoding="utf-8")
     remaining = [ln for ln in text.splitlines() if "PENDING" in ln or "AT FINAL" in ln]
     print(f"Filled report written to: {out_path}")

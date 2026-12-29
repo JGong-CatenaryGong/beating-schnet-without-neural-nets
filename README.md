@@ -4,7 +4,7 @@
 [![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)
 
 <!-- HERO_CLAIM_START -->
-**Current status — pre-unblinding snapshot (frozen before any test access):** Three CV-frozen non-neural model lineages were selected purely by training-pool 5-fold cross-validation and refitted on all **97,703** training molecules (`--seed 0`) while HL search continued on the host. **The sealed test partition (`test_idx`, 23,380 molecules) has never been decrypted or evaluated.** A one-shot locked-test evaluation of these exact frozen artifacts (SHA-256 pinned in `snapshot_manifest.json`) is performed off-machine, with results to be committed in a subsequent commit.
+**One-shot locked-test status (evaluated 2026-12-29T17:01:58Z UTC on 23,380 locked test molecules):** pre-specified primary HL snapshot `track1_formal_014` achieved **10.074 meV** test MAE vs public SchNet target **11.540 meV** (paired MAE difference -1.466 meV, 95% bootstrap CI [-2.074, -0.713] meV). Pre-specified primary success criterion: **MET**.
 <!-- HERO_CLAIM_END -->
 
 > **Motivation & context.** Following Jiayi Weng's *Beating Neural Nets with Code* ([blog](https://trinkle23897.github.io/beating-neural-nets/)) and contemporary coding-agent exploration such as Wu et al.'s [*Coding Agents Are Capable Generative Models*](https://nicholas0228.github.io/blog/coding-agents/) ([repo](https://github.com/a-little-hoof/beating-neural-nets-in-generation)), this repository tests **Heuristic Learning (HL)** on a quantum-chemistry regression task: **can coding agents, using zero neural networks and zero gradient-descent training, write programs that beat a classic end-to-end SchNet on QM9 atomization energy `U0`?**
@@ -21,17 +21,16 @@
 - **Deterministic, closed-form training**: Track 1 solves convex kernel ridge regression (LU with residual-norm guards + exact Schur complements for multi-block kernels); Track 2 solves linear Ridge / Huber-IRLS over analytic many-body basis blocks. Retraining twice in independent processes on the same subset yielded **`max |Δw| = 0.0` and `max |Δpred| = 0.0`**.
 - **Compact linear model option**: Track 2's entire prediction rule is **170,000 floating-point coefficients (1.36 MB FP64)** plus analytic basis code (~113 KB) — fewer parameters than classic SchNet (~456k parameters).
 
-## Pre-frozen CV Snapshot Results (Model Selection Never Touches `val_idx` or `test_idx`)
+## Frozen Snapshot Results (Selection by Training-Pool CV Only; Test Evaluated Once After Freezing)
 
 <!-- RESULTS_TABLE_START -->
-| Model | Frozen from | Formal 5-fold CV MAE (meV) | Full-train refit labels | Full-train refit wall (s) | Code bundle SHA-256 (short) |
-|---|---|---:|---:|---:|---|
-| **`track1_winner` (pre-specified primary)** | `track1_formal_014` | **9.3746** | 97,703 | 1432 | `dacb9e219bd43d31...` |
-| `track2_winner` | `track2_formal_022` | 9.8134 | 97,703 | 649 | `b2c43176677011c7...` |
-| `track3_winner` | `track3_formal_015` | 14.6727 | 97,703 | 774 | `ffa575d281545ba9...` |
-| Public SchNet target (reference) | Official SchNetPack checkpoint | 11.182 (on `val_idx`, not CV) | Official checkpoint | — | `best_model` sha `ca567abb...` |
-
-*Pre-unblinding table above reports training-pool CV MAE (each fold model trained on 78,162 labels). After the one-shot locked test on the custodian's machine, this block is automatically replaced by test MAE/RMSE and paired bootstrap CIs via `tools/update_readme_with_results.py`.*
+| Model | Source / role | CV MAE (meV) | Test MAE (meV) | Test RMSE (meV) | Paired MAE diff vs target (meV) | 95% CI (meV) |
+|---|---|---:|---:|---:|---:|---:|
+| Public SchNet checkpoint | Target reference | — | 11.540 | 30.068 | 0.000 | — |
+| `track1_winner` | primary (`track1_formal_014`) | 9.375 | **10.074** | 68.797 | -1.466 | [-2.074, -0.713] |
+| `track2_winner` | track_winner (`track2_formal_022`) | 9.813 | **10.443** | 57.209 | -1.097 | [-1.570, -0.562] |
+| `track3_winner` | track_winner (`track3_formal_015`) | 14.673 | **19.426** | 72.688 | +7.886 | [+7.275, +8.625] |
+| `baseline_b0` | baseline_b0 (`frozen_baseline_b0_artifact`) | 89.84 (CV) | **89.055** | 132.937 | +77.515 | [+76.371, +78.677] |
 <!-- RESULTS_TABLE_END -->
 
 ### Literature context (cross-split reference only — not paired test claims)
