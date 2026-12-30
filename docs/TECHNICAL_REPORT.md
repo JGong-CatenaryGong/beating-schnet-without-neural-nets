@@ -379,6 +379,8 @@ All Track 3 CV MAE and RMSE values above are taken directly from `lineage/submis
 
 ![Formal HL search trajectories](search_trajectory.png)
 
+*X-axis is elapsed wall-clock hours since the first formal CV completion (`2026-12-28T13:06:03Z` UTC), truncated at the Phase-1 snapshot freeze cutoff `2026-12-29T14:11:16Z` UTC (53 formal records — the same window as the tables below). Reproduce via `python scripts/make_search_trajectory_plot.py` (writes `docs/search_trajectory.png` and `docs/search_trajectory.csv`).*
+
 | Track | Formal submissions recorded | Key CV milestones (meV) | Dominant improvement mechanisms |
 |---|---:|---|---|
 | **Track 1** | **14** | 25.66 → 13.87 → 11.92 → (004 timeout, 12.71) → 10.66 → (14.29 over-smooth, 12.71) → 10.19 → 9.72 → 9.48 → 9.41 → **9.375** | Tight 3.2 Å cutoff & narrow radial basis; landmark density + FPS mixing; PCA metric compression; LU solver fixing Cholesky regularization escalation; non-local linear and multi-view global RBF kernel branches via Schur solve |

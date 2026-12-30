@@ -163,7 +163,9 @@ Across the three tracks: **6.58M non-cached input + output tokens** (**265.71M**
 
 *Isolation scope note*: Filesystem/directory isolation and sandbox guardrails held throughout, but the outer orchestrator later included cross-track method hints in post-snapshot batch prompts (after all snapshot models above were frozen) — fully disclosed with verbatim evidence in [Section 3](#cross-track-prompt-migration-in-post-snapshot-search-audit-disclosure) and [`docs/formal_cross_track_hint_audit.md`](docs/formal_cross_track_hint_audit.md).
 
-![Formal HL search trajectories](docs/search_trajectory.png)
+![Phase-1 formal HL search trajectories vs. elapsed wall time](docs/search_trajectory.png)
+
+*Wall-clock view of the Phase-1 snapshot window* (through freeze cutoff `2026-12-29T14:11:16Z` UTC, matching the token table above): X-axis is elapsed hours since first formal CV completion (`2026-12-28T13:06:03Z` UTC). Track 1 (`#014`) and Track 2 (`#022`) both reached their frozen snapshot bests at **~24.5 h elapsed**. This window predates all cross-track prompts; for ongoing post-snapshot CV on the submission-round axis, see [Section 3](#3-ongoing-hl-progress-train-internal-cv-only). Reproduce with `python scripts/make_search_trajectory_plot.py`.
 
 - **Zero neural networks, zero distillation**: enforced by static AST audit ([`scripts/verify_nonnn_audit.py`](scripts/verify_nonnn_audit.py)) and a PyTorch-free `nonnn` venv with runtime audit hooks blocking network, subprocesses, and protected paths.
 - **Labels held by outer evaluator**: `predict.py` receives geometry-only inputs (`z_flat`, `pos_flat`, `offsets`) and agents only see aggregate 5-fold CV feedback (no validation labels).
