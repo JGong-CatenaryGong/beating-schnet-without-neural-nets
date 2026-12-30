@@ -1,130 +1,185 @@
 {
-  "note": "Sources for README Pareto figures. Measured points are evaluated on the locked test_idx (N=23,380); literature points are on different test splits (open markers). Combined parametric Pareto frontier includes both measured and literature parametric points as marked.",
-  "panel_A_parameters": [
-    {
-      "model": "Track 2 (measured)",
-      "params": 170000,
-      "test_mae_meV": 10.442646661368792,
-      "source": "Exact wa (124,000) + wt (46,000) FP64 weight floats in refitted model.npz; one-shot locked-test MAE"
-    },
-    {
-      "model": "Public SchNet target (measured)",
-      "params": 455909,
-      "test_mae_meV": 11.539902816312207,
-      "source": "SchNet parameter count verified in project report (455,909); one-shot locked-test MAE"
-    },
-    {
-      "model": "TensorNet (lit.)",
-      "params": 4000000,
-      "mae_meV": 3.9,
-      "source": "TensorNet NeurIPS 2023 Table 1 (4.0M params and U0 3.9 meV from same table)"
-    },
-    {
-      "model": "GotenNet-S (lit.)",
-      "params": 6100000,
-      "mae_meV": 3.71,
-      "source": "GotenNet ICLR 2025 Table 8 (6.1M params) and QM9 results Table 1 U0 MAE 3.71 meV"
-    },
-    {
-      "model": "GotenNet-B (lit.)",
-      "params": 9200000,
-      "mae_meV": 3.43,
-      "source": "GotenNet ICLR 2025 Table 8 (9.2M params) and QM9 results Table 1 U0 MAE 3.43 meV"
-    },
-    {
-      "model": "Allegro (lit.)",
-      "params": 17900000,
-      "mae_meV": 4.7,
-      "source": "TensorNet NeurIPS 2023 Table 1 (17.9M params and U0 4.7 meV from same table)"
-    },
-    {
-      "model": "GotenNet-L (lit.)",
-      "params": 18300000,
-      "mae_meV": 3.37,
-      "source": "GotenNet ICLR 2025 Table 8 (18.3M params) and QM9 results Table 1 U0 MAE 3.37 meV"
-    }
-  ],
-  "panel_A_kernel_reference_lines": [
-    {
-      "model": "Track 1 (measured kernel)",
-      "mae_meV": 10.0742317712551,
-      "prototype_count": 57000,
-      "note": "Sparse atomic kernel has no fixed parameter vector: horizontal line at its locked-test MAE with 57k prototype state noted"
-    },
-    {
-      "model": "Wigner Kernels (lit. full-KRR)",
-      "mae_meV": 4.2,
-      "note": "Cross-split literature reference (~4.2 meV, 110k train); full-KRR inference retains/queries training environments; no fixed parameter vector"
-    }
-  ],
-  "combined_parametric_frontier_millions_meV": [
-    [
-      0.17,
-      10.442646661368792
+  "note": "Sources and pairing rules for README Pareto figures. Measured points (Track 2, SchNet target, Track 1/3 kernel lines or refit squares) are on the locked test_idx (N=23,380). Literature points are on their own published QM9 test splits (open markers / triangles), not paired claims. Combined parametric Pareto frontier minimizes both parameters and MAE over all parametric points shown (measured + literature, cross-split as labeled).",
+  "pairing_correction_note": "GotenNet ICLR 2025 Table 8 (complexity, parameters, training GPU days) lists shared-coefficient (hat) variants GotenNet-S_hat / B_hat / L_hat, whereas non-hat GotenNet-S/B/L have separate per-degree coefficients and more parameters (not listed numerically in Table 8). Verified by exact PDF cell coordinates and by std. MAE cross-match: Table 8 std. MAE values (0.67 / 0.61 / 0.56) equal Table 7 hat rows (0.67 / 0.61 / 0.56), whereas non-hat rows have std. MAE (0.60 / 0.56 / 0.52). All GotenNet parametric points and A100 training-time points in these figures therefore pair Table 8 values strictly with Table 7 U0 MAE of the SAME hat variant: S_hat 3.89, B_hat 3.76, L_hat 3.67 meV. Non-hat GotenNet-L (U0 = 3.37 meV, parameters unlisted in Table 8) is shown only as a horizontal reference line. An earlier version of Panel A mistakenly paired Table 8's 6.1M/9.2M/18.3M with non-hat MAEs 3.71/3.43/3.37; this has been corrected openly.",
+  "external_pretraining_exclusion": "Models that use external pre-training data (unlabeled geometry or labeled energies/forces beyond QM9 training labels, e.g., JMP, CT-SCD/CGT-SCD, Atom-JEPA, UniCorn, EPT, SliDe, Frad, DenoiseVAE) are deliberately excluded from both plots and from the Pareto frontier because their information budget differs fundamentally from training solely on QM9 labels.",
+  "panel_A_parameters": {
+    "measured_points": [
+      {
+        "model": "Track 2 (featured linear)",
+        "params": 170000,
+        "mae_meV": 10.442646661368792,
+        "mae_kind": "locked test_idx MAE",
+        "source": "Exact wa (124,000) + wt (46,000) FP64 weights in frozen track2_winner model.npz; docs/snapshot_test_results.json"
+      },
+      {
+        "model": "Public SchNet target",
+        "params": 455909,
+        "mae_meV": 11.539902816312207,
+        "mae_kind": "locked test_idx MAE",
+        "source": "SchNet parameter count 455,909 verified in project report; docs/snapshot_test_results.json"
+      }
     ],
-    [
-      4.0,
-      3.9
+    "literature_parametric_points": [
+      {
+        "model": "Equiformer",
+        "params_M": 3.5,
+        "u0_mae_meV": 6.59,
+        "on_frontier": true,
+        "source": "GotenNet Table 8 params (3.5M) + Table 1 U0 MAE (6.59 meV); std. MAE 0.70 matches Table 8"
+      },
+      {
+        "model": "TensorNet",
+        "params_M": 4.0,
+        "u0_mae_meV": 3.9,
+        "on_frontier": true,
+        "source": "TensorNet NeurIPS 2023 Table 1 (4.0M params and U0 3.9 meV from same table)"
+      },
+      {
+        "model": "GotenNet-S_hat (shared-coefficient)",
+        "params_M": 6.1,
+        "u0_mae_meV": 3.89,
+        "on_frontier": true,
+        "source": "GotenNet Table 8 params (6.1M, GotenNet Ŝ row) + Table 7 U0 MAE (3.89 meV, GotenNet Ŝ row); std. MAE 0.67 matches"
+      },
+      {
+        "model": "GotenNet-B_hat (shared-coefficient)",
+        "params_M": 9.2,
+        "u0_mae_meV": 3.76,
+        "on_frontier": true,
+        "source": "GotenNet Table 8 params (9.2M, GotenNet B̂ row) + Table 7 U0 MAE (3.76 meV, GotenNet B̂ row); std. MAE 0.61 matches"
+      },
+      {
+        "model": "GotenNet-L_hat (shared-coefficient)",
+        "params_M": 18.3,
+        "u0_mae_meV": 3.67,
+        "on_frontier": true,
+        "source": "GotenNet Table 8 params (18.3M, GotenNet L̂ row) + Table 7 U0 MAE (3.67 meV, GotenNet L̂ row); std. MAE 0.56 matches"
+      },
+      {
+        "model": "EquiformerV2",
+        "params_M": 11.2,
+        "u0_mae_meV": 6.17,
+        "on_frontier": false,
+        "source": "GotenNet Table 8 params (11.2M) + Table 1 U0 MAE (6.17 meV); dominated by TensorNet and GotenNet hat points"
+      },
+      {
+        "model": "Allegro",
+        "params_M": 17.9,
+        "u0_mae_meV": 4.7,
+        "on_frontier": false,
+        "source": "TensorNet NeurIPS 2023 Table 1 (17.9M params and U0 4.7 meV); dominated"
+      },
+      {
+        "model": "Geoformer",
+        "params_M": 50.6,
+        "u0_mae_meV": 4.43,
+        "on_frontier": false,
+        "source": "GotenNet Table 8 params (50.6M) + Table 1 U0 MAE (4.43 meV); std. MAE 0.75 matches; dominated"
+      }
     ],
-    [
-      6.1,
-      3.71
+    "horizontal_reference_lines": [
+      {
+        "label": "Wigner Kernels (full KRR)",
+        "mae_meV": 4.2,
+        "why_line": "Kernel method retains training set rather than fixed small parameter vector",
+        "source": "Bigi, Pozdnyakov, Ceriotti, J. Chem. Phys. 161, 044116 (2024) Table II (~4.2 meV, 110k train)"
+      },
+      {
+        "label": "GotenNet-L (non-hat, separate coefficients)",
+        "mae_meV": 3.37,
+        "why_line": "Parameter count of non-hat variant is NOT listed in Table 8 (Table 8's 18.3M belongs to hat L̂ whose U0 is 3.67 meV)",
+        "source": "GotenNet Table 7 (non-hat GotenNet L row, U0 = 3.37 meV)"
+      },
+      {
+        "label": "Track 1 (kernel primary snapshot)",
+        "mae_meV": 10.0742317712551,
+        "why_line": "Kernel prototype model (63,555 expansion coeffs + 57k prototypes), no fixed small NN parameter count",
+        "source": "docs/snapshot_test_results.json (track1_winner, locked test_idx MAE)"
+      }
     ],
-    [
-      9.2,
-      3.43
-    ],
-    [
-      18.3,
-      3.37
+    "combined_parametric_frontier": [
+      [
+        "Track 2",
+        0.17,
+        10.442646661368792
+      ],
+      [
+        "Equiformer",
+        3.5,
+        6.59
+      ],
+      [
+        "TensorNet",
+        4.0,
+        3.9
+      ],
+      [
+        "GotenNet-S_hat",
+        6.1,
+        3.89
+      ],
+      [
+        "GotenNet-B_hat",
+        9.2,
+        3.76
+      ],
+      [
+        "GotenNet-L_hat",
+        18.3,
+        3.67
+      ]
     ]
-  ],
+  },
   "panel_B_training_cost": {
-    "cpu_refits_measured_on_build_host": [
+    "cpu_refit_measured": [
       {
-        "model": "Track 2",
-        "refit_wall_time_s": 649.4,
-        "test_mae_meV": 10.442646661368792,
-        "labels": 97703,
-        "seed": 0,
-        "assigned_threads": 32
+        "model": "track2_winner",
+        "refit_wall_s": 649.4065839969553,
+        "refit_wall_min": 10.823443066615921,
+        "locked_test_mae_meV": 10.442646661368792,
+        "hardware": "32 CPU threads on build host, full 97,703 labels, --seed 0"
       },
       {
-        "model": "Track 1",
-        "refit_wall_time_s": 1432.0,
-        "test_mae_meV": 10.0742317712551,
-        "labels": 97703,
-        "seed": 0,
-        "assigned_threads": 32
+        "model": "track1_winner",
+        "refit_wall_s": 1432.0403902868275,
+        "refit_wall_min": 23.86733983811379,
+        "locked_test_mae_meV": 10.0742317712551,
+        "hardware": "32 CPU threads on build host, full 97,703 labels, --seed 0"
       },
       {
-        "model": "Track 3",
-        "refit_wall_time_s": 773.7,
-        "test_mae_meV": 19.426238917721253,
-        "note": "Exact test MAE in snapshot_test_results.json (19.426 meV)",
-        "labels": 97703,
-        "seed": 0
+        "model": "track3_winner",
+        "refit_wall_s": 773.6715097329579,
+        "refit_wall_min": 12.894525162215965,
+        "locked_test_mae_meV": 19.426238917721253,
+        "hardware": "32 CPU threads on build host, full 97,703 labels, --seed 0"
       }
     ],
-    "literature_a100_gpu_days_min_avg_max": {
-      "GotenNet-B": {
-        "values": [
-          0.75,
-          1.15,
-          1.92
-        ],
-        "u0_mae_meV": 3.43,
-        "source": "GotenNet ICLR 2025 Table 8 (GPU days min/avg/max) & QM9 table U0"
+    "a100_gpu_training_literature_hat": [
+      {
+        "model": "GotenNet-B_hat (Table 8 GotenNet B̂ row)",
+        "gpu_days_min": 0.75,
+        "gpu_days_avg": 1.15,
+        "gpu_days_max": 1.92,
+        "gpu_days_limit": 2.08,
+        "hours_min": 18.0,
+        "hours_avg": 27.599999999999998,
+        "hours_max": 46.08,
+        "paired_u0_mae_meV": 3.76,
+        "source": "GotenNet Table 8 (min/avg/max/limit GPU days for B̂) + Table 7 U0 MAE 3.76 meV for B̂"
       },
-      "GotenNet-L": {
-        "values": [
-          1.37,
-          1.87,
-          2.33
-        ],
-        "u0_mae_meV": 3.37,
-        "source": "GotenNet ICLR 2025 Table 8 (GPU days min/avg/max) & QM9 table U0"
+      {
+        "model": "GotenNet-L_hat (Table 8 GotenNet L̂ row)",
+        "gpu_days_min": 1.37,
+        "gpu_days_avg": 1.87,
+        "gpu_days_max": 2.33,
+        "gpu_days_limit": 3.37,
+        "hours_min": 32.88,
+        "hours_avg": 44.88,
+        "hours_max": 55.92,
+        "paired_u0_mae_meV": 3.67,
+        "source": "GotenNet Table 8 (min/avg/max/limit GPU days for L̂) + Table 7 U0 MAE 3.67 meV for L̂"
       }
-    }
+    ],
+    "note": "GotenNet-S_hat training (0.41 / 0.75 / 1.34 GPU days, U0 3.89 meV) is verified but omitted from Panel B to avoid crowding error bars."
   }
 }

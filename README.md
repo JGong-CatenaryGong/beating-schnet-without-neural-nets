@@ -51,16 +51,42 @@ Coding agents (**Heuristic Learning**, model `k3.2-flash`) autonomously wrote **
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/figures/pareto_parameter_mae.png" alt="Parameter count vs. locked-test MAE" width="100%"></td>
-    <td width="50%"><img src="docs/figures/pareto_training_mae.png" alt="Single-model training wall time vs. locked-test MAE" width="100%"></td>
+    <td width="50%"><img src="docs/figures/pareto_parameter_mae.png" alt="Learnable parameters vs. MAE" width="100%"></td>
+    <td width="50%"><img src="docs/figures/pareto_training_mae.png" alt="Training wall time vs. MAE" width="100%"></td>
   </tr>
 </table>
 
-- **Parameter efficiency**: Track 2's 170,000 linear weights (**0.17M**) are **2.68× fewer** than SchNet's **455,909** (**0.456M**) while achieving lower MAE on the same locked test set. The blue dashed curve is the non-dominated parametric frontier across measured and literature points (open markers = cross-split literature).
-- **Not an absolute-accuracy SOTA claim**: GotenNet-L (~3.37 meV) and Wigner Kernels (~4.2 meV) reach higher precision; our claim is the **parameter- and training-efficiency trade-off** against classic SchNet (kernel models shown as labeled MAE lines with prototype/training-set state noted).
-- **Training barrier**: Track 2 refits on CPU in **~10.8 minutes** via closed-form Ridge / Huber-IRLS (97,703 labels, `--seed 0`), whereas literature neural models such as GotenNet-B/L require multi-day A100 training. Cross-hardware wall times compare resource barriers, not hardware-normalized speedups.
+- **Parameter efficiency**: Track 2 uses **0.17M** linear weights — **2.68× fewer** than SchNet (**0.456M**) with lower locked-test MAE, anchoring the leftmost end of the combined parametric frontier. Track 2's MAE is measured on `test_idx`; literature points are on their own QM9 splits (not paired claims).
+- **Scope & model pairing**: This is an efficiency trade-off, **not an absolute-accuracy SOTA claim** — non-hat GotenNet-L (~3.37 meV, parameter count unlisted) and Wigner Kernels (~4.2 meV) reach higher precision and are shown as horizontal reference lines. GotenNet points plot **matching shared-coefficient (hat) variants** for parameters, A100 training time, and MAE. External-pretrained models are excluded (different information budget).
+- **Training barrier**: Track 2 refits on CPU in **~10.8 min** via closed-form Ridge / Huber-IRLS (97,703 labels, `--seed 0`), whereas shared-coefficient GotenNet-B̂ / L̂ report multi-day A100 training (**1.15 / 1.87 GPU days** on average). Cross-hardware times compare resource barriers, not speedups.
 
-Data & provenance: [`docs/figures/pareto_sources.json`](docs/figures/pareto_sources.json) · Reproduce plots: `python scripts/make_pareto_figures.py` ([`scripts/make_pareto_figures.py`](scripts/make_pareto_figures.py)).
+Provenance & script: [`pareto_sources.json`](docs/figures/pareto_sources.json) · `python scripts/make_pareto_figures.py` ([script](scripts/make_pareto_figures.py)).
+
+<details>
+<summary>Exact plotted coordinates and sources (click to expand)</summary>
+
+**Panel A — parametric points** (minimizing both parameters and MAE defines the dashed frontier):
+
+| Model | Params | MAE (meV) | MAE basis | Source |
+|---|---:|---:|---|---|
+| **Track 2 (measured)** | **0.17M** | **10.44** | Locked `test_idx` | Frozen `model.npz` weights (170,000 floats) + `snapshot_test_results.json` |
+| SchNet target (measured) | 0.456M | 11.54 | Locked `test_idx` | `snapshot_test_results.json` (off frontier: dominated by Track 2) |
+| Equiformer (lit.) | 3.5M | 6.59 | Published QM9 `U0` | GotenNet Table 8 (params) & Table 1 (`U0`) — **on frontier** |
+| TensorNet (lit.) | 4.0M | 3.90 | Published QM9 `U0` | TensorNet NeurIPS 2023 Table 1 (same table) — **on frontier** |
+| GotenNet-Ŝ (lit., hat) | 6.1M | 3.89 | Published QM9 `U0` | GotenNet Table 8 (`Ŝ` params) & Table 7 (`Ŝ` `U0`) — **on frontier** |
+| GotenNet-B̂ (lit., hat) | 9.2M | 3.76 | Published QM9 `U0` | GotenNet Table 8 (`B̂` params) & Table 7 (`B̂` `U0`) — **on frontier** |
+| GotenNet-L̂ (lit., hat) | 18.3M | 3.67 | Published QM9 `U0` | GotenNet Table 8 (`L̂` params) & Table 7 (`L̂` `U0`) — **on frontier** |
+| EquiformerV2 (lit.) | 11.2M | 6.17 | Published QM9 `U0` | GotenNet Table 8 & Table 1 (off frontier, dominated) |
+| Allegro (lit.) | 17.9M | 4.70 | Published QM9 `U0` | TensorNet Table 1 (off frontier, dominated) |
+| Geoformer (lit.) | 50.6M | 4.43 | Published QM9 `U0` | GotenNet Table 8 & Table 1 (off frontier, dominated) |
+
+**Panel A — horizontal reference lines (not parametric points)**: Wigner Kernels full KRR ~4.2 meV (JCP 2024 Table II, 110k train, retains training set); non-hat GotenNet-L **3.37 meV** (GotenNet Table 7 `U0`; Table 8 does not list non-hat parameter counts — its `18.3M` is `L̂`); Track 1 kernel **10.07 meV** on locked `test_idx` (63,555 expansion coefficients + 57k prototypes).
+
+**Panel B — plotted points**: Squares are locked `test_idx` MAE vs. full-train CPU refit wall time (32 threads, 97,703 labels, seed 0): Track 2 **10.8 min / 10.44 meV**, Track 1 **23.9 min / 10.07 meV**, Track 3 **12.9 min / 19.43 meV**. Triangles are GotenNet Table 8 `GPU days (min/avg/max)` for shared-coefficient **hat** variants paired with the `U0` MAE of the same hat row in Table 7: **GotenNet-B̂** `0.75 / 1.15 / 1.92 d` with `3.76 meV`; **GotenNet-L̂** `1.37 / 1.87 / 2.33 d` with `3.67 meV`.
+
+*Pairing note*: GotenNet Table 8's parameter and timing rows correspond to shared-coefficient (`hat`) variants — confirmed both by their `Ŝ/B̂/L̂` row labels and by exact `std. MAE` agreement with Table 7's hat rows (`0.67 / 0.61 / 0.56`). An earlier revision of Panel A paired Table 8's hat parameter counts with non-hat MAEs (`3.71 / 3.43 / 3.37`); that mismatch is corrected here so every point pairs identical model variants.
+
+</details>
 
 ## 3. Ongoing HL Progress (Train-Internal CV Only)
 

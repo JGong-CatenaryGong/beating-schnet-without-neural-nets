@@ -71,7 +71,7 @@ To position our results honestly, Table 1 summarizes published QM9 `U0` (ground-
 | PaiNN / DimeNet++ | Neural GNN | 110,000 (standard split) | ~5.85–5.9 / ~6.3 meV | **~5.9 / ~6.3 meV** | Standard QM9 tables (PaiNN, DimeNet++) |
 | TensorNet | Neural | 110,000 (averaged splits) | 3.9(1) meV | **3.9 meV** | Simeon & De Fabritiis, TensorNet (NeurIPS 2023 Table 1; 4.0M parameters) |
 | Allegro | Neural | 110,000 | 4.7 meV | **4.7 meV** | Musaelian et al. (17.9M parameters) |
-| **GotenNet-L (pure-geometry neural SOTA)** | Neural | **110,000** | **3.37 meV** | **~3.37 meV** | Aykent & Xia, ICLR 2025 (18.3M parameters for L in efficiency table) |
+| **GotenNet-L (pure-geometry neural SOTA)** | Neural | **110,000** | **3.37 meV** | **~3.37 meV** | Aykent & Xia, ICLR 2025 (non-hat `U0` MAE; Table 8's 18.3M params belong to shared-coefficient GotenNet-L̂, whose `U0` is 3.67 meV; non-hat param count not listed) |
 
 **Key takeaway from the landscape**: Classic SchNet (~11 meV) is a **historical milestone, not modern SOTA**. Both non-neural methods (Wigner Kernels ~4.2 meV; expert KRR with FCHL18 ~<10.8 meV at 75k training) and modern geometric neural networks (GotenNet-L ~3.37 meV) already exceed classic SchNet. Consequently, our Phase-1 milestone is specifically **whether an agent-searched non-neural program can exceed classic SchNet on a locked paired test set and exceed ordinary fixed non-neural baselines**, not whether non-neural methods as a whole can reach ~4 meV.
 
