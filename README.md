@@ -211,6 +211,29 @@ python tools/update_readme_with_results.py results_test/snapshot_test_results.js
 
 ---
 
+<!-- REPRO_SECTION_START -->
+## Reproducing Locked-Test Metrics Without Publishing `EVAL_KEY` (During Ongoing HL)
+
+`EVAL_KEY` is intentionally **not** in this repository while formal HL search on the host machine continues: publishing it would expose per-molecule test labels and residuals (far richer signal than aggregate MAE) that could leak back into ongoing search. However, **the evaluation data itself is public** — test/val membership comes from SchNet's official public `split.npz` inside `trained_schnet_models.zip` filtered to QM9's 130,831 characterized molecules (public `uncharacterized_1based.txt`), and geometries/labels come from public QM9 (`gdb9.sdf` and `gdb9.sdf.csv`). Encryption only guarded the labels from host-side agents; it did not add any secret randomness to the split or labels.
+
+We therefore provide **key-free deterministic verification** in [`tools/reproduce_test_from_public_qm9.py`](tools/reproduce_test_from_public_qm9.py) (pure Python standard library + NumPy only — **no torch, no schnetpack, no AES key required**, and test labels are **never written to disk**):
+
+1. **Bit-exact self-proof before touching test labels**: the script reconstructs the training arrays from public sources with the identical parser and requires `np.array_equal == True` on **all 8 arrays** of the frozen `train_molecules.npz` (SHA-256 `613ace93620ce3da703916778986fce271f8d400fef101bf916d2e98e9e9af35`, authenticated-bound inside `eval_bundle.enc` `meta_json`). Since the encryption bundle is SHA-256 pinned (`34c17b44...`) and was built by the same deterministic code path, passing this proves reconstructed test labels are bit-identical to the sealed labels. This check has been run on the exact shipped script (`--train-only-self-check` passes all 8 `np.array_equal` checks).
+2. **Safe audit mode (never materializes any test coordinates or labels)**, runnable on any machine including a search host:
+   ```bash
+   python tools/reproduce_test_from_public_qm9.py --train-only-self-check
+   ```
+3. **Full locked-test verification on a non-search machine (e.g. with saved prediction `.npy` arrays from `evaluate_snapshot.py`)**:
+   ```bash
+   # Requires results_test/predictions/ containing *_test_pred.npy and public_schnet_test_pred_ev.npy
+   # Downloads public QM9 (45 MB) + SchNet zip (28 MB) + train pack (47 MB) to verify hashes, unless paths passed via flags
+   python tools/reproduce_test_from_public_qm9.py --pred-dir /path/to/results_test/predictions --cache-dir /tmp/hl_public_cache --keep-cache
+   ```
+   It recomputes all model test MAE/RMSE, target MAE, and the 10,000-repeat paired bootstrap CIs from public QM9 labels held only in memory and asserts agreement with published `docs/snapshot_test_results.json` within `1e-12` eV. Omit `--pred-dir` (after placing model weights into `models/<name>/artifact/model.npz`, e.g. the 1.69 MB compact Track 2 file renamed to `model.npz`) to run the models' `predict.py` directly.
+
+**Direct `EVAL_KEY` one-command path (after HL search has stopped)**: once formal HL on the build host has fully terminated, the custodian can publish the 65-byte `EVAL_KEY.hex` **directly as a GitHub Release asset from an off-host machine** (it should never be copied back onto the host while HL agents run). Anyone can then run `python evaluate_snapshot.py --key-file EVAL_KEY.hex --output-dir results_test` on the Release's `eval_bundle.enc` and original uncompressed model weights; AES-256-GCM authenticated decryption plus the pinned bundle SHA-256 self-verify correctness.
+<!-- REPRO_SECTION_END -->
+
 ## Repository Map
 
 - `models/` — frozen `train.py`/`predict.py` code and `MODEL_INFO.json` hashes for Track 1/2/3 winners, B0 (portable BoB+Nyström KRR), and B1 (FCHL source; host-bound wrapper notes included).
