@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Update README's CV-only ongoing search progress block from a lineage submissions.jsonl snapshot.
+"""Update README's top CV-only summary and Section 5 CV-only progress table from formal lineage.
 
 Usage (on host or from an exported submissions.jsonl):
   python tools/update_cv_progress.py --lineage /path/to/submissions.jsonl
@@ -40,6 +40,7 @@ def main():
         "| Track | Frozen snapshot CV best (snapshot formal #) | Latest CV best at cutoff | Delta vs snapshot CV | Formal runs at cutoff (ok / failed) |",
         "|---|---|---:|---:|---:|",
     ]
+    summ = {}
     for tr in ("track1", "track2", "track3"):
         sid_s, cv_s, n_s = SNAP[tr]
         recs = by[tr]
@@ -48,7 +49,13 @@ def main():
         n_now = len(recs); n_fail = n_now - len(ok)
         cv_now = best["cv_mae_ev"] * 1000.0
         delta = cv_now - cv_s
+        b_round = int(best["submission_id"].rsplit("_", 1)[1])
+        summ[tr] = (cv_s, cv_now, b_round)
         rows.append(f"| {tr.replace('track', 'Track ')} | {cv_s:.4f} meV (`{sid_s}`, #{n_s}) | **{cv_now:.4f} meV** (`{best['submission_id']}`) | **{delta:+.4f} meV** | {n_now} ({len(ok)} / {n_fail}) |")
+
+    hero_body = (
+        f"> **Ongoing HL update (train-internal CV only, not locked test; cutoff `{cutoff}` UTC)**: since the snapshot freeze, continuing search lowered 5-fold CV MAE from **{summ['track1'][0]:.3f} → {summ['track1'][1]:.3f} meV** (Track 1, #{summ['track1'][2]}), **{summ['track2'][0]:.3f} → {summ['track2'][1]:.3f} meV** (Track 2, #{summ['track2'][2]}), and **{summ['track3'][0]:.3f} → {summ['track3'][1]:.3f} meV** (Track 3, #{summ['track3'][2]}). Post-snapshot Track 1/2 rounds include disclosed cross-track prompt hints — see [Section 5](#5-ongoing-hl-progress-train-internal-cv-only) for full provenance."
+    )
 
     body = (
         f"*CV snapshot cutoff: `{cutoff}` (UTC), read from formal `mode == \"formal\"` records in `{Path(args.lineage).name}` (includes `train_failed` timeout submissions in formal count).* \n\n"
@@ -59,11 +66,16 @@ def main():
 
     rp = ROOT / "README.md"
     t = rp.read_text(encoding="utf-8")
+    hs_tag, he_tag = "<!-- HERO_CV_PROGRESS_START -->", "<!-- HERO_CV_PROGRESS_END -->"
+    if hs_tag in t and he_tag in t:
+        hs = t.index(hs_tag) + len(hs_tag)
+        he = t.index(he_tag, hs)
+        t = t[:hs] + "\n" + hero_body + "\n" + t[he:]
     s_tag, e_tag = "<!-- CV_PROGRESS_START -->", "<!-- CV_PROGRESS_END -->"
     s = t.index(s_tag) + len(s_tag)
     e = t.index(e_tag, s)
     rp.write_text(t[:s] + "\n" + body.rstrip() + "\n" + t[e:], encoding="utf-8")
-    print(f"Updated CV-only progress block at cutoff {cutoff}")
+    print(f"Updated hero CV summary and CV-only progress table at cutoff {cutoff}")
 
 
 if __name__ == "__main__":

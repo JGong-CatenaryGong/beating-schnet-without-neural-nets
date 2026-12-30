@@ -17,6 +17,10 @@ Coding agents (**Heuristic Learning**, model `k3.2-flash`) autonomously wrote **
 *Transparency note*: `snapshot_manifest.json` keeps Track 1 as `primary` by the pre-registered lowest-CV rule. Track 2 is highlighted on parameter-efficiency and interpretability grounds; both models independently beat SchNet with 95% paired bootstrap upper bounds < 0.
 <!-- HERO_CLAIM_END -->
 
+<!-- HERO_CV_PROGRESS_START -->
+> **Ongoing HL update (train-internal CV only, not locked test; cutoff `2026-12-30T08:49:50Z` UTC)**: since the snapshot freeze, continuing search lowered 5-fold CV MAE from **9.375 → 8.937 meV** (Track 1, #24), **9.813 → 9.031 meV** (Track 2, #34), and **14.673 → 12.893 meV** (Track 3, #28). Post-snapshot Track 1/2 rounds include disclosed cross-track prompt hints — see [Section 5](#5-ongoing-hl-progress-train-internal-cv-only) for full provenance.
+<!-- HERO_CV_PROGRESS_END -->
+
 ## 1. Frozen Snapshot Results (Locked Test, Evaluated Once)
 
 <!-- RESULTS_TABLE_START -->
