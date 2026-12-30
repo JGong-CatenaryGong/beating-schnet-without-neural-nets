@@ -51,7 +51,7 @@ def main():
         rows.append(f"| {tr.replace('track', 'Track ')} | {cv_s:.4f} meV (`{sid_s}`, #{n_s}) | **{cv_now:.4f} meV** (`{best['submission_id']}`) | **{delta:+.4f} meV** | {n_now} ({len(ok)} / {n_fail}) |")
 
     body = (
-        f"*CV snapshot cutoff: `{cutoff}` (UTC), read from formal `mode == \"formal\"` records in `lineage/submissions.jsonl` (includes `train_failed` timeout submissions in formal count).* \n\n"
+        f"*CV snapshot cutoff: `{cutoff}` (UTC), read from formal `mode == \"formal\"` records in `{Path(args.lineage).name}` (includes `train_failed` timeout submissions in formal count).* \n\n"
         + "\n".join(rows)
         + "\n\n"
         f"> **CV-only — not locked-test results.** These numbers come from continuing **training-pool 5-fold CV** while formal HL search keeps running (fixed fold assignment `cv_fold`, seed `20261228`; each fold model fits 78,162 training labels). They have **not** been evaluated on `test_idx`, and they do not change the pre-unblinding locked-test results above. New confirmatory test claims for post-snapshot models require a fresh, non-reused test partition. Updated via `python tools/update_cv_progress.py --lineage <submissions.jsonl>`."

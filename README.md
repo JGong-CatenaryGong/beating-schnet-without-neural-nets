@@ -91,16 +91,51 @@ Provenance & script: [`pareto_sources.json`](docs/figures/pareto_sources.json) �
 ## 3. Ongoing HL Progress (Train-Internal CV Only)
 
 <!-- CV_PROGRESS_START -->
-*CV snapshot cutoff: `2026-12-30T04:32:20Z` (UTC), read from formal `mode == "formal"` records in `lineage/submissions.jsonl` (includes `train_failed` timeout submissions in formal count).* 
+*CV snapshot cutoff: `2026-12-30T08:49:50Z` (UTC), read from formal `mode == "formal"` records in `ongoing_formal_submissions_cutoff.jsonl` (includes `train_failed` timeout submissions in formal count).* 
 
 | Track | Frozen snapshot CV best (snapshot formal #) | Latest CV best at cutoff | Delta vs snapshot CV | Formal runs at cutoff (ok / failed) |
 |---|---|---:|---:|---:|
-| Track 1 | 9.3746 meV (`track1_formal_014`, #14) | **9.0404 meV** (`track1_formal_022`) | **-0.3342 meV** | 22 (21 / 1) |
-| Track 2 | 9.8134 meV (`track2_formal_022`, #22) | **9.3307 meV** (`track2_formal_031`) | **-0.4827 meV** | 31 (30 / 1) |
-| Track 3 | 14.6727 meV (`track3_formal_015`, #16) | **13.2489 meV** (`track3_formal_024`) | **-1.4237 meV** | 25 (23 / 2) |
+| Track 1 | 9.3746 meV (`track1_formal_014`, #14) | **8.9368 meV** (`track1_formal_024`) | **-0.4378 meV** | 24 (23 / 1) |
+| Track 2 | 9.8134 meV (`track2_formal_022`, #22) | **9.0312 meV** (`track2_formal_034`) | **-0.7822 meV** | 34 (33 / 1) |
+| Track 3 | 14.6727 meV (`track3_formal_015`, #16) | **12.8931 meV** (`track3_formal_028`) | **-1.7795 meV** | 28 (26 / 2) |
 
 > **CV-only — not locked-test results.** These numbers come from continuing **training-pool 5-fold CV** while formal HL search keeps running (fixed fold assignment `cv_fold`, seed `20261228`; each fold model fits 78,162 training labels). They have **not** been evaluated on `test_idx`, and they do not change the pre-unblinding locked-test results above. New confirmatory test claims for post-snapshot models require a fresh, non-reused test partition. Updated via `python tools/update_cv_progress.py --lineage <submissions.jsonl>`.
 <!-- CV_PROGRESS_END -->
+
+### Cross-track prompt migration in post-snapshot search (audit disclosure)
+
+Subagent workspaces, CPU allocations, and directory access remained strictly isolated throughout HL search, and **all three models in the locked-test table above were completed before any cross-track method hint was given** (snapshot completions `09:56:34Z`–`13:37:15Z` UTC on 2026-12-29; first cross-track prompt `15:19:57Z`). However, a post-hoc verbatim audit of subagent session prompts found that later batch prompts written by the **outer orchestrator (Lead)** carried specific feature ideas from one track into another. Full verbatim prompt quotes, timestamps, and session-log evidence are published in [`docs/formal_cross_track_hint_audit.md`](docs/formal_cross_track_hint_audit.md), and the deviation is recorded in [`docs/deviations_from_official.md`](docs/deviations_from_official.md).
+
+So for the post-snapshot trajectories above, the accurate description is **orchestrated multi-track evolutionary search with three documented cross-track idea migrations** — not three mutually blind independent runs end-to-end. Track 3 had **no cross-track feature hints adopted** in its audited prompts.
+
+| Transfer | Delivered after formal round (prompt created UTC) | Cross-track idea summary | Observed train-internal CV behavior after transfer (exploratory) |
+|---|---|---|---|
+| **A**: Track 2 → Track 1 | After #15 (`2026-12-29T15:19:57Z`) | Graph-distance / hop-stratified topology features | Initial linear `Gtopo` runs #16–17 (`9.53`, `9.55 meV`) worse than best 9.375; after agent refactored as an RBF kernel view, #18–19 reached **9.175 meV** (best window `9.375 → 9.175`) |
+| **B**: Track 2 → Track 1 | After #20 (`2026-12-30T00:45:45Z`) | Train-residual prediction clipping `[min−0.5, max+0.5]` eV (`margin=0.5`) | #21–24 set **4 consecutive new running-best records** (`9.140 → 8.937 meV`); #21 CV RMSE dropped **26.83 → 20.80 meV** (tail errors reduced by clipping) |
+| **C**: Track 1 → Track 2 | After #30 (`2026-12-30T02:07:24Z`) | Hop-stratified `topo_pair` pair basis plus global molecular-shape moments (also mentioned in same hint) | Prior #27–30 nearly flat (`9.490 → 9.462 meV`, window slope −0.030/round); #31–34 broke the plateau with **4 straight new bests** down to **9.031 meV** (slope −0.094/round) |
+
+![Train-internal CV trajectories with cross-track prompt markers](docs/figures/cv_trajectory_cross_track_markers.png)
+
+- **How to read the effect of cross-track hints**: The strongest alignment is on **Track 2**, where `topo_pair` / global-shape ideas coincided with an immediate break of a near-stalled plateau, and on **Track 1**'s residual-clipping transfer, which sharply reduced tail RMSE while improving MAE.
+- **What is not caused by cross-talk alone**: Track 3 also kept improving on its own capacity-expansion path without adopting cross-track features, reaching **12.893 meV** at round #28. Ongoing compute and agent self-refinement produce real gains on their own, so window comparisons are descriptive rather than single-variable causal A/B tests. Also note Track 1 `#20` (`status=ok`) had a diverged CV MAE of **934.4 meV** (marked with a red top-edge triangle, omitted from local slope fits).
+- **Protocol status**: Stopping rules and budgets were **not** changed after this audit (each track still stops at pre-declared early stopping or 40 formal submissions, selected purely by train-internal CV). Candidate models still fit only on training labels, remain non-neural, and never accessed `test_idx` or `val_idx`.
+
+<details>
+<summary>Pre/post local zoom around the three transfers &amp; reproducibility (click to expand)</summary>
+
+![Pre/post local zoom around cross-track prompt transfers](docs/figures/cv_pre_post_intervention_zoom.png)
+
+The CV table above and both figures are generated deterministically from the bundled cutoff snapshot of formal lineage records `lineage/ongoing_formal_submissions_cutoff.jsonl` (86 formal records up to `2026-12-30T08:49:50Z` UTC; metadata and SHA-256 in `lineage/ONGOING_CV_CUTOFF.json`). Keeping this separate file leaves the frozen Phase-1 `lineage/submissions.jsonl` and `tools/verify_lineage.py` snapshot hashes untouched.
+
+Reproduce plots and table from this repository checkout (requires `numpy`, `scipy`, `matplotlib` for plots):
+
+```bash
+python scripts/make_cv_progress_plots.py
+python tools/update_cv_progress.py --lineage lineage/ongoing_formal_submissions_cutoff.jsonl --cutoff 2026-12-30T08:49:50Z
+```
+
+</details>
+
 
 ## 4. Models Found by HL & Literature Context
 
@@ -125,6 +160,8 @@ All formal HL subagents used **Kimi K3.2 Flash** (`k3.2-flash`, `kimi-coding` pr
 | Best formal CV MAE in window (meV) | 9.375 | 9.813 | 14.673 |
 
 Across the three tracks: **6.58M non-cached input + output tokens** (**265.71M** nominal including cache). Most of the ~23–25 h wall span was spent waiting on outer Python 5-fold CV runs (12.2–12.8 h cumulative training subprocess wall per track, using zero LLM tokens). Shared Lead orchestration (~60.4–62.6M nominal tokens, counted once) and pilot sessions (17.18M nominal) are listed separately in [`docs/TECHNICAL_REPORT.md`](docs/TECHNICAL_REPORT.md) §5.4 and [`docs/formal_agent_cost_stats.json`](docs/formal_agent_cost_stats.json).
+
+*Isolation scope note*: Filesystem/directory isolation and sandbox guardrails held throughout, but the outer orchestrator later included cross-track method hints in post-snapshot batch prompts (after all snapshot models above were frozen) — fully disclosed with verbatim evidence in [Section 3](#cross-track-prompt-migration-in-post-snapshot-search-audit-disclosure) and [`docs/formal_cross_track_hint_audit.md`](docs/formal_cross_track_hint_audit.md).
 
 ![Formal HL search trajectories](docs/search_trajectory.png)
 

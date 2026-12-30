@@ -93,3 +93,17 @@ All tools installed inside workspace to comply with `workspace-write` sandbox:
 - `.tools/uv`, `.tools/bin/micromamba`, `.tools/gitenv/bin/git` (2.56.1), `.tools/uv-python` (CPython 3.12.16).
 - `.venvs/nonnn`: numpy 2.5.5, scipy 1.18.1, scikit-learn 1.10.0, ase, numba (NO torch).
 - `.venvs/spk`: torch 2.16.0+cpu (CUDA unavailable), schnetpack 2.3.0, used ONLY for data prep and target inference.
+
+## D7. Cross-track prompt hint migration during post-snapshot Stage 4 search
+
+- **Original expectation**: track-level isolation across directories, session logs, and method ideas (§5.1 of the technical report describes fresh independent tracks prohibited from reading other tracks' directories). Filesystem and runtime isolation guardrails remained enforced.
+- **Observed deviation (discovered and disclosed 2026-12-30)**: verbatim audit of DSH subagent session prompts showed the outer orchestrator (Lead) embedded feature/method ideas learned from one track into three later next-batch prompts of other tracks:
+  1. Track 2 → Track 1 (prompt created `2026-12-29T15:19:57Z`, Track 1 batch 4): graph-hop topology descriptors hint; adopted in Track 1 from `formal_016` (linear `Gtopo`) and refined into RBF view in `formal_018`/`019`.
+  2. Track 2 → Track 1 (prompt created `2026-12-30T00:45:45Z`, Track 1 batch 5): train-residual prediction clipping `[min_train_res - margin, max_train_res + margin]` with example `margin=0.5 eV`; adopted in Track 1 from `formal_021` (`021`–`024` CV MAE 9.140 → 8.937 meV, `021` CV RMSE 26.83 → 20.80 meV).
+  3. Track 1 → Track 2 (prompt created `2026-12-30T02:07:24Z`, Track 2 batch 7): hop-stratified pair distribution (`1-2/1-3/1-4/long-range`) plus global shape moment ideas; adopted in Track 2 from `formal_031` (`topo_pair.py` plus global-shape features, `031`–`034` CV MAE 9.331 → 9.031 meV).
+- **Track 3 check**: prompts for Track 3 batches 1–6 derived from Track 3's own `JOURNAL.md` and compute/budget rules; no cross-track feature hints were adopted in its winning trajectory (`015`–`028`, best `028` at 12.893 meV).
+- **Impact boundary**:
+  - **Phase-1 locked-test snapshot models are unaffected by cross-track prompts**: `track3_formal_015` (`09:56:34Z`), `track1_formal_014` (`13:37:13Z`), and `track2_formal_022` (`13:37:15Z`) all completed on 2026-12-29 before the earliest cross-track prompt (`15:19:57Z`).
+  - Test labels on the host remain encrypted and untouched by HL agents, `EVAL_KEY` stays off-machine, non-neural and train-only parameter fitting rules are unchanged, and pre-declared CV-based winner selection and stopping budgets were **not** modified after this audit.
+  - **What changes is narrative framing of post-snapshot trajectories**: they must be described as orchestrated multi-track evolutionary search with documented cross-track idea migration, not three fully independent blind trials from start to finish. New confirmatory test claims for post-snapshot candidates require a fresh non-reused test partition and selection rules fixed before unblinding.
+- **Remediation & full evidence**: full verbatim prompt quotes, session timestamps, and lineage cross-checks are in [`formal_cross_track_hint_audit.md`](formal_cross_track_hint_audit.md). Orchestrator rules were updated so subsequent batch prompts contain only each track's own `JOURNAL.md` history plus generic compute/budget discipline.

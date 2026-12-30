@@ -1,0 +1,7 @@
+{
+  "cutoff_utc": "2026-12-30T08:49:50Z",
+  "source": "Filtered mode=='formal' and timestamp_utc <= cutoff from workspace lineage/submissions.jsonl",
+  "n_formal_records": 86,
+  "sha256": "10deb8137417f1ccdc3f4489e7ae20de5417dbecee2b0fa61c99770917986f74",
+  "note": "Separate ongoing-search CV snapshot so Phase-1 lineage/submissions.jsonl and verify_lineage.py hashes remain untouched and verifiable."
+}

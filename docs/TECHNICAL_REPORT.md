@@ -12,7 +12,7 @@
 
 Heuristic Learning (HL)—using coding agents to iteratively modify programs rather than optimizing neural network weights via gradient descent—has recently been shown to produce non-neural programs that rival or exceed neural models in image classification and image generation. In this report, we present a preliminary study of HL for **quantum-chemical molecular energy prediction** on the QM9 benchmark, targeting raw `energy_U0` in electronvolts (eV) measured by per-molecule mean absolute error (MAE).
 
-We design a non-neural program-search protocol with strong information isolation: three independent coding-agent tracks search from identical task specifications under a strict non-neural constraint, receiving only **internal 5-fold cross-validation (CV) metrics computed on a 97,703-molecule training pool**. Neither the public SchNet validation labels (9,748 molecules) nor the sealed test set (23,380 molecules) are accessible to HL agents. Feedback returned by an outer evaluator contains only aggregate CV statistics, never per-molecule predictions or residuals. Candidate code runs inside a deep-learning-free Python environment (`torch` not installed) protected by runtime Python audit hooks.
+We design a non-neural program-search protocol with strong information isolation: three coding-agent tracks start from identical task specifications in separate filesystem-isolated workspaces under a strict non-neural constraint, receiving only **internal 5-fold cross-validation (CV) metrics computed on a 97,703-molecule training pool**. (Subagent sandboxes never accessed other tracks' files, but an audit disclosed orchestrator-level cross-track prompt hints in later post-snapshot rounds — see §5.1 and `docs/formal_cross_track_hint_audit.md`; all frozen snapshot models reported below predate those prompts.) Neither the public SchNet validation labels (9,748 molecules) nor the sealed test set (23,380 molecules) are accessible to HL agents. Feedback returned by an outer evaluator contains only aggregate CV statistics, never per-molecule predictions or residuals. Candidate code runs inside a deep-learning-free Python environment (`torch` not installed) protected by runtime Python audit hooks.
 
 At the snapshot of this draft, across formal 5-fold CV evaluations on the training pool (78,162 training labels per fold):
 - **Track 1** converged on a sparse additive local atomic Gaussian kernel combined with **non-local multi-view global kernel branches**, reaching a 5-fold CV MAE of **9.375 meV** (`track1_formal_014`).
@@ -156,12 +156,14 @@ Every formal submission passes through automated gates before CV results are acc
 
 ## 5. HL Search Protocol and Lineage
 
-### 5.1 Three independent tracks and fresh formal start
+### 5.1 Three tracks from identical fresh starts and filesystem isolation (with later cross-track prompt disclosure)
 
 Following a short **pilot phase** (Stage 3, testing interfaces and runtime budgets with 2–4 pilot submissions per track, recorded with `mode="pilot"` and not counted toward formal budgets), the formal Phase 1 started **three fresh, empty workspaces** (`track1`, `track2`, `track3`) with **byte-identical task specifications**:
 - Identical `TASK_SPEC.md` (SHA-256 `58fafc1a6e119a3f86634bd972c4d5d448db6dc849aac854ed51b31da58f3fc5`) and `DATA_API.md` (SHA-256 `711da701fb9aba6e3bb025f2e806cccad2150872eee9dbacd80b4c786863b00b`), plus one minimal, untuned pure-NumPy ridge interface example (pair-distance histograms, ~0.226 eV CV MAE). No tuned BoB or kernel code was provided.
 - Independent coding-agent subagent sessions, each working in its own directory, with disjoint 32-core CPU affinity ranges, prohibited from reading other tracks' directories, `search/pilot/`, session logs, or any protected data paths.
 - Sessions ran in batches of **up to 5 formal submissions per subagent session**, recording hypotheses, parents, results, and lessons in a per-track `JOURNAL.md` so fresh sessions continued search coherently without unbounded context growth. Tracks ran concurrently.
+
+**Cross-track prompt migration disclosure (post-snapshot rounds only)**: While subagent filesystem and session isolation held throughout, a verbatim prompt audit later found that the outer orchestrator passed three specific feature ideas across tracks in subsequent batch prompts — Track 1 from round `016` (graph-hop topology hint) and round `021` (residual clipping `margin=0.5 eV`), and Track 2 from round `031` (hop-stratified `topo_pair` / global-shape ideas). Track 3 adopted no cross-track feature hints. **Every frozen Phase-1 snapshot model analyzed in this report (`track3_formal_015` at 09:56:34Z, `track1_formal_014` at 13:37:13Z, `track2_formal_022` at 13:37:15Z on 2026-12-29) was completed before the first cross-track prompt (`15:19:57Z`)**, so the snapshot convergence and locked-test comparisons below describe non-communicating trajectories. Post-snapshot search trajectories are described accurately as orchestrated multi-track evolution with documented elite-idea migration. Full evidence: [`docs/formal_cross_track_hint_audit.md`](formal_cross_track_hint_audit.md).
 
 ### 5.2 Budget and pre-declared stopping rules (enforced by code)
 
@@ -253,7 +255,7 @@ Both baselines were implemented and frozen **before** formal HL started, using o
 
 ## 7. Models Developed by Heuristic Learning
 
-All three tracks were initialized from the same task specification and allowed to choose their own non-neural representations and regressors. Despite independence, **Track 1 and Track 3 converged on local additive atomic kernel families (in different parameter/kernel regimes)**, while **Track 2 converged on linear many-body invariant expansions**.
+All three tracks were initialized from the same task specification and allowed to choose their own non-neural representations and regressors. In the pre-cross-track phase up to the frozen snapshots (which §5.1 verifies predates all cross-track prompts), **Track 1 and Track 3 independently converged on local additive atomic kernel families (in different parameter/kernel regimes)**, while **Track 2 converged on linear many-body invariant expansions**.
 
 ### 7.1 Track 1: Sparse Additive Atomic RBF Kernel + Multi-View Non-Local Global Kernels
 
