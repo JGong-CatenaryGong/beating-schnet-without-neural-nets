@@ -88,7 +88,44 @@ Provenance & script: [`pareto_sources.json`](docs/figures/pareto_sources.json) �
 
 </details>
 
-## 3. Ongoing HL Progress (Train-Internal CV Only)
+## 3. Snapshot Models & Literature Context
+
+1. **Track 1 — Sparse additive atomic RBF kernel + multi-view global kernels** (`track1_formal_014`): `3.2 Å` 2-body + 3-body atomic descriptors, PCA (`64 + 1024` PCs), Gaussian atomic kernel over 57k inducing environments (LU solve), plus non-local global RBF kernel blocks on pair-distance, angle, and torsion fingerprints solved jointly via exact Schur complement. Adding global views drove CV MAE from `10.120` (`010`) to `9.375` meV (`014`).
+2. **Track 2 — Cross-paired linear multi-torsion basis ensemble (featured compact model)** (`track2_formal_022`): pure linear combination of spherical-harmonic power-spectrum (ACE-style) bases and many-body torsion bases (bond-order, improper, ring-resolved torsions) with **BFS ring-topology typing** invented by the agent; trained via Cholesky Ridge + Huber-IRLS with residual bounding. **10 linear members, 170,000 weights total (1.36 MB FP64)**, ~110 KB Python source, no prototype library needed at inference.
+3. **Track 3 — Broad dual-kernel local features with Huber-IRLS** (`track3_formal_015`): Gaussian + Matérn atomic kernels with FPS landmarks; notable self-debugging episode where the agent found a Matérn argument truncation bug (`006–010` effectively truncated Matérn to constant 1) and fixed it in `formal_011` (CV `18.45 → 16.32` meV). Details preserved verbatim in `lineage/journals/track3_JOURNAL.md`.
+
+**Literature reference ladder (cross-split, not paired claims)**: classic SchNet ~11–14 meV; FCHL19 KRR ~10.84 meV (75k train); Zeni et al. compact linear basis ~33.8 meV (107.8k train); non-neural Wigner Kernels ~4.2 meV (110k train, full KRR); pure-geometry neural SOTA GotenNet-L ~3.37 meV (110k train). Our pre-declared target was **classic public SchNet**, not modern SOTA.
+
+## 4. Phase-1 Search Cost & Isolation Guardrails
+
+All formal HL subagents used **Kimi K3.2 Flash** (`k3.2-flash`, `kimi-coding` provider). Token counts below are truncated at exact formal submission completion timestamps (tokens spent afterward on later candidates excluded):
+
+| Metric | Track 1 (through `014`) | Track 2 (through `022`) | Track 3 (through `016`) |
+|---|---:|---:|---:|
+| Formal submissions (`ok` / timeout) | 14 (13 / 1) | 22 (21 / 1) | 16 (15 / 1) |
+| Relay subagent sessions (incl. truncated) | 3 | 5 | 4 |
+| LLM steps (`assistant/message`) | 368 | 525 | 437 |
+| Non-cached input + output tokens | **1,766,275** | **2,349,259** | **2,459,511** |
+| Cache-read input tokens | 79,490,314 | 97,053,694 | 82,591,446 |
+| Nominal total tokens (incl. cache) | 81,256,589 | 99,402,953 | 85,050,957 |
+| Best formal CV MAE in window (meV) | 9.375 | 9.813 | 14.673 |
+
+Across the three tracks: **6.58M non-cached input + output tokens** (**265.71M** nominal including cache). Most of the ~23–25 h wall span was spent waiting on outer Python 5-fold CV runs (12.2–12.8 h cumulative training subprocess wall per track, using zero LLM tokens). Shared Lead orchestration (~60.4–62.6M nominal tokens, counted once) and pilot sessions (17.18M nominal) are listed separately in [`docs/TECHNICAL_REPORT.md`](docs/TECHNICAL_REPORT.md) §5.4 and [`docs/formal_agent_cost_stats.json`](docs/formal_agent_cost_stats.json).
+
+*Isolation scope note*: Filesystem/directory isolation and sandbox guardrails held throughout, but the outer orchestrator later included cross-track method hints in post-snapshot batch prompts (after all snapshot models above were frozen) — fully disclosed with verbatim evidence in [Section 5](#cross-track-prompt-migration-in-post-snapshot-search-audit-disclosure) and [`docs/formal_cross_track_hint_audit.md`](docs/formal_cross_track_hint_audit.md).
+
+![Phase-1 formal HL search trajectories vs. elapsed wall time](docs/search_trajectory.png)
+
+*Wall-clock view of the Phase-1 snapshot window* (through freeze cutoff `2026-12-29T14:11:16Z` UTC, matching the token table above): X-axis is elapsed hours since first formal CV completion (`2026-12-28T13:06:03Z` UTC). Track 1 (`#014`) and Track 2 (`#022`) both reached their frozen snapshot bests at **~24.5 h elapsed**. This window predates all cross-track prompts; for ongoing post-snapshot CV on the submission-round axis, see [Section 5](#5-ongoing-hl-progress-train-internal-cv-only). Reproduce with `python scripts/make_search_trajectory_plot.py`.
+
+- **Zero neural networks, zero distillation**: enforced by static AST audit ([`scripts/verify_nonnn_audit.py`](scripts/verify_nonnn_audit.py)) and a PyTorch-free `nonnn` venv with runtime audit hooks blocking network, subprocesses, and protected paths.
+- **Labels held by outer evaluator**: `predict.py` receives geometry-only inputs (`z_flat`, `pos_flat`, `offsets`) and agents only see aggregate 5-fold CV feedback (no validation labels).
+- **Encrypted partitions & off-machine key**: `val_idx` and `test_idx` (with precomputed SchNet predictions) were sealed in `eval_bundle.enc` (AES-256-GCM, sha256 `34c17b44c9d038c36d5a67dea09e801f5d2c16da569284a4cc89bd470647297f`) using SchNet's official `split.npz` indices filtered to 130,831 characterized QM9 molecules (`train` 97,703, `val` 9,748, `test` 23,380). Keys were removed from host before formal HL.
+- **Pre-committed hashes & unmerged lineages**: archived code and refitted model SHA-256s were frozen in `snapshot_manifest.json` (tag `snapshot-v1-pre-unblinding`, commit `fd4324b`, timestamped 2026-12-29 23:14:55 Beijing time, ~1 h 47 min before test evaluation completed at `2026-12-29T17:01:58Z` UTC). Each winner is an unmerged single-lineage code snapshot (no cross-branch manual merging). All `train_failed` runs, Track 3's worse test result (19.426 meV), and RMSE/max-error tail trade-offs are reported openly.
+
+## 5. Ongoing HL Progress (Train-Internal CV Only)
+
+*Sections 1–4 describe the frozen pre-unblinding snapshot. This section covers formal HL search that continued **after** that snapshot was frozen — none of the models below has been evaluated on `test_idx`.*
 
 <!-- CV_PROGRESS_START -->
 *CV snapshot cutoff: `2026-12-30T08:49:50Z` (UTC), read from formal `mode == "formal"` records in `ongoing_formal_submissions_cutoff.jsonl` (includes `train_failed` timeout submissions in formal count).* 
@@ -135,42 +172,6 @@ python tools/update_cv_progress.py --lineage lineage/ongoing_formal_submissions_
 ```
 
 </details>
-
-
-## 4. Models Found by HL & Literature Context
-
-1. **Track 1 — Sparse additive atomic RBF kernel + multi-view global kernels** (`track1_formal_014`): `3.2 Å` 2-body + 3-body atomic descriptors, PCA (`64 + 1024` PCs), Gaussian atomic kernel over 57k inducing environments (LU solve), plus non-local global RBF kernel blocks on pair-distance, angle, and torsion fingerprints solved jointly via exact Schur complement. Adding global views drove CV MAE from `10.120` (`010`) to `9.375` meV (`014`).
-2. **Track 2 — Cross-paired linear multi-torsion basis ensemble (featured compact model)** (`track2_formal_022`): pure linear combination of spherical-harmonic power-spectrum (ACE-style) bases and many-body torsion bases (bond-order, improper, ring-resolved torsions) with **BFS ring-topology typing** invented by the agent; trained via Cholesky Ridge + Huber-IRLS with residual bounding. **10 linear members, 170,000 weights total (1.36 MB FP64)**, ~110 KB Python source, no prototype library needed at inference.
-3. **Track 3 — Broad dual-kernel local features with Huber-IRLS** (`track3_formal_015`): Gaussian + Matérn atomic kernels with FPS landmarks; notable self-debugging episode where the agent found a Matérn argument truncation bug (`006–010` effectively truncated Matérn to constant 1) and fixed it in `formal_011` (CV `18.45 → 16.32` meV). Details preserved verbatim in `lineage/journals/track3_JOURNAL.md`.
-
-**Literature reference ladder (cross-split, not paired claims)**: classic SchNet ~11–14 meV; FCHL19 KRR ~10.84 meV (75k train); Zeni et al. compact linear basis ~33.8 meV (107.8k train); non-neural Wigner Kernels ~4.2 meV (110k train, full KRR); pure-geometry neural SOTA GotenNet-L ~3.37 meV (110k train). Our pre-declared target was **classic public SchNet**, not modern SOTA.
-
-## 5. LLM Search Cost & Isolation Guardrails
-
-All formal HL subagents used **Kimi K3.2 Flash** (`k3.2-flash`, `kimi-coding` provider). Token counts below are truncated at exact formal submission completion timestamps (tokens spent afterward on later candidates excluded):
-
-| Metric | Track 1 (through `014`) | Track 2 (through `022`) | Track 3 (through `016`) |
-|---|---:|---:|---:|
-| Formal submissions (`ok` / timeout) | 14 (13 / 1) | 22 (21 / 1) | 16 (15 / 1) |
-| Relay subagent sessions (incl. truncated) | 3 | 5 | 4 |
-| LLM steps (`assistant/message`) | 368 | 525 | 437 |
-| Non-cached input + output tokens | **1,766,275** | **2,349,259** | **2,459,511** |
-| Cache-read input tokens | 79,490,314 | 97,053,694 | 82,591,446 |
-| Nominal total tokens (incl. cache) | 81,256,589 | 99,402,953 | 85,050,957 |
-| Best formal CV MAE in window (meV) | 9.375 | 9.813 | 14.673 |
-
-Across the three tracks: **6.58M non-cached input + output tokens** (**265.71M** nominal including cache). Most of the ~23–25 h wall span was spent waiting on outer Python 5-fold CV runs (12.2–12.8 h cumulative training subprocess wall per track, using zero LLM tokens). Shared Lead orchestration (~60.4–62.6M nominal tokens, counted once) and pilot sessions (17.18M nominal) are listed separately in [`docs/TECHNICAL_REPORT.md`](docs/TECHNICAL_REPORT.md) §5.4 and [`docs/formal_agent_cost_stats.json`](docs/formal_agent_cost_stats.json).
-
-*Isolation scope note*: Filesystem/directory isolation and sandbox guardrails held throughout, but the outer orchestrator later included cross-track method hints in post-snapshot batch prompts (after all snapshot models above were frozen) — fully disclosed with verbatim evidence in [Section 3](#cross-track-prompt-migration-in-post-snapshot-search-audit-disclosure) and [`docs/formal_cross_track_hint_audit.md`](docs/formal_cross_track_hint_audit.md).
-
-![Phase-1 formal HL search trajectories vs. elapsed wall time](docs/search_trajectory.png)
-
-*Wall-clock view of the Phase-1 snapshot window* (through freeze cutoff `2026-12-29T14:11:16Z` UTC, matching the token table above): X-axis is elapsed hours since first formal CV completion (`2026-12-28T13:06:03Z` UTC). Track 1 (`#014`) and Track 2 (`#022`) both reached their frozen snapshot bests at **~24.5 h elapsed**. This window predates all cross-track prompts; for ongoing post-snapshot CV on the submission-round axis, see [Section 3](#3-ongoing-hl-progress-train-internal-cv-only). Reproduce with `python scripts/make_search_trajectory_plot.py`.
-
-- **Zero neural networks, zero distillation**: enforced by static AST audit ([`scripts/verify_nonnn_audit.py`](scripts/verify_nonnn_audit.py)) and a PyTorch-free `nonnn` venv with runtime audit hooks blocking network, subprocesses, and protected paths.
-- **Labels held by outer evaluator**: `predict.py` receives geometry-only inputs (`z_flat`, `pos_flat`, `offsets`) and agents only see aggregate 5-fold CV feedback (no validation labels).
-- **Encrypted partitions & off-machine key**: `val_idx` and `test_idx` (with precomputed SchNet predictions) were sealed in `eval_bundle.enc` (AES-256-GCM, sha256 `34c17b44c9d038c36d5a67dea09e801f5d2c16da569284a4cc89bd470647297f`) using SchNet's official `split.npz` indices filtered to 130,831 characterized QM9 molecules (`train` 97,703, `val` 9,748, `test` 23,380). Keys were removed from host before formal HL.
-- **Pre-committed hashes & unmerged lineages**: archived code and refitted model SHA-256s were frozen in `snapshot_manifest.json` (tag `snapshot-v1-pre-unblinding`, commit `fd4324b`, timestamped 2026-12-29 23:14:55 Beijing time, ~1 h 47 min before test evaluation completed at `2026-12-29T17:01:58Z` UTC). Each winner is an unmerged single-lineage code snapshot (no cross-branch manual merging). All `train_failed` runs, Track 3's worse test result (19.426 meV), and RMSE/max-error tail trade-offs are reported openly.
 
 ## 6. Quick Start & Reproduction
 
@@ -270,7 +271,7 @@ To fold aggregate metrics back into this README's hero/results blocks: `python t
 
 - `models/` — frozen `train.py`/`predict.py` code and `MODEL_INFO.json` hashes (Track 1/2/3 winners, B0 portable, B1 FCHL source with host wrapper notes).
 - `prompts/` — verbatim `TASK_SPEC.md`, `DATA_API.md`, and `example_baseline/` given to HL subagents (Chinese, as used).
-- `lineage/` — cutoff-filtered `submissions.jsonl`, archived `snapshots/<id>/` code, `runs/<id>/run_record.json` and audit reports, and agent `journals/`. Note: `lineage/` here is frozen at cutoff; ongoing search submissions are not retro-added to it.
+- `lineage/` — frozen Phase-1 `submissions.jsonl`, archived `snapshots/<id>/` code, `runs/<id>/run_record.json` and agent `journals/`, plus a separate ongoing-search cutoff export `ongoing_formal_submissions_cutoff.jsonl` (used in Section 5; Phase-1 files stay untouched).
 - `scripts/`, `src/`, `configs/`, `data_manifest/` — outer-CV harness (`run_hl_submission.py`), sandbox guard, static audit, QM9/split export scripts, frozen `split_manifest.json` and protocol configs.
 - `evaluate_snapshot.py`, `refit_all.py`, `fill_report.py`, `tools/` — portable test, refit, report, lineage verification, and key-free reproduction tools.
 - `docs/` — full [`TECHNICAL_REPORT.md`](docs/TECHNICAL_REPORT.md), figures, raw `snapshot_test_results.json`, search trajectory data, and token cost stats.
