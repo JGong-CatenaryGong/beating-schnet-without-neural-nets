@@ -292,7 +292,7 @@ python3 -c "import hashlib; assert hashlib.sha256(open('FINAL_FROZEN_MANIFEST.js
 Also verify the exported local annotated tag object's git SHA-1 and its target commit link:
 
 ```bash
-python3 -c "import hashlib; b=open('docs/stage5_freeze_tag_object.txt','rb').read(); assert hashlib.sha1(b'tag %d\\0'%len(b)+b).hexdigest()=='546e564171b9e007e8e7357cca321211d964692a'; print('Tag object SHA-1 OK -> commit', b.decode().splitlines()[0].split()[1])"
+python3 -c "import hashlib; b=open('docs/stage5_freeze_tag_object.txt','rb').read(); assert hashlib.sha1(b'tag %d'%len(b)+bytes([0])+b).hexdigest()=='546e564171b9e007e8e7357cca321211d964692a'; print('Tag object SHA-1 OK -> commit', b.decode().splitlines()[0].split()[1])"
 ```
 
 (This proves internal tag→commit linkage; as noted in Section 1 it is a local object export, not a GitHub server timestamp.)

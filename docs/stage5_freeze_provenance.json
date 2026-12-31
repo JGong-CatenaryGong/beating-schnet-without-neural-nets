@@ -4,7 +4,7 @@
   "tag_name": "stage5-frozen-pre-unseal",
   "tag_object_sha1": "546e564171b9e007e8e7357cca321211d964692a",
   "tag_object_raw_file": "docs/stage5_freeze_tag_object.txt",
-  "tag_object_verify_python": "python3 -c \"import hashlib; b=open('docs/stage5_freeze_tag_object.txt','rb').read(); assert hashlib.sha1(b'tag %d\\0'%len(b)+b).hexdigest()=='546e564171b9e007e8e7357cca321211d964692a'; print('tag object SHA-1 OK')\"",
+  "tag_object_verify_python": "python3 -c \"import hashlib; b=open('docs/stage5_freeze_tag_object.txt','rb').read(); assert hashlib.sha1(b'tag %d'%len(b)+bytes([0])+b).hexdigest()=='546e564171b9e007e8e7357cca321211d964692a'; print('tag object SHA-1 OK')\"",
   "target_commit_sha": "9cbc7ea0ed1bb8d2c4638f5b58e3d045fee96273",
   "tagger_date_iso": "2026-12-31T13:32:18+08:00",
   "tagger_date_unix": 1798695138,
