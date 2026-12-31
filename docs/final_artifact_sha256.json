@@ -1,0 +1,69 @@
+{
+  "note": "SHA-256 of model.npz files staged for GitHub Release v1.1.0 (seed-0 fresh refits from FINAL_FROZEN_MANIFEST.json). Compact Track 2 is np.savez_compressed on unchanged FP64 arrays with bit-identical predict.py outputs.",
+  "artifacts": {
+    "track2_final_model.npz": {
+      "sha256": "9a56e02536ddb159f3109d731df0e839a9a31610f3e466fde3c54a8843fd1496",
+      "size_bytes": 13863642,
+      "place_at": [
+        "final_candidates/track2_formal_040_seed0/artifact/model.npz",
+        "final_candidates/track2_formal_040_seed1/artifact/model.npz",
+        "final_candidates/track2_formal_040_seed2/artifact/model.npz"
+      ],
+      "note": "track2 seed0/1/2 refits are byte-identical (deterministic model); copy or symlink this same file into all three paths."
+    },
+    "track1_final_model.npz": {
+      "sha256": "0ea932b6556db4c7c9fe43e0c623d36052be6849a557e1e6b2316c5b48eeb08f",
+      "size_bytes": 558924838,
+      "place_at": [
+        "final_candidates/track1_formal_040_seed0/artifact/model.npz"
+      ]
+    },
+    "track3_final_model.npz": {
+      "sha256": "d22692912ea0ae818efd45c07c07882b0af287aed00dc50d56b5bc475e7a74a6",
+      "size_bytes": 1279847258,
+      "place_at": [
+        "final_candidates/track3_formal_040_seed0/artifact/model.npz"
+      ]
+    },
+    "baseline_b0_model.npz": {
+      "sha256": "50c9856ef357540808668b9dadadaff8d3dcc1ecd0165e10e3d78332d2a0ad49",
+      "size_bytes": 137091038,
+      "place_at": [
+        "frozen_submissions/baseline_b0/artifact/model.npz"
+      ]
+    },
+    "baseline_b1_model.npz": {
+      "sha256": "a1b326c3e073a67796f2a15a5a80b8031d5824d1e3b50e58a9bd1921d00d5dcb",
+      "size_bytes": 67298126,
+      "place_at": [
+        "frozen_submissions/baseline_b1/artifact/model.npz"
+      ]
+    },
+    "track2_final_model_compact.npz": {
+      "sha256": "4bd835433ec1a77ab3b678ce8e1abddcd694328101e0471b8488fc7b08361213",
+      "size_bytes": 1799045,
+      "place_at": [
+        "final_candidates/track2_formal_040_seed0/artifact/model.npz",
+        "final_candidates/track2_formal_040_seed1/artifact/model.npz",
+        "final_candidates/track2_formal_040_seed2/artifact/model.npz"
+      ],
+      "note": "np.savez_compressed on unchanged FP64 arrays; rename to model.npz (or use fetch_final_assets.py --compact which places it automatically); predict.py outputs bit-identical."
+    }
+  },
+  "key_bundle_and_train": {
+    "EVAL_KEY.hex": {
+      "sha256": "a3fe50e5b62919249e60cfb9fc0a395f413eed74eca100dcca8adc90965ab294",
+      "size_bytes": 65,
+      "place_at": "EVAL_KEY.hex (repo root; ignored by git via EVAL_KEY* in .gitignore)"
+    },
+    "eval_bundle.enc": {
+      "sha256": "34c17b44c9d038c36d5a67dea09e801f5d2c16da569284a4cc89bd470647297f",
+      "place_at": "frozen_data/eval_bundle.enc (same bundle hash as Phase-1)"
+    },
+    "train_molecules.npz": {
+      "sha256": "613ace93620ce3da703916778986fce271f8d400fef101bf916d2e98e9e9af35",
+      "size_bytes": 48942926,
+      "place_at": "train_molecules.npz (optional, needed only for refitting from scratch)"
+    }
+  }
+}

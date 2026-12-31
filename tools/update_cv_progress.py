@@ -61,7 +61,7 @@ def main():
         f"*CV snapshot cutoff: `{cutoff}` (UTC), read from formal `mode == \"formal\"` records in `{Path(args.lineage).name}` (includes `train_failed` timeout submissions in formal count).* \n\n"
         + "\n".join(rows)
         + "\n\n"
-        f"> **CV-only — not locked-test results.** These numbers come from continuing **training-pool 5-fold CV** while formal HL search keeps running (fixed fold assignment `cv_fold`, seed `20261228`; each fold model fits 78,162 training labels). They have **not** been evaluated on `test_idx`, and they do not change the pre-unblinding locked-test results above. New confirmatory test claims for post-snapshot models require a fresh, non-reused test partition. Updated via `python tools/update_cv_progress.py --lineage <submissions.jsonl>`."
+        f"> **CV-only — not locked-test results.** These numbers come from continuing **training-pool 5-fold CV** while formal HL search keeps running (fixed fold assignment `cv_fold`, seed `20261228`; each fold model fits 78,162 training labels). They were the **sole selection criterion** for the frozen winners before test unblinding; locked-test metrics of the selected winners are reported in Section 1. Formal search has completed at the 40-submission cap on all three tracks. New confirmatory test claims for post-snapshot models require a fresh, non-reused test partition. Updated via `python tools/update_cv_progress.py --lineage <submissions.jsonl>`."
     )
 
     rp = ROOT / "README.md"
@@ -75,7 +75,7 @@ def main():
     s = t.index(s_tag) + len(s_tag)
     e = t.index(e_tag, s)
     rp.write_text(t[:s] + "\n" + body.rstrip() + "\n" + t[e:], encoding="utf-8")
-    print(f"Updated hero CV summary and CV-only progress table at cutoff {cutoff}")
+    print(f"Updated CV-only progress table (and hero summary if markers present) at cutoff {cutoff}")
 
 
 if __name__ == "__main__":

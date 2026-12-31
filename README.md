@@ -4,24 +4,123 @@
 [![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25765014.svg)](https://doi.org/10.5281/zenodo.25765014)
 
-**Links**: [Pre-fitted weights & assets (Release v1.0.3)](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/tag/v1.0.3) · [Full technical report](docs/TECHNICAL_REPORT.md) · [Pre-unblinding freeze tag `snapshot-v1-pre-unblinding`](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/tree/snapshot-v1-pre-unblinding) · [Raw test metrics JSON](docs/snapshot_test_results.json)
+**Links**: [Final weights, `EVAL_KEY` & test metrics (Release v1.1.0)](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/tag/v1.1.0) · [Phase-1 snapshot weights (Release v1.0.3)](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/tag/v1.0.3) · [Final evaluation report](docs/FINAL_EVALUATION_REPORT.md) · [Full technical report (Phase-1)](docs/TECHNICAL_REPORT.md) · [Pre-unblinding Phase-1 tag `snapshot-v1-pre-unblinding`](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/tree/snapshot-v1-pre-unblinding)
 
-<!-- HERO_CLAIM_START -->
-Coding agents (**Heuristic Learning**, model `k3.2-flash`) autonomously wrote **non-neural** programs that beat classic public SchNet on a locked test set (`test_idx`, N = 23,380).
+Coding agents (**Heuristic Learning**, model `k3.2-flash`) autonomously wrote **non-neural** programs that beat classic public SchNet on QM9 `U0`. **Formal HL search has now finished** — all three tracks stopped naturally at the **40-submission cap**, and the pre-specified overall primary was selected **solely by internal 5-fold CV** before test unblinding.
 
-- **Featured compact linear model (Track 2, `track2_formal_022`)**: test MAE **10.443 meV** vs SchNet **11.540 meV** (paired diff **-1.097 meV**, 95% CI **[-1.570, -0.562] meV**), with just **170,000 weights**.
-- **Pre-specified CV primary (Track 1, `track1_formal_014`)**: test MAE **10.074 meV** (diff -1.466 meV, 95% CI [-2.074, -0.713] meV). Pre-specified criterion: **MET**.
+- **Final pre-specified primary — Track 2 (`track2_formal_040`, pure linear)**: locked-test MAE **9.216 meV** vs SchNet **11.540 meV** (paired diff **−2.324 meV**, 95% CI **[−2.821, −1.741] meV**), using just **186,578 linear weights (~1.49 MB FP64)** and refitting on CPU in **~7.2 minutes**.
+- **Two of three final track winners beat SchNet**: Track 1 kernel winner scores **9.231 meV** (seed 0; seeds 0/1/2 span **9.220–9.348 meV**); Track 3 reaches **12.331 meV** and **does not** beat SchNet (reported openly).
+- **Important tail caveat**: the primary wins MAE and typical/quantile errors (median AE **5.13 vs 7.49 meV**), but **loses on test RMSE (61.2 vs 30.1 meV)** due to ~10 extreme extrapolation outliers (Section 1 below).
 
-> **Scope of these numbers**: One-shot locked-test results on CV-frozen snapshots frozen **before** test unblinding (tag `snapshot-v1-pre-unblinding`). **Formal HL search was not stopped and is still running** — ongoing improvements are tracked separately in the CV-only section below.
+> **Test-unblinding & provenance summary**: `test_idx` (23,380 molecules) has been decrypted **twice**: (1) **First unblinding** — immutable GitHub tag [`snapshot-v1-pre-unblinding`](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/tree/snapshot-v1-pre-unblinding) frozen ~1 h 47 min *before* evaluation; snapshot models `014`/`022`/`015` also beat SchNet (`10.074` and `10.443` meV) and predate all cross-track hints. (2) **Second unblinding** — Stage-5 final models, selected by CV and committed under local tag `stage5-frozen-pre-unseal` (`13:32:18+08:00` Beijing) **1 h 39 min before** results commit `c2365f1`; evaluated on host with custodian `EVAL_KEY` *after all HL search had stopped*, so **no test signal could feed back into search, training, or selection** (still a reused test partition, not a fresh draw). Final `track1`/`track2` trajectories also include **disclosed cross-track prompt hints** ([Section 4](#cross-track-prompt-migration-disclosed--audit-verified)); Track 3 does not.
 
-*Transparency note*: `snapshot_manifest.json` keeps Track 1 as `primary` by the pre-registered lowest-CV rule. Track 2 is highlighted on parameter-efficiency and interpretability grounds; both models independently beat SchNet with 95% paired bootstrap upper bounds < 0.
-<!-- HERO_CLAIM_END -->
+## 1. Final 40-Round Results (Pre-Specified Primary: Track 2, 9.216 meV)
 
-<!-- HERO_CV_PROGRESS_START -->
-> **Ongoing HL update (train-internal CV only, not locked test; cutoff `2026-12-30T08:49:50Z` UTC)**: since the snapshot freeze, continuing search lowered 5-fold CV MAE from **9.375 → 8.937 meV** (Track 1, #24), **9.813 → 9.031 meV** (Track 2, #34), and **14.673 → 12.893 meV** (Track 3, #28). Post-snapshot Track 1/2 rounds include disclosed cross-track prompt hints — see [Section 5](#5-ongoing-hl-progress-train-internal-cv-only) for full provenance.
-<!-- HERO_CV_PROGRESS_END -->
+Selected strictly by frozen rule (`primary_submission_id = track2_formal_040_seed0`, lowest formal CV MAE among track winners). Frozen manifest `FINAL_FROZEN_MANIFEST.json` (SHA-256 `52e07db5…`) was committed before unsealing; independent script `scripts/07_verify_results.py` recomputed all published MAE/RMSE and 10,000-repeat paired bootstrap CIs from saved predictions with **0.0 discrepancy**, and [`evaluate_final.py`](evaluate_final.py) lets anyone reproduce them with public Release assets.
 
-## 1. Frozen Snapshot Results (Locked Test, Evaluated Once)
+| Model | Role | Formal CV MAE (meV) | Test MAE (meV) | Test RMSE (meV) | Val MAE (meV) | MAE diff vs SchNet (meV), 95% paired CI | Beats SchNet MAE? |
+|---|---|---:|---:|---:|---:|---|---|
+| Public classic SchNet | Sealed target checkpoint | — | **11.540** | **30.068** | 11.182 | 0 (reference) | — |
+| **Track 2 `track2_formal_040` (seed 0)** | **Pre-specified primary** | **8.500** | **9.216** | 61.177 | 8.513 | **−2.324 [−2.821, −1.741]** | **Yes (PASS)** |
+| Track 1 `track1_formal_040` (seed 0) | Runner-up track winner (kernel) | 8.859 | 9.231 | 57.289 | 8.343 | −2.309 [−2.761, −1.778] | Yes |
+| Track 3 `track3_formal_040` (seed 0) | Third track winner (kernel) | 12.010 | 12.331 | 62.001 | 11.480 | +0.791 [+0.272, +1.399] | No (loses) |
+| Baseline B0 (BoB + Nyström KRR) | Fixed non-neural baseline | 89.84 | 89.055 | 132.937 | 88.574 | +77.515 [+76.371, +78.677] | No |
+| Baseline B1 (global FCHL Nystrom, M=2k) | Fixed non-neural baseline | — | 56.527 | 100.332 | 55.833 | +44.987 [+44.129, +45.929] | No |
+
+- **Deterministic primary — one model, not three seed trials**: Track 2 never reads `--seed` and uses closed-form convex solves; seeds `0/1/2` refits produced **byte-identical** `model.npz` (SHA-256 `9a56e025…`) and bit-identical predictions, so it is reported once. Track 1 (stochastic landmark sampling) scores **9.231 / 9.220 / 9.348 meV** on seeds 0/1/2 (all significantly better than SchNet; `track1_seed1` vs primary diff `+0.0035 meV`, 95% CI `[−0.29, +0.28]` — statistically tied on test, but Track 2 wins the pre-specified CV selection `8.500 < 8.859`). Track 3 on seeds 1/2 scores `12.495 / 12.382 meV` (also losing to SchNet). Raw unmodified evaluator output with all 11 entries is in [`docs/final_metrics.json`](docs/final_metrics.json).
+- **Primary tracks CV to test**: primary's CV best improved `9.813 → 8.500 meV` from snapshot to final round, and its test MAE improved `10.443 → 9.216 meV`; Track 3 improved substantially (`19.426 → 12.331 meV` on test) but still trails SchNet.
+- **Baseline caveat**: B1 is a weak Nyström approximation using global Gaussian kernels on summed FCHL vectors, **not** canonical atomic-decomposition full FCHL KRR — do not read B1's 56.5 meV as full FCHL performance ([`docs/b1_kernel_formula_note.md`](docs/b1_kernel_formula_note.md)).
+
+### Model size, parameter count, refit cost, and inference speed (final winners, seed 0)
+
+| Model | Learned weights / state | Model file size (precision) | Fresh full-train CPU refit (97,703 labels) | Test predict wall (23,380 mols) |
+|---|---|---|---|---|
+| Public SchNet target | **455,909 NN weights** | 1.89 MB checkpoint (FP32) | public pre-trained checkpoint | precomputed |
+| **Track 2 final (primary)** | **186,578 linear weights** (+10 biases) | Raw `model.npz` **13.86 MB**; lossless compact drop-in **1.80 MB** (FP64 unchanged) | **433 s (~7.2 min)** | **10.6 s** (val 5.1 s) |
+| Track 1 final | kernel coeffs + ~57k atomic prototypes | **558.92 MB** (`model.npz`, FP64) | **558 s (~9.3 min)** | **17.2 s** (val 7.9 s) |
+| Track 3 final | kernel coeffs + ~41k FPS landmarks | **1.28 GB** (`model.npz`, FP64) | **1,022 s (~17.0 min)** | **54.3 s** (val 23.5 s) |
+
+*Track 2 size & hash details*: exact `wa`+`wt` linear weights = 186,578 FP64 floats (**1,492,624 B = 1.49 MB**); the raw 13.86 MB `model.npz` container additionally stores dense `-1`-padded `int64` column lookup maps. Lightweight compact file [`track2_final_model_compact.npz`](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/download/v1.1.0/track2_final_model_compact.npz) (1,799,045 B; SHA-256 `4bd835433ec1a77ab3b678ce8e1abddcd694328101e0471b8488fc7b08361213`) is `np.savez_compressed` on unchanged arrays with `predict.py` outputs **bit-identical (`diff = 0.0`)**. Original uncompressed Track 2 SHA-256 is `9a56e02536ddb159f3109d731df0e839a9a31610f3e466fde3c54a8843fd1496`. Prediction walls measured on idle evaluation host (32 CPU threads).
+
+<details>
+<summary>RMSE tail-risk, error quantiles, and chemical subset results (click to expand)</summary>
+
+**Primary vs. SchNet test error distribution**: MAE and quantile accuracy favor Track 2, while extreme outliers dominate squared error.
+
+| Metric | Primary (`track2_s0`) | Public SchNet | Reading |
+|---|---:|---:|---|
+| Median AE (p50) | **5.13 meV** | 7.49 meV | Primary better on typical molecules |
+| p90 / p95 / p99 AE | **16.74 / 22.96 / 46.10 meV** | 23.77 / 32.41 / 59.84 meV | Primary better through p99 |
+| p99.9 AE | 315.7 meV | 170.1 meV | Extreme tail favors SchNet |
+| Max single-molecule error | **4,952 meV** | 1,846 meV | A few molecules explode to 3–5 eV |
+| Molecules where HL has smaller error | **61.1%** (14,277 / 23,380) | 38.9% | Typical win is broad |
+| Share of squared error from top 10 errors | **90.9%** (top 1 = 28.0%) | — | Explains RMSE 61.2 vs 30.1 meV |
+
+**Post-hoc root-cause audit (exploratory, never used for selection)**: top-5 errors (3.1–5.0 eV) are specific N/O-rich 9-heavy-atom topologies whose linear descriptors extrapolate strongly (primary predicts +5.6 to +6.7 eV above the mean energy of same-formula training isomers vs actual +1.5 to +2.6 eV; SchNet also over-predicts by +0.88 to +1.85 eV there). Also **21 test molecules (0.09%) have formulas absent from training** (including one water molecule `H2O`); on those 21 primary MAE is 143.3 meV vs Track 1's 58.2 meV and SchNet's 68.5 meV. On the 95.67% of test molecules with >50 same-formula training examples, primary MAE is **8.706 meV vs SchNet 11.564 meV**.
+
+**Chemical subset MAE on test (meV, post-hoc geometry groupings)**:
+
+| Chemical subset | N molecules | SchNet | Track 2 final | Track 1 (s1) | Track 3 (s0) |
+|---|---:|---:|---:|---:|---:|
+| All test molecules | 23,380 | 11.540 | **9.216** | 9.220 | 12.331 |
+| Hydrocarbons (C, H only) | 815 | 10.438 | **6.918** | 7.975 | 9.291 |
+| Contains N | 14,251 | 12.721 | **10.659** | 10.798 | 14.621 |
+| Contains O (no N) | 8,290 | 9.622 | 6.774 | **6.522** | 8.454 |
+| Contains F (weakness) | 348 | **8.598** | 28.267 | 12.692 | 24.849 |
+| ≥3 rings (strength) | 4,628 | 15.641 | **9.773** | 10.869 | 14.444 |
+| 9 heavy atoms | 19,469 | 12.531 | **9.869** | 10.004 | 13.324 |
+
+Full subset data and all-seed metrics: [`docs/final_chemical_slices_test.json`](docs/final_chemical_slices_test.json) · [`docs/final_posthoc_paired_stats.json`](docs/final_posthoc_paired_stats.json) · [`docs/FINAL_EVALUATION_REPORT.md`](docs/FINAL_EVALUATION_REPORT.md). Any "top-k excluded" RMSE variants are biased post-hoc illustrations only and are not headline results.
+
+</details>
+
+## 2. Pareto Perspective: Parameter Efficiency and Training Barrier
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/figures/pareto_parameter_mae.png" alt="Learnable parameters vs. MAE" width="100%"></td>
+    <td width="50%"><img src="docs/figures/pareto_training_mae.png" alt="Training wall time vs. MAE" width="100%"></td>
+  </tr>
+</table>
+
+- **Parameter efficiency**: final Track 2 uses **0.187M** linear weights — **2.44× fewer** than SchNet (**0.456M**) — and reaches **9.22 meV** MAE. Both the Phase-1 snapshot Track 2 (`0.170M`, `10.44 meV`) and final Track 2 (`0.187M`, `9.22 meV`) lie on the combined parametric frontier (literature points on their own QM9 splits, not paired claims).
+- **Scope & model pairing**: an efficiency result, **not an absolute-accuracy SOTA claim** — non-hat GotenNet-L (~3.37 meV, parameter count unlisted) and Wigner Kernels (~4.2 meV) achieve lower MAE (horizontal reference lines). GotenNet points strictly pair **shared-coefficient (`hat`)** parameters and A100 times with same-variant `U0` MAE; external-pretrained models are excluded.
+- **Training barrier**: final Track 2 refits in **7.2 min** on CPU via closed-form Ridge / Huber-IRLS (97,703 labels), whereas shared-coefficient GotenNet-B̂/L̂ report **1.15 / 1.87 A100 GPU days** average training. Cross-hardware times compare resource barriers, not hardware-normalized speedups.
+
+Provenance & script: [`pareto_sources.json`](docs/figures/pareto_sources.json) · `python scripts/make_pareto_figures.py` ([script](scripts/make_pareto_figures.py)).
+
+<details>
+<summary>Exact plotted coordinates and sources (click to expand)</summary>
+
+**Panel A — parametric points** (minimizing both parameters and MAE defines the dashed frontier):
+
+| Model | Params | MAE (meV) | MAE basis | Source |
+|---|---:|---:|---|---|
+| Track 2 Phase-1 snapshot | 0.17M | 10.44 | Locked `test_idx` (1st unblinding) | 170,000 `wa`+`wt` floats + `snapshot_test_results.json` — **on frontier** |
+| **Track 2 final (featured)** | **0.187M** | **9.22** | Locked `test_idx` (2nd unblinding) | 186,578 linear weights + `docs/final_metrics.json` — **on frontier** |
+| SchNet target | 0.456M | 11.54 | Locked `test_idx` | Same target MAE in both evaluations (off frontier) |
+| Equiformer (lit.) | 3.5M | 6.59 | Published QM9 `U0` | GotenNet Table 8 (params) & Table 1 (`U0`) — **on frontier** |
+| TensorNet (lit.) | 4.0M | 3.90 | Published QM9 `U0` | TensorNet NeurIPS 2023 Table 1 — **on frontier** |
+| GotenNet-Ŝ (lit., hat) | 6.1M | 3.89 | Published QM9 `U0` | GotenNet Table 8 (`Ŝ`) & Table 7 (`Ŝ` `U0`) — **on frontier** |
+| GotenNet-B̂ (lit., hat) | 9.2M | 3.76 | Published QM9 `U0` | GotenNet Table 8 (`B̂`) & Table 7 (`B̂` `U0`) — **on frontier** |
+| GotenNet-L̂ (lit., hat) | 18.3M | 3.67 | Published QM9 `U0` | GotenNet Table 8 (`L̂`) & Table 7 (`L̂` `U0`) — **on frontier** |
+| EquiformerV2 (lit.) | 11.2M | 6.17 | Published QM9 `U0` | GotenNet Table 8 & Table 1 (off frontier) |
+| Allegro (lit.) | 17.9M | 4.70 | Published QM9 `U0` | TensorNet Table 1 (off frontier) |
+| Geoformer (lit.) | 50.6M | 4.43 | Published QM9 `U0` | GotenNet Table 8 & Table 1 (off frontier) |
+
+**Panel A — horizontal reference lines**: Wigner Kernels full KRR ~4.2 meV (JCP 2024 Table II, retains training set); non-hat GotenNet-L **3.37 meV** (Table 7 `U0`; its parameter count is not listed — Table 8's `18.3M` belongs to `L̂` whose `U0` is `3.67 meV`); Phase-1 Track 1 kernel **10.07 meV** on locked `test_idx`.
+
+**Panel B — plotted points**: Squares are locked `test_idx` MAE vs fresh seed-0 CPU refit wall time (97,703 labels): Track 2 final **7.2 min / 9.22 meV**, Track 1 final **9.3 min / 9.23 meV**, Track 3 final **17.0 min / 12.33 meV** (walls from `FINAL_FROZEN_MANIFEST.json` `fresh_refit_records`). Triangles pair Table 8 `GPU days (min/avg/max)` with same-hat Table 7 `U0`: **GotenNet-B̂** `0.75 / 1.15 / 1.92 d` with `3.76 meV`; **GotenNet-L̂** `1.37 / 1.87 / 2.33 d` with `3.67 meV`.
+
+*Pairing note*: GotenNet Table 8's parameter and timing rows are shared-coefficient (`hat`) variants, confirmed by `std. MAE` exact agreement with Table 7's hat rows (`0.67 / 0.61 / 0.56`, vs non-hat `0.60 / 0.56 / 0.52`). An earlier version of Panel A mistakenly paired hat parameter counts with non-hat MAEs and has been corrected.
+
+</details>
+
+## 3. Phase-1 Frozen Snapshot (First Unblinding on `test_idx` — Historical Anchor)
+
+Phase-1 snapshots were frozen on GitHub tag [`snapshot-v1-pre-unblinding`](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/tree/snapshot-v1-pre-unblinding) (commit `fd4324b`, `2026-12-29T23:14:55+08:00` Beijing, **~1 h 47 min before** test evaluation completed at `2026-12-29T17:01:58Z` UTC) and evaluated **once** off-machine on `DBL` with custodian `EVAL_KEY` (`snapshot_manifest.json` file-hash checks; SHA-256 of raw `docs/snapshot_test_results.json` is `19a79cc4…`).
+
+These are the **cleanest confirmatory numbers in the project**: frozen on GitHub before anyone evaluated test, selected without any cross-track prompt hints (all three completed `09:56–13:37 UTC` Dec 29, before first cross-track prompt at `15:19:57Z`), and belonging to the **first unblinding** of `test_idx`. `snapshot_manifest.json` designated Track 1 (`track1_formal_014`) as `primary` by lowest snapshot CV (`9.375` vs Track 2 `9.813` meV); Track 2 is highlighted for compact linear interpretability. Both beat SchNet significantly; Track 3 (`19.426 meV`) does not.
 
 <!-- RESULTS_TABLE_START -->
 | Model | Manifest role | Formal CV MAE (meV) | Test MAE (meV) | Test RMSE (meV) | MAE diff vs SchNet (meV) | 95% paired CI (meV) |
@@ -51,48 +150,7 @@ Coding agents (**Heuristic Learning**, model `k3.2-flash`) autonomously wrote **
 </details>
 <!-- RESULTS_TABLE_END -->
 
-## 2. Pareto Perspective: Parameter Efficiency and Training Barrier
-
-<table>
-  <tr>
-    <td width="50%"><img src="docs/figures/pareto_parameter_mae.png" alt="Learnable parameters vs. MAE" width="100%"></td>
-    <td width="50%"><img src="docs/figures/pareto_training_mae.png" alt="Training wall time vs. MAE" width="100%"></td>
-  </tr>
-</table>
-
-- **Parameter efficiency**: Track 2 uses **0.17M** linear weights — **2.68× fewer** than SchNet (**0.456M**) with lower locked-test MAE, anchoring the leftmost end of the combined parametric frontier. Track 2's MAE is measured on `test_idx`; literature points are on their own QM9 splits (not paired claims).
-- **Scope & model pairing**: This is an efficiency trade-off, **not an absolute-accuracy SOTA claim** — non-hat GotenNet-L (~3.37 meV, parameter count unlisted) and Wigner Kernels (~4.2 meV) reach higher precision and are shown as horizontal reference lines. GotenNet points plot **matching shared-coefficient (hat) variants** for parameters, A100 training time, and MAE. External-pretrained models are excluded (different information budget).
-- **Training barrier**: Track 2 refits on CPU in **~10.8 min** via closed-form Ridge / Huber-IRLS (97,703 labels, `--seed 0`), whereas shared-coefficient GotenNet-B̂ / L̂ report multi-day A100 training (**1.15 / 1.87 GPU days** on average). Cross-hardware times compare resource barriers, not speedups.
-
-Provenance & script: [`pareto_sources.json`](docs/figures/pareto_sources.json) · `python scripts/make_pareto_figures.py` ([script](scripts/make_pareto_figures.py)).
-
-<details>
-<summary>Exact plotted coordinates and sources (click to expand)</summary>
-
-**Panel A — parametric points** (minimizing both parameters and MAE defines the dashed frontier):
-
-| Model | Params | MAE (meV) | MAE basis | Source |
-|---|---:|---:|---|---|
-| **Track 2 (measured)** | **0.17M** | **10.44** | Locked `test_idx` | Frozen `model.npz` weights (170,000 floats) + `snapshot_test_results.json` |
-| SchNet target (measured) | 0.456M | 11.54 | Locked `test_idx` | `snapshot_test_results.json` (off frontier: dominated by Track 2) |
-| Equiformer (lit.) | 3.5M | 6.59 | Published QM9 `U0` | GotenNet Table 8 (params) & Table 1 (`U0`) — **on frontier** |
-| TensorNet (lit.) | 4.0M | 3.90 | Published QM9 `U0` | TensorNet NeurIPS 2023 Table 1 (same table) — **on frontier** |
-| GotenNet-Ŝ (lit., hat) | 6.1M | 3.89 | Published QM9 `U0` | GotenNet Table 8 (`Ŝ` params) & Table 7 (`Ŝ` `U0`) — **on frontier** |
-| GotenNet-B̂ (lit., hat) | 9.2M | 3.76 | Published QM9 `U0` | GotenNet Table 8 (`B̂` params) & Table 7 (`B̂` `U0`) — **on frontier** |
-| GotenNet-L̂ (lit., hat) | 18.3M | 3.67 | Published QM9 `U0` | GotenNet Table 8 (`L̂` params) & Table 7 (`L̂` `U0`) — **on frontier** |
-| EquiformerV2 (lit.) | 11.2M | 6.17 | Published QM9 `U0` | GotenNet Table 8 & Table 1 (off frontier, dominated) |
-| Allegro (lit.) | 17.9M | 4.70 | Published QM9 `U0` | TensorNet Table 1 (off frontier, dominated) |
-| Geoformer (lit.) | 50.6M | 4.43 | Published QM9 `U0` | GotenNet Table 8 & Table 1 (off frontier, dominated) |
-
-**Panel A — horizontal reference lines (not parametric points)**: Wigner Kernels full KRR ~4.2 meV (JCP 2024 Table II, 110k train, retains training set); non-hat GotenNet-L **3.37 meV** (GotenNet Table 7 `U0`; Table 8 does not list non-hat parameter counts — its `18.3M` is `L̂`); Track 1 kernel **10.07 meV** on locked `test_idx` (63,555 expansion coefficients + 57k prototypes).
-
-**Panel B — plotted points**: Squares are locked `test_idx` MAE vs. full-train CPU refit wall time (32 threads, 97,703 labels, seed 0): Track 2 **10.8 min / 10.44 meV**, Track 1 **23.9 min / 10.07 meV**, Track 3 **12.9 min / 19.43 meV**. Triangles are GotenNet Table 8 `GPU days (min/avg/max)` for shared-coefficient **hat** variants paired with the `U0` MAE of the same hat row in Table 7: **GotenNet-B̂** `0.75 / 1.15 / 1.92 d` with `3.76 meV`; **GotenNet-L̂** `1.37 / 1.87 / 2.33 d` with `3.67 meV`.
-
-*Pairing note*: GotenNet Table 8's parameter and timing rows correspond to shared-coefficient (`hat`) variants — confirmed both by their `Ŝ/B̂/L̂` row labels and by exact `std. MAE` agreement with Table 7's hat rows (`0.67 / 0.61 / 0.56`). An earlier revision of Panel A paired Table 8's hat parameter counts with non-hat MAEs (`3.71 / 3.43 / 3.37`); that mismatch is corrected here so every point pairs identical model variants.
-
-</details>
-
-## 3. Snapshot Models & Literature Context
+### Snapshot model families & literature context
 
 1. **Track 1 — Sparse additive atomic RBF kernel + multi-view global kernels** (`track1_formal_014`): `3.2 Å` 2-body + 3-body atomic descriptors, PCA (`64 + 1024` PCs), Gaussian atomic kernel over 57k inducing environments (LU solve), plus non-local global RBF kernel blocks on pair-distance, angle, and torsion fingerprints solved jointly via exact Schur complement. Adding global views drove CV MAE from `10.120` (`010`) to `9.375` meV (`014`).
 2. **Track 2 — Cross-paired linear multi-torsion basis ensemble (featured compact model)** (`track2_formal_022`): pure linear combination of spherical-harmonic power-spectrum (ACE-style) bases and many-body torsion bases (bond-order, improper, ring-resolved torsions) with **BFS ring-topology typing** invented by the agent; trained via Cholesky Ridge + Huber-IRLS with residual bounding. **10 linear members, 170,000 weights total (1.36 MB FP64)**, ~110 KB Python source, no prototype library needed at inference.
@@ -100,9 +158,72 @@ Provenance & script: [`pareto_sources.json`](docs/figures/pareto_sources.json) �
 
 **Literature reference ladder (cross-split, not paired claims)**: classic SchNet ~11–14 meV; FCHL19 KRR ~10.84 meV (75k train); Zeni et al. compact linear basis ~33.8 meV (107.8k train); non-neural Wigner Kernels ~4.2 meV (110k train, full KRR); pure-geometry neural SOTA GotenNet-L ~3.37 meV (110k train). Our pre-declared target was **classic public SchNet**, not modern SOTA.
 
-## 4. Phase-1 Search Cost & Isolation Guardrails
+## 4. Search Trajectory & Cross-Track Prompt Audit (Rounds 1–40)
 
-All formal HL subagents used **Kimi K3.2 Flash** (`k3.2-flash`, `kimi-coding` provider). Token counts below are truncated at exact formal submission completion timestamps (tokens spent afterward on later candidates excluded):
+All formal submissions are published in `lineage/final_formal_submissions.jsonl` (**120 records = 40 per track**; metadata & SHA-256 in `lineage/FINAL_LINEAGE_INFO.json`). Early stopping never triggered; every track reached round 40 and its CV-best submission was round 40 (`track1` #40 = `8.859 meV`, `track2` #40 = `8.500 meV`, `track3` #40 = `12.010 meV`).
+
+<!-- CV_PROGRESS_START -->
+*CV snapshot cutoff: `2026-12-31T03:50:57Z` (UTC), read from formal `mode == "formal"` records in `final_formal_submissions.jsonl` (includes `train_failed` timeout submissions in formal count).* 
+
+| Track | Frozen snapshot CV best (snapshot formal #) | Latest CV best at cutoff | Delta vs snapshot CV | Formal runs at cutoff (ok / failed) |
+|---|---|---:|---:|---:|
+| Track 1 | 9.3746 meV (`track1_formal_014`, #14) | **8.8594 meV** (`track1_formal_040`) | **-0.5152 meV** | 40 (39 / 1) |
+| Track 2 | 9.8134 meV (`track2_formal_022`, #22) | **8.5001 meV** (`track2_formal_040`) | **-1.3134 meV** | 40 (39 / 1) |
+| Track 3 | 14.6727 meV (`track3_formal_015`, #16) | **12.0096 meV** (`track3_formal_040`) | **-2.6631 meV** | 40 (38 / 2) |
+
+> **CV-only — not locked-test results.** These numbers come from continuing **training-pool 5-fold CV** while formal HL search keeps running (fixed fold assignment `cv_fold`, seed `20261228`; each fold model fits 78,162 training labels). They were the **sole selection criterion** for the frozen winners before test unblinding; locked-test metrics of the selected winners are reported in Section 1. Formal search has completed at the 40-submission cap on all three tracks. New confirmatory test claims for post-snapshot models require a fresh, non-reused test partition. Updated via `python tools/update_cv_progress.py --lineage <submissions.jsonl>`.
+<!-- CV_PROGRESS_END -->
+
+### Cross-track prompt migration (disclosed & audit-verified)
+
+Subagent filesystem, directory, and CPU isolation held throughout HL search, and **all three Phase-1 snapshot models predate any cross-track method hint**. However, a verbatim audit of subagent session prompts found that the **outer orchestrator (Lead)** passed specific feature ideas across tracks in three later next-batch prompts. Final post-snapshot trajectories are therefore accurately described as **orchestrated multi-track evolutionary search with documented elite-idea migration**, not three mutually blind runs end-to-end. Track 3 adopted no cross-track feature hints. Full verbatim prompt quotes and timestamps: [`docs/formal_cross_track_hint_audit.md`](docs/formal_cross_track_hint_audit.md); protocol deviation log: [`docs/deviations_from_official.md`](docs/deviations_from_official.md) (D7, D8).
+
+| Transfer | Delivered after formal round (prompt UTC) | Cross-track idea summary | Observed train-internal CV behavior (exploratory) |
+|---|---|---|---|
+| **A**: Track 2 → Track 1 | After #15 (`2026-12-29T15:19:57Z`) | Graph-distance / hop-stratified topology features | Linear `Gtopo` runs #16–17 (`9.53`, `9.55 meV`) worse than best 9.375; after agent refactored as RBF view, #18–19 reached **9.175 meV** (best window `9.375 → 9.175`) |
+| **B**: Track 2 → Track 1 | After #20 (`2026-12-30T00:45:45Z`) | Train-residual clipping `[min−0.5, max+0.5]` eV (`margin=0.5`) | #21–24 set 4 straight new bests (`9.140 → 8.937 meV`); #21 CV RMSE dropped **26.83 → 20.80 meV**; Track 1 later finished at **8.859 meV** (#40) |
+| **C**: Track 1 → Track 2 | After #30 (`2026-12-30T02:07:24Z`) | Hop-stratified `topo_pair` pair basis + global-shape moments | Prior #27–30 nearly flat (`9.490 → 9.462`, slope −0.030/round); #31–34 broke plateau (`→ 9.031 meV`), continuing down to **8.500 meV** at #40 |
+
+![Train-internal CV trajectories with cross-track prompt markers](docs/figures/cv_trajectory_cross_track_markers.png)
+
+- **Cross-talk was a plateau-breaker, not the whole story**: the sharpest alignment is Track 2's immediate break of its `#27–#30` plateau after `topo_pair` ideas, and Track 1's tail-RMSE drop after residual clipping. Yet Track 3 also kept improving without cross-track hints (CV `14.673 → 12.010 meV`), showing continued search compute and self-refinement produce real gains independently. Windows are descriptive observations, not randomized single-variable A/B tests.
+- **Outliers & budget honesty**: Track 1 `#20` (`status=ok`) diverged to CV MAE **934.4 meV** (red top-edge triangle, omitted from local slope fits); timeout failures (`train_failed`) consume formal budget and are marked with `×` along panel bottoms. Selection rules and stopping budgets were never modified based on intermediate results or test scores.
+
+<details>
+<summary>Pre/post local zoom around the three transfers &amp; figure reproducibility</summary>
+
+![Pre/post local zoom around cross-track prompt transfers](docs/figures/cv_pre_post_intervention_zoom.png)
+
+Reproduce both plots and the CV table above from bundled `lineage/final_formal_submissions.jsonl` (requires `numpy`, `scipy`, `matplotlib` for plots):
+
+```bash
+python scripts/make_cv_progress_plots.py
+python tools/update_cv_progress.py --lineage lineage/final_formal_submissions.jsonl --cutoff 2026-12-31T03:50:57Z
+```
+
+</details>
+
+## 5. Search Cost & Isolation Guardrails
+
+![Complete formal HL search vs. wall-clock time](docs/search_trajectory.png)
+
+*Wall-clock view of the entire formal search*: X-axis is elapsed hours since first formal CV completion (`2026-12-28T13:06:03Z` UTC) to last (`2026-12-31T03:50:57Z`, **~62.7 h elapsed**). The grey dashed line marks the Phase-1 pre-unblinding snapshot freeze (`25.1 h`, before all cross-track prompts); amber dotted lines A/B/C mark the three cross-track prompt timestamps. Reproduce via `python scripts/make_search_trajectory_plot.py` (writes `docs/search_trajectory.png` and `docs/search_trajectory.csv`, 120 rows).
+
+All formal HL subagents used **Kimi K3.2 Flash** (`k3.2-flash`, `kimi-coding`). Full 40-round subagent token totals (pilot + 8 formal batch sessions per track; excludes shared Lead orchestration window, which is **counted once, never multiplied by 3**):
+
+| Track | Formal runs (budget counter) | Formal CV train subprocess wall sum (32 cores/fold) | Subagent sessions | Non-cached input / output tokens | Cache-read tokens |
+|---|---:|---:|---:|---:|---:|
+| Track 1 | 40 (39 ok / 1 failed) | 39.1 h | 9 | 2.37M / 1.61M | 184.9M |
+| Track 2 | 40 (39 ok / 1 failed) | 27.5 h | 9 | 3.00M / 2.02M | 249.7M |
+| Track 3 | 40 (38 ok / 2 failed) | 41.3 h | 9 | 2.57M / 1.23M | 138.9M |
+
+- Formal wall spans and per-fold CPU training sums are taken from `docs/final_formal_wall_clock_summary.json` and `docs/final_search_token_usage_by_track.json` (local agent pre-screening work happens inside subagent sessions outside the 40-submission outer counter). Most outer wall time was spent waiting on Python 5-fold CV subprocesses (not LLM token generation).
+- Refitting each final winner on all 97,703 training labels took **7.2 / 9.3 / 17.0 minutes** on CPU for Track 2 / 1 / 3 respectively — orders of magnitude cheaper in training barrier than multi-day neural GNN pre-training.
+
+<details>
+<summary>Phase-1 snapshot-window token breakdown (for exact Phase-1 cost accounting)</summary>
+
+These numbers were truncated at exact formal submission completion timestamps for the Phase-1 snapshot models (`014`, `022`, `016` window) from `docs/formal_agent_cost_stats.json`:
 
 | Metric | Track 1 (through `014`) | Track 2 (through `022`) | Track 3 (through `016`) |
 |---|---:|---:|---:|
@@ -114,77 +235,28 @@ All formal HL subagents used **Kimi K3.2 Flash** (`k3.2-flash`, `kimi-coding` pr
 | Nominal total tokens (incl. cache) | 81,256,589 | 99,402,953 | 85,050,957 |
 | Best formal CV MAE in window (meV) | 9.375 | 9.813 | 14.673 |
 
-Across the three tracks: **6.58M non-cached input + output tokens** (**265.71M** nominal including cache). Most of the ~23–25 h wall span was spent waiting on outer Python 5-fold CV runs (12.2–12.8 h cumulative training subprocess wall per track, using zero LLM tokens). Shared Lead orchestration (~60.4–62.6M nominal tokens, counted once) and pilot sessions (17.18M nominal) are listed separately in [`docs/TECHNICAL_REPORT.md`](docs/TECHNICAL_REPORT.md) §5.4 and [`docs/formal_agent_cost_stats.json`](docs/formal_agent_cost_stats.json).
-
-*Isolation scope note*: Filesystem/directory isolation and sandbox guardrails held throughout, but the outer orchestrator later included cross-track method hints in post-snapshot batch prompts (after all snapshot models above were frozen) — fully disclosed with verbatim evidence in [Section 5](#cross-track-prompt-migration-in-post-snapshot-search-audit-disclosure) and [`docs/formal_cross_track_hint_audit.md`](docs/formal_cross_track_hint_audit.md).
-
-![Phase-1 formal HL search trajectories vs. elapsed wall time](docs/search_trajectory.png)
-
-*Wall-clock view of the Phase-1 snapshot window* (through freeze cutoff `2026-12-29T14:11:16Z` UTC, matching the token table above): X-axis is elapsed hours since first formal CV completion (`2026-12-28T13:06:03Z` UTC). Track 1 (`#014`) and Track 2 (`#022`) both reached their frozen snapshot bests at **~24.5 h elapsed**. This window predates all cross-track prompts; for ongoing post-snapshot CV on the submission-round axis, see [Section 5](#5-ongoing-hl-progress-train-internal-cv-only). Reproduce with `python scripts/make_search_trajectory_plot.py`.
-
-- **Zero neural networks, zero distillation**: enforced by static AST audit ([`scripts/verify_nonnn_audit.py`](scripts/verify_nonnn_audit.py)) and a PyTorch-free `nonnn` venv with runtime audit hooks blocking network, subprocesses, and protected paths.
-- **Labels held by outer evaluator**: `predict.py` receives geometry-only inputs (`z_flat`, `pos_flat`, `offsets`) and agents only see aggregate 5-fold CV feedback (no validation labels).
-- **Encrypted partitions & off-machine key**: `val_idx` and `test_idx` (with precomputed SchNet predictions) were sealed in `eval_bundle.enc` (AES-256-GCM, sha256 `34c17b44c9d038c36d5a67dea09e801f5d2c16da569284a4cc89bd470647297f`) using SchNet's official `split.npz` indices filtered to 130,831 characterized QM9 molecules (`train` 97,703, `val` 9,748, `test` 23,380). Keys were removed from host before formal HL.
-- **Pre-committed hashes & unmerged lineages**: archived code and refitted model SHA-256s were frozen in `snapshot_manifest.json` (tag `snapshot-v1-pre-unblinding`, commit `fd4324b`, timestamped 2026-12-29 23:14:55 Beijing time, ~1 h 47 min before test evaluation completed at `2026-12-29T17:01:58Z` UTC). Each winner is an unmerged single-lineage code snapshot (no cross-branch manual merging). All `train_failed` runs, Track 3's worse test result (19.426 meV), and RMSE/max-error tail trade-offs are reported openly.
-
-## 5. Ongoing HL Progress (Train-Internal CV Only)
-
-*Sections 1–4 describe the frozen pre-unblinding snapshot. This section covers formal HL search that continued **after** that snapshot was frozen — none of the models below has been evaluated on `test_idx`.*
-
-<!-- CV_PROGRESS_START -->
-*CV snapshot cutoff: `2026-12-30T08:49:50Z` (UTC), read from formal `mode == "formal"` records in `ongoing_formal_submissions_cutoff.jsonl` (includes `train_failed` timeout submissions in formal count).* 
-
-| Track | Frozen snapshot CV best (snapshot formal #) | Latest CV best at cutoff | Delta vs snapshot CV | Formal runs at cutoff (ok / failed) |
-|---|---|---:|---:|---:|
-| Track 1 | 9.3746 meV (`track1_formal_014`, #14) | **8.9368 meV** (`track1_formal_024`) | **-0.4378 meV** | 24 (23 / 1) |
-| Track 2 | 9.8134 meV (`track2_formal_022`, #22) | **9.0312 meV** (`track2_formal_034`) | **-0.7822 meV** | 34 (33 / 1) |
-| Track 3 | 14.6727 meV (`track3_formal_015`, #16) | **12.8931 meV** (`track3_formal_028`) | **-1.7795 meV** | 28 (26 / 2) |
-
-> **CV-only — not locked-test results.** These numbers come from continuing **training-pool 5-fold CV** while formal HL search keeps running (fixed fold assignment `cv_fold`, seed `20261228`; each fold model fits 78,162 training labels). They have **not** been evaluated on `test_idx`, and they do not change the pre-unblinding locked-test results above. New confirmatory test claims for post-snapshot models require a fresh, non-reused test partition. Updated via `python tools/update_cv_progress.py --lineage <submissions.jsonl>`.
-<!-- CV_PROGRESS_END -->
-
-### Cross-track prompt migration in post-snapshot search (audit disclosure)
-
-Subagent workspaces, CPU allocations, and directory access remained strictly isolated throughout HL search, and **all three models in the locked-test table above were completed before any cross-track method hint was given** (snapshot completions `09:56:34Z`–`13:37:15Z` UTC on 2026-12-29; first cross-track prompt `15:19:57Z`). However, a post-hoc verbatim audit of subagent session prompts found that later batch prompts written by the **outer orchestrator (Lead)** carried specific feature ideas from one track into another. Full verbatim prompt quotes, timestamps, and session-log evidence are published in [`docs/formal_cross_track_hint_audit.md`](docs/formal_cross_track_hint_audit.md), and the deviation is recorded in [`docs/deviations_from_official.md`](docs/deviations_from_official.md).
-
-So for the post-snapshot trajectories above, the accurate description is **orchestrated multi-track evolutionary search with three documented cross-track idea migrations** — not three mutually blind independent runs end-to-end. Track 3 had **no cross-track feature hints adopted** in its audited prompts.
-
-| Transfer | Delivered after formal round (prompt created UTC) | Cross-track idea summary | Observed train-internal CV behavior after transfer (exploratory) |
-|---|---|---|---|
-| **A**: Track 2 → Track 1 | After #15 (`2026-12-29T15:19:57Z`) | Graph-distance / hop-stratified topology features | Initial linear `Gtopo` runs #16–17 (`9.53`, `9.55 meV`) worse than best 9.375; after agent refactored as an RBF kernel view, #18–19 reached **9.175 meV** (best window `9.375 → 9.175`) |
-| **B**: Track 2 → Track 1 | After #20 (`2026-12-30T00:45:45Z`) | Train-residual prediction clipping `[min−0.5, max+0.5]` eV (`margin=0.5`) | #21–24 set **4 consecutive new running-best records** (`9.140 → 8.937 meV`); #21 CV RMSE dropped **26.83 → 20.80 meV** (tail errors reduced by clipping) |
-| **C**: Track 1 → Track 2 | After #30 (`2026-12-30T02:07:24Z`) | Hop-stratified `topo_pair` pair basis plus global molecular-shape moments (also mentioned in same hint) | Prior #27–30 nearly flat (`9.490 → 9.462 meV`, window slope −0.030/round); #31–34 broke the plateau with **4 straight new bests** down to **9.031 meV** (slope −0.094/round) |
-
-![Train-internal CV trajectories with cross-track prompt markers](docs/figures/cv_trajectory_cross_track_markers.png)
-
-- **How to read the effect of cross-track hints**: The strongest alignment is on **Track 2**, where `topo_pair` / global-shape ideas coincided with an immediate break of a near-stalled plateau, and on **Track 1**'s residual-clipping transfer, which sharply reduced tail RMSE while improving MAE.
-- **What is not caused by cross-talk alone**: Track 3 also kept improving on its own capacity-expansion path without adopting cross-track features, reaching **12.893 meV** at round #28. Ongoing compute and agent self-refinement produce real gains on their own, so window comparisons are descriptive rather than single-variable causal A/B tests. Also note Track 1 `#20` (`status=ok`) had a diverged CV MAE of **934.4 meV** (marked with a red top-edge triangle, omitted from local slope fits).
-- **Protocol status**: Stopping rules and budgets were **not** changed after this audit (each track still stops at pre-declared early stopping or 40 formal submissions, selected purely by train-internal CV). Candidate models still fit only on training labels, remain non-neural, and never accessed `test_idx` or `val_idx`.
-
-<details>
-<summary>Pre/post local zoom around the three transfers &amp; reproducibility (click to expand)</summary>
-
-![Pre/post local zoom around cross-track prompt transfers](docs/figures/cv_pre_post_intervention_zoom.png)
-
-The CV table above and both figures are generated deterministically from the bundled cutoff snapshot of formal lineage records `lineage/ongoing_formal_submissions_cutoff.jsonl` (86 formal records up to `2026-12-30T08:49:50Z` UTC; metadata and SHA-256 in `lineage/ONGOING_CV_CUTOFF.json`). Keeping this separate file leaves the frozen Phase-1 `lineage/submissions.jsonl` and `tools/verify_lineage.py` snapshot hashes untouched.
-
-Reproduce plots and table from this repository checkout (requires `numpy`, `scipy`, `matplotlib` for plots):
-
-```bash
-python scripts/make_cv_progress_plots.py
-python tools/update_cv_progress.py --lineage lineage/ongoing_formal_submissions_cutoff.jsonl --cutoff 2026-12-30T08:49:50Z
-```
+Phase-1 non-cached input + output tokens summed to **6.58M** (**265.71M** nominal including cache); shared Lead orchestration (~60.4–62.6M nominal tokens, counted once) and pilot sessions (17.18M nominal) are detailed in [`docs/TECHNICAL_REPORT.md`](docs/TECHNICAL_REPORT.md) §5.4 and [`docs/formal_agent_cost_stats.json`](docs/formal_agent_cost_stats.json).
 
 </details>
 
+### Isolation guardrails during search (and what changed after search ended)
+
+- **Zero neural networks, zero distillation**: enforced by static AST audit ([`scripts/verify_nonnn_audit.py`](scripts/verify_nonnn_audit.py)) and a PyTorch-free `nonnn` environment with runtime audit hooks blocking network, subprocesses, and protected paths.
+- **Labels held by outer evaluator**: `predict.py` receives geometry-only inputs (`z_flat`, `pos_flat`, `offsets`) and subagents only saw aggregate 5-fold CV feedback (never validation or test labels, never per-molecule CV residuals from outer evaluator).
+- **Encrypted partitions & key custody during search**: `val_idx` and `test_idx` (with precomputed SchNet predictions) were sealed in `eval_bundle.enc` (AES-256-GCM, sha256 `34c17b44…`) with `EVAL_KEY` kept off-machine until all HL search permanently ended. **After search completion**, `EVAL_KEY.hex` was used locally for final evaluation, deleted from `key_handover/`, and is now published on [Release v1.1.0](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/tag/v1.1.0) so anyone can verify results without any secret held back.
+- **Pre-committed hashes & unmerged code lineages**: Phase-1 frozen models and code were hash-locked in `snapshot_manifest.json` before unblinding; Stage-5 final code snapshots (`code_files` and `code_bundle_sha256` in `FINAL_FROZEN_MANIFEST.json`) were hash-verified before refitting and again before evaluation. Every winner is an unmerged single-lineage code snapshot (cross-track sharing, where it occurred post-snapshot, happened only via disclosed prompt hints — never manual code merging). All `train_failed` runs, Track 3's losses to SchNet, and RMSE tail trade-offs are reported openly.
+
 ## 6. Quick Start & Reproduction
 
-### 6.1 Audit frozen code hashes offline (seconds, NumPy only)
+### 6.1 Offline manifest and code-hash audit (seconds, NumPy only)
 
 ```bash
+# Phase-1 archived snapshot code verification (53 formal snapshots, unchanged)
 python3 tools/verify_lineage.py
+
+# Verify final manifest is byte-identical to the pre-unseal file (commit 9cbc7ea)
+python3 -c "import hashlib; assert hashlib.sha256(open('FINAL_FROZEN_MANIFEST.json','rb').read()).hexdigest() == '52e07db50918ae3aa77c85cb66f007c15042381e154be2c09e75324c9e2de9f8'; print('FINAL_FROZEN_MANIFEST.json SHA-256 OK')"
 ```
-Recomputes archived code bundle SHA-256s for all 53 formal snapshots in `lineage/submissions.jsonl` and verifies frozen winner code matches lineage.
 
 ### 6.2 Set up the non-neural environment (Python 3.11/3.12, no PyTorch)
 
@@ -192,13 +264,12 @@ Recomputes archived code bundle SHA-256s for all 53 formal snapshots in `lineage
 python3 -m venv .venv-nonnn
 source .venv-nonnn/bin/activate
 pip install -r requirements.txt
-# Or exact full search environment lock (incl. scikit-learn, ase, matplotlib):
-# pip install -r requirements-nonnn-lock.txt
 
 # Mandatory 5-second OpenBLAS check before inference:
 python -c "from threadpoolctl import threadpool_info; print(threadpool_info())"
 ```
-The check must report `'internal_api': 'openblas'` (or `'mkl'`) from `numpy.libs`, not system `/usr/lib/libblas.so.3`.
+
+The check must report `'internal_api': 'openblas'` (or `'mkl'`), not system `/usr/lib/libblas.so.3` (otherwise kernel matrix multiplies can run **100–300× slower**). Pure Python standard library + NumPy also suffices for `tools/fetch_final_assets.py`.
 
 <details><summary>Why OpenBLAS matters (reference-BLAS pitfall, pinned versions, NUMA tip)</summary>
 
@@ -208,17 +279,68 @@ The check must report `'internal_api': 'openblas'` (or `'mkl'`) from `numpy.libs
 
 </details>
 
-### 6.3 Download pre-fitted weights (or refit them)
+### 6.3 One-command download of final weights, `EVAL_KEY`, and encrypted bundle (Release v1.1.0)
 
-**Option A — Download from [Release v1.0.3](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/tag/v1.0.3)** into `models/<name>/artifact/model.npz`:
-- Uncompressed originals (`track2_winner_model.npz`, `track1_winner_model.npz`, `track3_winner_model.npz`, `baseline_b0_model.npz`) match `snapshot_manifest.json` file SHA-256s directly. Release also hosts `eval_bundle.enc`, `train_molecules.npz`, and `RELEASE_ASSETS_SHA256SUMS.txt`.
-- **1.69 MB lightweight Track 2 alternative**: [`track2_winner_model_compact.npz`](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/download/v1.0.3/track2_winner_model_compact.npz) (SHA-256 `7fcd38f9a7c7074c6c911117fb8f725fede5b6568e40a27d7b3a7b2f94a258bd`) — lossless `np.savez_compressed` of unchanged FP64 arrays, drop-in for `predict.py` with `diff = 0.0` (use uncompressed original for strict file-byte manifest checks).
+From the root of a checkout of this repository, run the stdlib-only downloader — it downloads the four default model files (`track2`, `track1`, `track3` seed-0 refits and `baseline_b0`), `eval_bundle.enc`, and `EVAL_KEY.hex`, places them at the exact manifest paths, and **verifies every file's SHA-256** before reporting success (already-present verified files are skipped):
 
-**Option B — Rebuild on all 97,703 training labels (`--seed 0`, CPU)**:
 ```bash
-# train_molecules.npz (97,703 labels, sha256 613ace93...) can be downloaded from Release assets:
-python refit_all.py --train-data /path/to/train_molecules.npz --threads 32
+python tools/fetch_final_assets.py
+
+# Lighter & faster for Track 2 (1.80 MB lossless compact drop-in instead of 13.86 MB uncompressed, bit-identical predictions):
+# python tools/fetch_final_assets.py --compact
 ```
+
+- **What gets placed where**: `track2` `model.npz` (deterministic — seeds 0/1/2 identical) is placed into `final_candidates/track2_formal_040_seed{0,1,2}/artifact/model.npz`; `track1` and `track3` go to `final_candidates/track{1,3}_formal_040_seed0/artifact/model.npz`; `baseline_b0` to `frozen_submissions/baseline_b0/artifact/model.npz`; `eval_bundle.enc` to `frozen_data/eval_bundle.enc`; `EVAL_KEY.hex` to repo root `./EVAL_KEY.hex` (ignored by git via `.gitignore`).
+- **Manual download alternative**: all files are on [Release v1.1.0](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/tag/v1.1.0) with a `RELEASE_ASSETS_SHA256SUMS.txt` checksum manifest and `README_RELEASE_ASSETS.md` placement guide. Exact per-file SHA-256 and `place_at` paths are also machine-readable in [`docs/final_artifact_sha256.json`](docs/final_artifact_sha256.json).
+- **Useful flags**: `--include-b1` also fetches `baseline_b1_model.npz` (67.3 MB; running B1 additionally needs the `qml` environment described below); `--with-train` fetches `train_molecules.npz` (48.9 MB, for refitting from scratch).
+
+### 6.4 Reproduce the final locked-test metrics (one command)
+
+With the default downloaded weights and `EVAL_KEY.hex` in place:
+
+```bash
+python evaluate_final.py --key-file EVAL_KEY.hex
+```
+
+What it does:
+1. Verifies `eval_bundle.enc` SHA-256 against `FINAL_FROZEN_MANIFEST.json` and decrypts it in memory (`AESGCM`, AAD `route-b-eval-bundle-v1`); **plaintext test labels are never written to disk** (only a private `0700` temp dir holding geometry-only inputs, deleted on exit).
+2. Verifies each frozen model's code file hashes against `code_bundle_sha256` in the manifest and checks `model.npz` SHA-256 against `docs/final_artifact_sha256.json`.
+3. Runs each frozen `predict.py` on `test_idx` (23,380 molecules) and `val_idx` (9,748 molecules), computes MAE, RMSE, and 10,000-repeat paired bootstrap CIs against the sealed public SchNet target predictions, and **asserts agreement with published `docs/final_metrics.json` to `< 1e-12` eV**.
+
+We ran these exact commands in a clean isolated checkout (using `fetch_final_assets.py --compact`): Track 2 primary reproduced **9.2163 meV** MAE and `[-2.821, -1.741]` meV CI with **max difference vs published = `2.4e-16` eV** across all 4 default models (max discrepancy `0`–`5.4e-14` eV, i.e. floating-point rounding only).
+
+- **Scope of default check**: covers the 4 models reproducible in pure `nonnn` (`track2_formal_040_seed0` primary, `track1_formal_040_seed0`, `track3_formal_040_seed0`, `baseline_b0`). Raw published `docs/final_metrics.json` contains **all 11 evaluated entries** (every track seed `0/1/2`, B0, B1, and target), independently verified by `07_verify_results.py` (`max MAE discrepancy = 0.0`). Options:
+  - `--all` also evaluates `track1`/`track3` seed-1/2 entries if you place their `model.npz` refits at the matching `final_candidates/<id>/artifact/` paths (`track2` seed 1/2 already match byte-for-byte).
+  - `--include-b1` also runs B1, which wraps `qml`'s compiled FCHL library and requires a host `.venvs/b1-qml` environment with `external/qml-0.4.0.27` (otherwise skip B1 — its published test MAE is `56.527 meV`).
+
+Run a frozen final model directly on any geometry-only input (`z_flat`, `pos_flat`, `offsets`):
+
+```bash
+python final_candidates/track2_formal_040_seed0/predict.py \
+  --artifact final_candidates/track2_formal_040_seed0/artifact \
+  --input my_geometry_only.npz \
+  --output preds.npy
+```
+
+<details>
+<summary>Refit final winners from training labels (or refit other seeds) yourself</summary>
+
+Download `train_molecules.npz` via `python tools/fetch_final_assets.py --with-train` (or from the Release). Hyperparameters are embedded as code defaults, so passing an empty JSON config `{}` reproduces the Stage-5 fresh refit recipe (97,703 train labels, CPU):
+
+```bash
+echo '{}' > empty_config.json
+# Deterministic Track 2 (7.2 min on 32 CPU cores):
+OMP_NUM_THREADS=32 OPENBLAS_NUM_THREADS=32 python final_candidates/track2_formal_040_seed0/train.py \
+  --train-data train_molecules.npz --config empty_config.json \
+  --output /tmp/refit_t2_seed0 --seed 0
+# Produces /tmp/refit_t2_seed0/artifact/model.npz (byte-identical to release for Track 2).
+
+# Same pattern for Track 1 / Track 3 (stochastic landmark sampling — change --seed to 1 or 2 for seed-sensitivity runs):
+python final_candidates/track1_formal_040_seed0/train.py --train-data train_molecules.npz --config empty_config.json --output /tmp/refit_t1_s1 --seed 1
+python final_candidates/track3_formal_040_seed0/train.py --train-data train_molecules.npz --config empty_config.json --output /tmp/refit_t3_s1 --seed 1
+```
+
+</details>
 
 <details><summary>Generate train_molecules.npz and eval_bundle.enc from public QM9 yourself</summary>
 
@@ -228,57 +350,33 @@ python refit_all.py --train-data /path/to/train_molecules.npz --threads 32
 
 </details>
 
-### 6.4 Run inference and verify the locked test
+<details>
+<summary>Phase-1 snapshot weights & Phase-1 test reproduction (Release v1.0.3)</summary>
 
-Run any frozen model on geometry-only `z_flat`, `pos_flat`, `offsets` input:
-```bash
-python models/track2_winner/predict.py \
-  --artifact models/track2_winner/artifact \
-  --input my_geometry_only.npz \
-  --output preds.npy
-```
+Phase-1 frozen snapshot models remain in `models/<name>/` with `snapshot_manifest.json` and `evaluate_snapshot.py` unchanged:
 
-**How to verify our reported test numbers** — two paths depending on whether `EVAL_KEY` is published yet:
-
-> **Key custody policy (one place to read this)**: `EVAL_KEY` is deliberately withheld from public assets **while HL search on the host machine continues** — publishing it would expose per-molecule test labels and residuals to ongoing search. Only the custodian holds it off-machine, and it was deleted from host before formal HL began.
-
-**Path 1 — Key-free verification from public QM9 data (available now)**:
-Uses public SchNet `split.npz` + public QM9 data to rebuild the exact test labels in memory (`numpy` only; never writes labels to disk). Includes a built-in self-proof: requires all 8 reconstructed train arrays to be `np.array_equal` to frozen `train_molecules.npz` (`613ace93...`) before touching test labels.
-
-```bash
-# (a) Safe audit mode on any machine: verifies train bit-exactness, never materializes test labels/coords
-python tools/reproduce_test_from_public_qm9.py --train-only-self-check
-
-# (b) Full metric verification on a machine holding prediction .npy files (e.g. results_test/predictions from evaluate_snapshot.py)
-#     Recomputes MAE/RMSE and 10,000-repeat paired CIs and compares to docs/snapshot_test_results.json (tolerance 1e-12 eV)
-python tools/reproduce_test_from_public_qm9.py \
-  --pred-dir /path/to/results_test/predictions \
-  --cache-dir /tmp/hl_public_cache --keep-cache
-```
-Omit `--pred-dir` to run each model's `predict.py` on rebuilt geometry-only inputs (requires weights in `models/<name>/artifact/model.npz`). Pass `--target-pred /path/to/public_schnet_test_pred_ev.npy` if predictions and target predictions live separately.
-
-<details><summary>Why public-data reconstruction is bit-identical to sealed labels</summary>
-
-The original `eval_bundle.enc` was built deterministically by `scripts/01_export_fixed_splits.py` from public QM9 (`gdb9.sdf` 4-decimal coordinates, `gdb9.sdf.csv` `u0` in Hartree × `27.211386024367243`) and official SchNet `split.npz` filtered by the public `uncharacterized_1based.txt` complement — with no secret randomness in split membership or labels. The AES-GCM authenticated `meta_json` inside `eval_bundle.enc` binds `train_pack_sha256`, and `eval_bundle.enc` SHA-256 is pinned in pre-unblinding commits. Reproducing all 8 train arrays bit-for-bit (`np.array_equal`) with the same code path proves reconstructed test labels equal the encrypted ones. The shipped script's `--train-only-self-check` passed all 8 `np.array_equal` checks on the exact parser code.
+- Download Phase-1 uncompressed `track1_winner_model.npz`, `track2_winner_model.npz`, `track3_winner_model.npz`, `baseline_b0_model.npz` (and optionally `track2_winner_model_compact.npz`, 1.69 MB drop-in) from [Release v1.0.3](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/tag/v1.0.3) into `models/<name>/artifact/model.npz`, plus `train_molecules.npz` if refitting via `python refit_all.py --train-data train_molecules.npz --threads 32`.
+- With `EVAL_KEY.hex` (now public on Release v1.1.0) run:
+  ```bash
+  python evaluate_snapshot.py --key-file EVAL_KEY.hex --output-dir results_phase1 --threads 32
+  ```
+  `evaluate_snapshot.py` checks `snapshot_manifest.json` file-byte SHA-256s (so use uncompressed originals for strict audit; compact Track 2 gives bit-identical predictions but a different container-file hash).
+- Key-free public-QM9 verification (no key needed; proves reconstructed labels match sealed ones by bit-exact train-array self-proof):
+  ```bash
+  python tools/reproduce_test_from_public_qm9.py --train-only-self-check
+  ```
 
 </details>
 
-**Path 2 — Direct custodian `evaluate_snapshot.py` (once `EVAL_KEY` is available)**:
-Once formal HL on the host has fully stopped, the custodian may publish `EVAL_KEY.hex` (65 bytes) **directly to a GitHub Release from an off-host machine** (never copy it back to the host while HL agents run). With uncompressed weights in place and `eval_bundle.enc` (sha256 `34c17b44...`) alongside:
-```bash
-python evaluate_snapshot.py --key-file /path/to/EVAL_KEY.hex --output-dir results_test --threads 32
-python fill_report.py --results results_test/snapshot_test_results.json --out docs/TECHNICAL_REPORT.md
-```
-To fold aggregate metrics back into this README's hero/results blocks: `python tools/update_readme_with_results.py results_test/snapshot_test_results.json` (leaves CV progress, Pareto, and documentation sections untouched).
-
 ## 7. Repository Map
 
-- `models/` — frozen `train.py`/`predict.py` code and `MODEL_INFO.json` hashes (Track 1/2/3 winners, B0 portable, B1 FCHL source with host wrapper notes).
+- `FINAL_FROZEN_MANIFEST.json`, `evaluate_final.py`, `final_candidates/`, `frozen_submissions/` — Stage-5 final frozen manifest (SHA-256 `52e07db5…`), one-command verifier, and byte-exact frozen code snapshots for all 9 track refit entries plus B0/B1 at the exact manifest `submission_dir` paths.
+- `models/`, `snapshot_manifest.json`, `evaluate_snapshot.py`, `refit_all.py` — Phase-1 frozen snapshot model code, manifest, and evaluation scripts (unchanged from Phase 1).
 - `prompts/` — verbatim `TASK_SPEC.md`, `DATA_API.md`, and `example_baseline/` given to HL subagents (Chinese, as used).
-- `lineage/` — frozen Phase-1 `submissions.jsonl`, archived `snapshots/<id>/` code, `runs/<id>/run_record.json` and agent `journals/`, plus a separate ongoing-search cutoff export `ongoing_formal_submissions_cutoff.jsonl` (used in Section 5; Phase-1 files stay untouched).
-- `scripts/`, `src/`, `configs/`, `data_manifest/` — outer-CV harness (`run_hl_submission.py`), sandbox guard, static audit, QM9/split export scripts, frozen `split_manifest.json` and protocol configs.
-- `evaluate_snapshot.py`, `refit_all.py`, `fill_report.py`, `tools/` — portable test, refit, report, lineage verification, and key-free reproduction tools.
-- `docs/` — full [`TECHNICAL_REPORT.md`](docs/TECHNICAL_REPORT.md), figures, raw `snapshot_test_results.json`, search trajectory data, and token cost stats.
+- `lineage/` — frozen Phase-1 `submissions.jsonl` and archived `snapshots/` code (verified by `tools/verify_lineage.py`), plus completed-search exports `final_formal_submissions.jsonl` (all 120 formal records) and `ongoing_formal_submissions_cutoff.jsonl`.
+- `scripts/`, `src/`, `configs/`, `data_manifest/` — outer-CV harness, sandbox guard, static non-neural audit, QM9/split export scripts, frozen protocol configs, and plot scripts (`scripts/make_*.py`).
+- `tools/` — `fetch_final_assets.py` (one-command verified asset download), `update_cv_progress.py`, `update_readme_with_results.py`, `reproduce_test_from_public_qm9.py`.
+- `docs/` — final evaluation report (`FINAL_EVALUATION_REPORT.md`), raw final metrics (`final_metrics.json`), artifact SHA-256 map, cross-track prompt audit (`formal_cross_track_hint_audit.md`), deviations log, Phase-1 technical report and raw snapshot JSON, and all figures.
 
 ## Citation
 

@@ -107,3 +107,23 @@ All tools installed inside workspace to comply with `workspace-write` sandbox:
   - Test labels on the host remain encrypted and untouched by HL agents, `EVAL_KEY` stays off-machine, non-neural and train-only parameter fitting rules are unchanged, and pre-declared CV-based winner selection and stopping budgets were **not** modified after this audit.
   - **What changes is narrative framing of post-snapshot trajectories**: they must be described as orchestrated multi-track evolutionary search with documented cross-track idea migration, not three fully independent blind trials from start to finish. New confirmatory test claims for post-snapshot candidates require a fresh non-reused test partition and selection rules fixed before unblinding.
 - **Remediation & full evidence**: full verbatim prompt quotes, session timestamps, and lineage cross-checks are in [`formal_cross_track_hint_audit.md`](formal_cross_track_hint_audit.md). Orchestrator rules were updated so subsequent batch prompts contain only each track's own `JOURNAL.md` history plus generic compute/budget discipline.
+
+## D8. Stage-5 final unblinding on host and test-set reuse (2026-12-31, after all HL stopped)
+
+- **All formal HL search had finished** before unblinding: all three tracks stopped naturally at the 40-submission hard cap (last formal completion `2026-12-31T03:50:57Z` UTC; no HL processes remained running).
+- **Pre-unseal freeze anchor**: `FINAL_FROZEN_MANIFEST.json` (`generated_utc` = `2026-12-31T05:32:03Z`) was committed in workspace git commit `9cbc7ea0ed1bb8d2c4638f5b58e3d045fee96273` and annotated tag `stage5-frozen-pre-unseal` at `2026-12-31T13:32:18+08:00` Beijing time, with file SHA-256 `52e07db50918ae3aa77c85cb66f007c15042381e154be2c09e75324c9e2de9f8` (byte-identical copy in this repository root). One-shot evaluation results were first committed at `15:11:30+08:00` (`c2365f1`, **1 h 39 min later**).
+- **Local unblinding with custodian key after search completion**: The custodian supplied `EVAL_KEY` to run `scripts/06_evaluate_frozen.py` **on this host machine** (`results/final/`). `test_y_true_ev.npy` and per-molecule predictions were written to `results/final/predictions/` for audit; `07_verify_results.py` independently recomputed all MAE/RMSE and 10,000-repeat paired bootstrap CIs with **max MAE discrepancy 0.0**. The local `key_handover/EVAL_KEY.hex` file was removed afterward, and formal HL never resumed. Because search and winner selection (CV-only) were complete before key entry, test information could not flow back into training, search, or model selection.
+- **Test partition reuse disclosure**: `test_idx` was now decrypted/evaluated for the **second** time in the project (first on external machine `DBL` for Phase-1 pre-unblinding snapshots under GitHub tag `snapshot-v1-pre-unblinding`; second here for the Stage-5 40-round winners). Stage-5 results must therefore be reported as the CV-selected final models evaluated on the reused locked test partition with pre-unseal frozen manifests — **not** as a fresh never-before-unsealed test draw. Phase-1 first-unblinding results are retained unchanged alongside Stage-5 results.
+- **Publication of `EVAL_KEY.hex` post-search**: Since all HL search and model selection have permanently ended, publishing `EVAL_KEY.hex` (SHA-256 `a3fe50e5b62919249e60cfb9fc0a395f413eed74eca100dcca8adc90965ab294`) as a GitHub Release asset no longer risks leaking test feedback into search; it enables external one-command verification with `evaluate_final.py`.
+- **Unblinding interruption note (verbatim from workspace deviations log)**:
+
+## 12. Final evaluation harness relative-path fix (2026-12-31, post-unseal-start, zero metrics computed)
+On the first invocation of `scripts/06_evaluate_frozen.py` with a relative `--output-dir results/final`,
+decryption succeeded, `06` saved the reference target predictions and `test_y_true_ev.npy`, and launched
+the first frozen model's `predict.py`. Because `run_predict_script` sets `cwd=sub_dir` while passing the
+unresolved relative `pred_out` path, the first model's `predict.py` raised `FileNotFoundError` at `np.save`
+**after computing all predictions in memory and before writing any prediction file or computing any MAE**.
+`finally` removed the private `/tmp` geometry directory; `final_metrics.json` was never written and no model
+metric was printed or computed. No frozen model code, weights, or hashes were modified. We fixed only
+`scripts/06_evaluate_frozen.py` (`out_dir = Path(args.output_dir).resolve()`) and removed the partial
+`results/final/` directory so the clean re-run writes fresh files with absolute paths.

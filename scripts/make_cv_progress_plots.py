@@ -22,7 +22,7 @@ import argparse
 
 ROOT = Path(__file__).resolve().parents[1]
 _ap = argparse.ArgumentParser(description="Plot train-internal CV trajectories with cross-track prompt markers.")
-_ap.add_argument("--lineage", default=str(ROOT / "lineage" / "ongoing_formal_submissions_cutoff.jsonl"))
+_ap.add_argument("--lineage", default=str(ROOT / "lineage" / "final_formal_submissions.jsonl"))
 _ap.add_argument("--cutoff", default=None, help="Optional UTC cutoff timestamp (defaults to max record timestamp)")
 _ap.add_argument("--out-dir", default=str(ROOT / "docs" / "figures"))
 _args = _ap.parse_args()
@@ -48,7 +48,7 @@ TITLE = {
     "track2": "Track 2 (featured linear expansion family)",
     "track3": "Track 3 (kernel capacity family — no cross-track feature adoption)",
 }
-YLIM = {"track1": (8.2, 16.8), "track2": (8.5, 18.2), "track3": (12.1, 23.0)}
+YLIM = {"track1": (8.1, 16.8), "track2": (7.7, 18.2), "track3": (11.2, 23.0)}
 HALO = [pe.withStroke(linewidth=2.8, foreground="white")]
 
 plt.rcParams.update({
@@ -100,7 +100,7 @@ for ax, tr in zip(axes, ("track1", "track2", "track3")):
     fail_x = [x for x in xs if recs[x].get("status") != "ok"]
     ymin, ymax = YLIM[tr]
     span = ymax - ymin
-    xmax = max(36.5, max(xs) + 3.0)
+    xmax = max(42.5, max(xs) + 2.5)
     ax.set_ylim(ymin, ymax)
     ax.set_xlim(0, xmax)
     ax.spines["top"].set_visible(False)
@@ -109,7 +109,7 @@ for ax, tr in zip(axes, ("track1", "track2", "track3")):
     ax.set_axisbelow(True)
     ax.tick_params(length=0)
     ax.set_ylabel("5-fold CV MAE (meV)")
-    ax.set_xticks(np.arange(0, int(np.ceil(xmax / 2.0)) * 2 + 1, 2))
+    ax.set_xticks(np.arange(0, int(np.ceil(xmax / 4.0)) * 4 + 1, 4))
 
     # Pre-snapshot phase shading (no text inside crowded left top; put label centered in open upper middle of band)
     s = SNAP[tr]
@@ -140,12 +140,12 @@ for ax, tr in zip(axes, ("track1", "track2", "track3")):
     snap_y = recs[s]["cv_mae_ev"] * 1000.0
     ax.scatter([s], [snap_y], marker="*", s=330, color=COL[tr], edgecolor="white", linewidth=1.4, zorder=9)
     if tr == "track1":
-        s_xytext, s_ha = (11.4, 12.35), "center"
+        s_xytext, s_ha = (11.0, 12.0), "center"
     elif tr == "track2":
-        s_xytext, s_ha = (22.0, 11.25), "center"
+        s_xytext, s_ha = (20.5, 11.3), "center"
     else:
         s_xytext, s_ha = (16.2, 16.1), "left"
-    ax.annotate(f"Snapshot #{s}: CV {snap_y:.3f} meV\n(before cross-track prompts)" if tr == "track1" else f"Snapshot #{s}: CV {snap_y:.3f} meV\n(tested on DBL; before cross-track prompts)",
+    ax.annotate(f"Phase-1 snapshot #{s}\nCV {snap_y:.3f} meV (pre-prompt)" if tr == "track1" else f"Snapshot #{s}: CV {snap_y:.3f} meV\n(tested on DBL; before cross-track prompts)",
                 xy=(s, snap_y), xytext=s_xytext, ha=s_ha, va="center",
                 fontsize=8.5, fontweight="bold", color=COL[tr],
                 arrowprops=dict(arrowstyle="->", color=COL[tr], lw=1.2), zorder=10).set_path_effects(HALO)
@@ -168,29 +168,25 @@ for ax, tr in zip(axes, ("track1", "track2", "track3")):
                     color="white", zorder=14,
                     bbox=dict(boxstyle="circle,pad=0.28", fc="#D97706", ec="white", lw=1.4))
 
-        # Box A strictly LEFT of dashed line A (15.5) -> short right-pointing arrow to line A
+        # Box A strictly LEFT of dashed line A (15.5) -> short arrow right to line A
         ax.annotate("Transfer A · prompt 12-29 15:19:57Z (after #15)\n"
                     "track2 hint: graph-hop topology → Gtopo / RBF\n"
                     "#16–17 trial 9.53 / 9.55 → #18–19 best 9.175",
-                    xy=(15.5, 14.7), xytext=(12.7, 15.05), ha="right", va="center",
+                    xy=(15.5, 14.9), xytext=(13.4, 15.1), ha="right", va="center",
                     fontsize=8.0, color="#92400E",
                     bbox=dict(boxstyle="round,pad=0.36", fc="#FFFBEB", ec="#D97706", lw=1.2),
-                    arrowprops=dict(arrowstyle="->", color="#B45309", lw=1.8, shrinkA=2, shrinkB=3,
-                                    connectionstyle="arc3,rad=0.0"), zorder=12)
-
-        # Box B strictly RIGHT of dashed line B (20.5) -> short left-pointing arrow to line B
+                    arrowprops=dict(arrowstyle="->", color="#B45309", lw=1.8, shrinkA=2, shrinkB=3), zorder=12)
+        # Box B strictly RIGHT of dashed line B (20.5) -> short arrow left to line B
         ax.annotate("Transfer B · prompt 12-30 00:45:45Z (after #20)\n"
                     "track2 hint: residual clip margin=0.5 eV\n"
                     "#21–24 MAE 9.14→8.94; #21 RMSE 26.8→20.8 meV",
-                    xy=(20.5, 12.2), xytext=(22.9, 12.2), ha="left", va="center",
+                    xy=(20.5, 13.15), xytext=(22.7, 13.15), ha="left", va="center",
                     fontsize=8.0, color="#92400E",
                     bbox=dict(boxstyle="round,pad=0.36", fc="#FFFBEB", ec="#D97706", lw=1.2),
-                    arrowprops=dict(arrowstyle="->", color="#B45309", lw=1.8, shrinkA=2, shrinkB=3,
-                                    connectionstyle="arc3,rad=0.0"), zorder=12)
-
+                    arrowprops=dict(arrowstyle="->", color="#B45309", lw=1.8, shrinkA=2, shrinkB=3), zorder=12)
         bidx = min(ok_x, key=lambda k: recs[k]["cv_mae_ev"])
         bval = recs[bidx]["cv_mae_ev"] * 1000.0
-        ax.text(bidx + 0.4, bval + 0.34, f"Best #{bidx}: {bval:.3f} meV", fontsize=8.8, fontweight="bold", color=COL[tr], ha="left", zorder=9).set_path_effects(HALO)
+        ax.text(41.2, bval + 0.62, f"Final best #{bidx}: {bval:.3f} meV", fontsize=8.8, fontweight="bold", color=COL[tr], ha="right", zorder=9).set_path_effects(HALO)
         ax.set_xlabel("Formal submission round (grey × on bottom axis = train_failed rounds: #4)")
     elif tr == "track2":
         ax.axvline(30.5, color="#D97706", linestyle="--", lw=1.8, zorder=6)
@@ -202,19 +198,19 @@ for ax, tr in zip(axes, ("track1", "track2", "track3")):
                     arrowprops=dict(arrowstyle="->", color="#D97706", lw=1.2), zorder=12)
         bidx = min(ok_x, key=lambda k: recs[k]["cv_mae_ev"])
         bval = recs[bidx]["cv_mae_ev"] * 1000.0
-        ax.text(bidx - 0.3, bval - 0.85 if bval - 0.85 > ymin + 0.1 else bval + 0.55, f"Best #{bidx}: {bval:.3f} meV", fontsize=8.8, fontweight="bold", color=COL[tr], ha="right", zorder=9).set_path_effects(HALO)
+        ax.text(bidx - 0.5, bval + 0.85, f"Final best #{bidx}: {bval:.3f} meV", fontsize=8.8, fontweight="bold", color=COL[tr], ha="right", zorder=9).set_path_effects(HALO)
         ax.set_xlabel("Formal submission round (grey × on bottom axis = train_failed round: #6)")
     else:
         best_val = recs[max(ok_x)]["cv_mae_ev"] * 1000.0 if max(ok_x) == max(by_track["track3"]) else None
         bidx = min(ok_x, key=lambda k: recs[k]["cv_mae_ev"])
         bval = recs[bidx]["cv_mae_ev"] * 1000.0
-        ax.annotate(f"Best #{bidx}: {bval:.3f} meV", xy=(bidx, bval), xytext=(bidx - 0.3, bval + 0.72), ha="right", fontsize=8.8, fontweight="bold", color=COL[tr], arrowprops=dict(arrowstyle="->", color=COL[tr], lw=1.0), zorder=9).set_path_effects(HALO)
+        ax.annotate(f"Final best #{bidx}: {bval:.3f} meV", xy=(bidx, bval), xytext=(bidx - 0.4, bval + 0.78), ha="right", fontsize=8.8, fontweight="bold", color=COL[tr], arrowprops=dict(arrowstyle="->", color=COL[tr], lw=1.0), zorder=9).set_path_effects(HALO)
         ax.text(0.985, 0.80, "Track 3: no cross-track feature hints adopted\n(steady own capacity-expansion path serves as internal reference)",
                 transform=ax.transAxes, ha="right", va="top", fontsize=8.5, color="#166534",
                 bbox=dict(boxstyle="round,pad=0.35", fc="#F0FDF4", ec="#BBF7D0"), zorder=12)
         ax.set_xlabel("Formal submission round (grey × on bottom axis = train_failed rounds: #10, #25)")
 
-    ax.set_title(TITLE[tr], loc="left", color="#0F172A", pad=8)
+    ax.set_title(TITLE[tr] + "  [search completed at 40 formal rounds]" if tr != "track3" else TITLE[tr], loc="left", color="#0F172A", pad=8)
 
 handles = [
     Line2D([0], [0], color="#1D6FD1", lw=2.4, label="Best-so-far CV MAE (running minimum)"),
@@ -227,7 +223,7 @@ fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.965), nco
            facecolor="white", edgecolor="#E2E8F0", fontsize=9.0)
 fig.suptitle("Formal HL Search Trajectories (Train-Internal 5-fold CV Only) with Cross-Track Prompt Interventions",
              fontsize=14, fontweight="bold", y=0.994)
-foot = (f"CV-only (never locked-test MAE). Last completed formal record {max_ts} UTC from {Path(_args.lineage).name}. Off-scale runs above y-limit (red ▲ at top edge): "
+foot = (f"Train-internal CV only (not locked-test MAE). All 120 formal records from {Path(_args.lineage).name} (last {max_ts} UTC). Off-scale runs above y-limit (red ▲ at top edge): "
         "Track 1 #1 (25.66 meV) and #20 (934.36 meV diverged outlier, omitted from slope fits); Track 3 #1 (41.8), #2 (44.2), #3 (37.5), #4 (31.0), #5 (29.9) meV.")
 fig.text(0.5, 0.006, textwrap.fill(foot, width=135), ha="center", va="bottom", fontsize=8.4, color="#64748B")
 fig.subplots_adjust(left=0.07, right=0.985, top=0.885, bottom=0.095, hspace=0.28)

@@ -1,0 +1,26 @@
+{
+  "track1": {
+    "steps": 971,
+    "input": 2372514,
+    "output": 1614470,
+    "cacheRead": 184905294,
+    "total": 188892278,
+    "sessions": 9
+  },
+  "track2": {
+    "steps": 1147,
+    "input": 3004925,
+    "output": 2019089,
+    "cacheRead": 249741220,
+    "total": 254765234,
+    "sessions": 9
+  },
+  "track3": {
+    "steps": 905,
+    "input": 2566429,
+    "output": 1225756,
+    "cacheRead": 138922914,
+    "total": 142715099,
+    "sessions": 9
+  }
+}

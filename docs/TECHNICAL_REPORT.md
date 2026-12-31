@@ -1,6 +1,8 @@
 # Heuristic Learning for Non-Neural Molecular Energy Prediction: Autonomous Program Search Reaching Sub-10 meV Cross-Validation MAE on QM9 and Challenging Classic SchNet
 
-> **Status of this document**: Technical report with one-shot locked-test evaluation of pre-frozen CV snapshots (snapshot freeze: **2026-12-29T14:11:16Z** UTC; evaluation completed: **2026-12-29T17:01:58Z** UTC).  
+> **Update (2026-12-31 — Stage-5 final results published)**: Formal HL search has completed at the 40-submission cap on all three tracks. The final pre-specified CV-selected primary (`track2_formal_040`) achieved one-shot locked-test MAE **9.216 meV** vs public SchNet **11.540 meV** (paired 95% CI [−2.821, −1.741] meV). See **README Section 1** and **[`docs/FINAL_EVALUATION_REPORT.md`](FINAL_EVALUATION_REPORT.md)** (plus `docs/final_metrics.json`) for final results, and README Section 3 for how Phase-1 snapshots serve as the first-unblinding anchor. The body of this technical report below documents the **Phase-1 frozen snapshot experiment**.
+>
+> **Status of this document**: Phase-1 technical report with one-shot locked-test evaluation of pre-frozen CV snapshots (snapshot freeze: **2026-12-29T14:11:16Z** UTC; evaluation completed: **2026-12-29T17:01:58Z** UTC).  
 > **Evaluation provenance**: Snapshot models were selected by training-pool 5-fold CV and refitted on all 97,703 training molecules before test unblinding. The encrypted evaluation bundle (SHA-256 `34c17b44c9d038c36d5a67dea09e801f5d2c16da569284a4cc89bd470647297f`) was decrypted in memory **on a separate machine** using the custodian's off-machine key; plaintext test labels were never written to disk or returned to the machine running ongoing HL search. All frozen model and code SHA-256 hashes were verified before inference.
 
 **Authors**: Junyi Gong (Shenzhen MSU-BIT University)  

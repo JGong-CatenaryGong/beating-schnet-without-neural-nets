@@ -1,0 +1,7 @@
+{
+  "n_formal_records": 120,
+  "first_formal_timestamp_utc": "2026-12-28T13:06:03Z",
+  "last_formal_timestamp_utc": "2026-12-31T03:50:57Z",
+  "sha256": "78157ec4f956094b6e8b3d879f0f704b5118958a9a11e3c5e0bf6e2e91577742",
+  "note": "All formal submissions (40 per track = 120 total) from completed Stage 4 search. Phase-1 lineage/submissions.jsonl is left untouched."
+}

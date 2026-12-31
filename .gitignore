@@ -19,3 +19,5 @@ RAW_ASSETS*
 *.hex
 results_test/
 data/raw/
+frozen_data/
+results/

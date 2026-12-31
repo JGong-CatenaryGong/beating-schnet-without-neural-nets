@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate README hero and locked-test result/size blocks from snapshot_test_results.json.
+"""Regenerate Phase-1 snapshot result/size block from snapshot_test_results.json (if RESULTS_TABLE markers present).
 
 Only modifies content between <!-- HERO_CLAIM_START/END --> and <!-- RESULTS_TABLE_START/END -->.
 Other sections (Pareto, ongoing CV progress, Quick Start, etc.) are left untouched.
@@ -15,6 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def repl_between(txt: str, tag: str, body: str) -> str:
     s_tag, e_tag = f"<!-- {tag}_START -->", f"<!-- {tag}_END -->"
+    if s_tag not in txt or e_tag not in txt:
+        return txt
     s = txt.index(s_tag) + len(s_tag)
     e = txt.index(e_tag, s)
     return txt[:s] + "\n" + body.rstrip() + "\n" + txt[e:]

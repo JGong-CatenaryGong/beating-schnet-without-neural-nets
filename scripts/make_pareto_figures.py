@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
-"""Reproduce README Pareto figures A (parameters vs MAE) and B (training cost vs MAE).
+"""Reproduce README Pareto figures A (learnable parameters vs MAE) and B (training cost vs MAE).
 
 Dependencies: numpy, matplotlib, scipy.
 Usage: python scripts/make_pareto_figures.py [--out-dir docs/figures]
 
+Sources read locally from repository files:
+- docs/final_metrics.json          (Stage-5 final locked-test MAEs after 40 formal rounds)
+- FINAL_FROZEN_MANIFEST.json       (exact fresh-refit wall times on 97,703 train labels)
+- docs/snapshot_test_results.json  (Phase-1 frozen snapshot locked-test MAEs)
+
 Pairing rules (verified directly against publisher PDF tables by cell coordinates):
 - GotenNet Table 8 lists parameters and training GPU days for shared-coefficient (hat) variants
-  (GotenNet-S_hat / B_hat / L_hat). We pair them ONLY with the U0 MAE of the SAME hat variant
-  from Table 7 (3.89 / 3.76 / 3.67 meV). Cross-check: Table 8 `std. MAE` values (0.67/0.61/0.56)
-  equal the Table 7 hat rows' `std. MAE`, not the non-hat rows (0.60/0.56/0.52).
+  (GotenNet-S_hat / B_hat / L_hat). We pair them ONLY with U0 MAE of the SAME hat variant from
+  Table 7 (3.89 / 3.76 / 3.67 meV). Cross-check: Table 8 std. MAE values (0.67/0.61/0.56) equal
+  the Table 7 hat rows' std. MAE, not the non-hat rows (0.60/0.56/0.52).
 - Non-hat GotenNet-L (U0 = 3.37 meV, parameter count not listed in Table 8) and Wigner Kernels
-  (full KRR, ~4.2 meV) are drawn as labeled horizontal reference lines, not mis-paired points.
-- External-pretrained models (e.g., JMP, CT-SCD, Atom-JEPA) are excluded: different information budget.
+  (full KRR, ~4.2 meV) are drawn as labeled horizontal reference lines.
+- External-pretrained models are excluded: different information budget.
 """
 from __future__ import annotations
 
@@ -58,26 +63,30 @@ plt.rcParams.update({
 })
 
 C_T2 = "#1D6FD1"
+C_T2S = "#60A5FA"
 C_T1 = "#E08A2B"
 C_T3 = "#4E9A82"
 C_TGT = "#2D3748"
 C_LIT = "#7C8B9F"
 HALO = [pe.withStroke(linewidth=3.2, foreground="white")]
 
-res = json.loads((ROOT / "docs" / "snapshot_test_results.json").read_text())
-mf = json.loads((ROOT / "snapshot_manifest.json").read_text())
-mf_map = {m["model_dir"].split("/")[-1]: m for m in mf["models"]}
-res_map = {r["name"]: r for r in res["results"]}
-tgt = res["target_public_schnet"]
+snap_res = json.loads((ROOT / "docs" / "snapshot_test_results.json").read_text())
+fin_res = json.loads((ROOT / "docs" / "final_metrics.json").read_text())
+mf = json.loads((ROOT / "FINAL_FROZEN_MANIFEST.json").read_text())
 
-r_mae = lambda k: res_map[k]["test_mae_ev"] * 1000.0
-t2_mae = r_mae("track2_winner")
-t1_mae = r_mae("track1_winner")
-tgt_mae = tgt["test_mae_ev"] * 1000.0
-refit_h = {k: mf_map[k]["refit_wall_time_s_outer"] / 3600.0 for k in ("track2_winner", "track1_winner", "track3_winner")}
+fin_map = {r["submission_id"]: r for r in fin_res["results"]}
+refit_s = {r["submission_id"]: r["refit_wall_time_s"] for r in mf["fresh_refit_records"]}
 
-# Literature parametric points: (label, params_M, U0_MAE_meV)
-# GotenNet hat labels use mathtext circumflex for crisp rendering.
+# Final Track 2 linear weights verified from model.npz: sum(wa0..wa9) + sum(wt0..wt9) = 186,578 (+10 scalar biases)
+T2_FINAL_PARAMS = 186_578
+t2_final_mae = fin_map["track2_formal_040_seed0"]["test_mae_ev"] * 1000.0
+t1_final_mae = fin_map["track1_formal_040_seed0"]["test_mae_ev"] * 1000.0
+t3_final_mae = fin_map["track3_formal_040_seed0"]["test_mae_ev"] * 1000.0
+
+t2_snap_mae = next(r for r in snap_res["results"] if r["name"] == "track2_winner")["test_mae_ev"] * 1000.0
+t1_snap_mae = next(r for r in snap_res["results"] if r["name"] == "track1_winner")["test_mae_ev"] * 1000.0
+tgt_mae = snap_res["target_public_schnet"]["test_mae_ev"] * 1000.0
+
 LIT_PTS = [
     (r"Equiformer", 3.5, 6.59),
     (r"TensorNet", 4.0, 3.90),
@@ -89,7 +98,11 @@ LIT_PTS = [
     (r"Geoformer", 50.6, 4.43),
 ]
 
-PARAM_POINTS = [(0.17, t2_mae, "Track 2"), (0.455909, tgt_mae, "SchNet")] + [(p, m, n) for n, p, m in LIT_PTS]
+PARAM_POINTS = [
+    (0.17, t2_snap_mae, "Track2 snapshot"),
+    (T2_FINAL_PARAMS / 1e6, t2_final_mae, "Track2 final"),
+    (0.455909, tgt_mae, "SchNet"),
+] + [(p, m, n) for n, p, m in LIT_PTS]
 
 frontier = []
 for x, y, name in sorted(PARAM_POINTS, key=lambda t: t[0]):
@@ -129,53 +142,52 @@ def hline_label(ax, x, y, text, color, ha="left", va="bottom", fontsize=8.2, tra
 def draw_params(ax):
     style_ax(ax)
     ax.set_xscale("log")
-    ax.set_xlim(0.11, 90)
-    ax.set_ylim(1.6, 20.8)
+    ax.set_xlim(0.11, 95)
+    ax.set_ylim(1.6, 21.2)
     ax.set_xlabel("Learnable parameters (M, log scale; fewer is better)")
     ax.set_ylabel("MAE (meV; lower is better)")
     ax.set_title("A. Parameter efficiency vs. accuracy", loc="left", color="#0F172A")
 
-    # Lower-left badge in open upper-left? Keep lower-left in a clear pocket (x~0.12..0.4, y~5.6..7.2 is below Track 2 line & above WK).
-    ax.text(0.121, 6.1, "BETTER: lower-left", fontsize=8.2, fontweight="bold", color="#15803D", va="center", ha="left",
+    ax.text(0.121, 5.55, "BETTER: lower-left", fontsize=8.2, fontweight="bold", color="#15803D", va="center", ha="left",
             bbox=dict(boxstyle="round,pad=0.32", fc="#F0FDF4", ec="#BBF7D0", lw=0.9), zorder=8)
 
-    # Horizontal reference lines (explicit provenance)
     ax.axhline(4.2, color="#64748B", linestyle=(0, (2, 3)), linewidth=1.3, zorder=1)
     hline_label(ax, 0.12, 4.36, "Wigner Kernels ~4.2 (full KRR)", "#475569", ha="left", va="bottom")
 
     ax.axhline(3.37, color="#64748B", linestyle=(0, (4, 2, 1, 2)), linewidth=1.2, zorder=1)
     hline_label(ax, 0.12, 3.18, "GotenNet-L (non-hat) 3.37\nparams not listed (Table 8)", "#475569", ha="left", va="top", fontsize=8.0)
 
-    ax.axhline(t1_mae, color=C_T1, linestyle=(0, (5, 3)), linewidth=1.3, alpha=0.85, zorder=1)
-    hline_label(ax, 84.0, t1_mae - 0.28, "Track 1 (kernel) = 10.07  ·  57k prototypes", "#B45309", ha="right", va="top")
+    # Phase-1 Track 1 kernel reference line (cleanly between 9.22 and 11.54)
+    ax.axhline(t1_snap_mae, color=C_T1, linestyle=(0, (5, 3)), linewidth=1.3, alpha=0.85, zorder=1)
+    hline_label(ax, 90.0, t1_snap_mae - 0.28, "Phase-1 Track 1 (kernel) = 10.07  ·  57k prototypes", "#B45309", ha="right", va="top")
 
-    # Literature points
     front_names = {n for _, _, n in frontier}
     for name, pm, mae in LIT_PTS:
         on_f = name in front_names
         ax.scatter([pm], [mae], s=92, marker="o", facecolor="white" if on_f else "#F1F5F9",
                    edgecolor="#3B6C99" if on_f else "#94A3B8", linewidth=1.8 if on_f else 1.3, zorder=6)
 
-    # Smooth PCHIP frontier on log10(x)
     fx = np.array([p[0] for p in frontier])
     fy = np.array([p[1] for p in frontier])
     f_lin = PchipInterpolator(np.log10(fx), fy)
-    lx_dense = np.linspace(np.log10(fx[0]), np.log10(fx[-1]), 300)
+    lx_dense = np.linspace(np.log10(fx[0]), np.log10(fx[-1]), 400)
     ax.plot(10 ** lx_dense, f_lin(lx_dense), color=C_T2, linestyle=(0, (5, 2)), linewidth=2.0, zorder=4)
 
     # Measured points
     ax.scatter([0.455909], [tgt_mae], s=125, marker="D", color=C_TGT, edgecolor="white", linewidth=1.4, zorder=9)
-    ax.scatter([0.17], [t2_mae], s=340, marker="*", color=C_T2, edgecolor="white", linewidth=1.6, zorder=10,
+    ax.scatter([0.17], [t2_snap_mae], s=150, marker="o", color=C_T2S, edgecolor="white", linewidth=1.3, zorder=9)
+    ax.scatter([T2_FINAL_PARAMS / 1e6], [t2_final_mae], s=360, marker="*", color=C_T2, edgecolor="white", linewidth=1.6, zorder=10,
                path_effects=[pe.withStroke(linewidth=4, foreground="#DBEAFE")])
 
-    # Clean callouts (tuned positions; overlap-checked below)
-    callout(ax, f"Track 2 (featured)\n0.17M params · {t2_mae:.2f} meV", (0.17, t2_mae), (0.118, 14.6),
-            color=C_T2, bold=True, fontsize=9.4, align="left")
-    callout(ax, f"SchNet target\n0.456M · {tgt_mae:.2f} meV", (0.455909, tgt_mae), (0.80, 17.4),
+    callout(ax, f"Track 2 final (featured)\n0.187M weights · {t2_final_mae:.2f} meV",
+            (T2_FINAL_PARAMS / 1e6, t2_final_mae), (1.35, 5.45), color=C_T2, bold=True, fontsize=9.3, align="center")
+    callout(ax, f"Track 2 Phase-1 snapshot\n0.17M · {t2_snap_mae:.2f} meV", (0.17, t2_snap_mae), (0.118, 15.8),
+            color="#2563EB", bold=True, fontsize=9.0, align="left")
+    callout(ax, f"SchNet target\n0.456M · {tgt_mae:.2f} meV", (0.455909, tgt_mae), (0.80, 16.8),
             color=C_TGT, bold=True, fontsize=9.0, align="left", rad=0.05)
 
     lit_labels = [
-        (r"Equiformer", 3.5, 6.59, (2.6, 9.3)),
+        (r"Equiformer", 3.5, 6.59, (2.8, 9.4)),
         (r"EquiformerV2", 11.2, 6.17, (15.5, 8.6)),
         (r"TensorNet", 4.0, 3.90, (2.85, 2.15)),
         (r"GotenNet-$\hat{\mathrm{S}}$", 6.1, 3.89, (5.9, 5.35)),
@@ -189,37 +201,36 @@ def draw_params(ax):
 
     ax.legend(handles=[
         Line2D([0], [0], linestyle=(0, (5, 2)), color=C_T2, lw=2.0, label="Combined Pareto front (cross-split)"),
-        Line2D([0], [0], marker="*", color="none", markerfacecolor=C_T2, markersize=14, label="Track 2 (locked test_idx)"),
+        Line2D([0], [0], marker="*", color="none", markerfacecolor=C_T2, markersize=14, label="Track 2 final (locked test_idx)"),
+        Line2D([0], [0], marker="o", color="none", markerfacecolor=C_T2S, markersize=7, label="Track 2 Phase-1 snapshot"),
         Line2D([0], [0], marker="D", color="none", markerfacecolor=C_TGT, markersize=7, label="SchNet (locked test_idx)"),
         Line2D([0], [0], marker="o", color="none", markerfacecolor="white", markeredgecolor="#3B6C99", markersize=7, label="Literature (other splits)"),
     ], loc="upper right", bbox_to_anchor=(0.99, 0.99), frameon=True, facecolor="white", framealpha=0.96,
-        edgecolor="#E2E8F0", fontsize=8.4)
+        edgecolor="#E2E8F0", fontsize=8.2)
 
 
-P1_FOOT = ("Combined frontier spans parametric points (measured + cross-split literature). GotenNet points use matching shared-coefficient (hat) params (Table 8) & U0 MAE (Table 7). "
-           "Horizontal lines: non-hat GotenNet-L (3.37, params unlisted), Wigner Kernels (~4.2), Track 1 (10.07). External-pretrained models excluded.")
+P1_FOOT = ("Combined frontier spans parametric points (measured + cross-split literature). Both Track 2 measured points (Phase-1 snapshot and 40-round final, 0.187M weights) sit on the frontier. "
+           "GotenNet points pair matching shared-coefficient (hat) params (Table 8) & U0 MAE (Table 7). External-pretrained models excluded.")
 
 
 def draw_train(ax):
     style_ax(ax)
     ax.set_xscale("log")
-    ax.set_xlim(0.08, 135)
+    ax.set_xlim(0.06, 135)
     ax.set_ylim(1.8, 23.0)
     ax.set_xlabel("Single-model training / refit wall time (hours, log scale)")
     ax.set_ylabel("MAE (meV; lower is better)")
     ax.set_title("B. Training barrier vs. accuracy", loc="left", color="#0F172A")
 
-    ax.axvspan(0.08, 0.9, color="#EFF6FF", alpha=0.55, zorder=0)
+    ax.axvspan(0.06, 0.9, color="#EFF6FF", alpha=0.55, zorder=0)
     ax.axvspan(15, 70, color="#F8FAFC", alpha=0.9, zorder=0)
-    ax.text(0.105, 21.9, "CPU 32 threads\n(measured refits)", fontsize=8.2, color="#3B82F6", fontweight="bold", va="top")
-    ax.text(34.0, 13.9, "A100 GPU training (lit., hat variants)", fontsize=8.2, color="#64748B", fontweight="bold", va="bottom", ha="center")
+    ax.text(0.072, 21.9, "CPU 32 threads\n(measured full-train refits)", fontsize=8.0, color="#3B82F6", fontweight="bold", va="top")
 
     t_mae = tgt_mae
     ax.axhline(t_mae, color=C_TGT, linestyle=(0, (5, 3)), linewidth=1.4, zorder=2)
-    hline_label(ax, 0.012, t_mae + 0.3, f"SchNet test MAE = {t_mae:.2f} meV  (training wall n/a)", C_TGT,
-                ha="left", va="bottom", fontsize=8.5, transform=ax.get_yaxis_transform())
+    hline_label(ax, 2.0, t_mae + 0.28, f"SchNet test MAE = {t_mae:.2f} meV  (training wall n/a)", C_TGT,
+                ha="left", va="bottom", fontsize=8.5)
 
-    # Literature A100 GPU-days (min/avg/max) from Table 8 for hat variants; U0 MAE from Table 7 same hat variant
     for name, avg_h, lo_h, hi_h, y, (tx, ty) in [
         (r"GotenNet-$\hat{\mathrm{B}}$" + " (A100)\nU0 = 3.76 meV", 1.15 * 24, 0.75 * 24, 1.92 * 24, 3.76, (16.0, 7.8)),
         (r"GotenNet-$\hat{\mathrm{L}}$" + " (A100)\nU0 = 3.67 meV", 1.87 * 24, 1.37 * 24, 2.33 * 24, 3.67, (62.0, 5.6)),
@@ -229,29 +240,33 @@ def draw_train(ax):
                     ecolor="#94A3B8", elinewidth=1.4, capsize=4, zorder=6)
         callout(ax, name, (avg_h, y), (tx, ty), color="#475569", fontsize=8.8)
 
-    for key, col, sz in (("track3_winner", C_T3, 85), ("track1_winner", C_T1, 90), ("track2_winner", C_T2, 135)):
-        ax.scatter([refit_h[key]], [r_mae(key)], s=sz, marker="s", color=col, edgecolor="white", linewidth=1.5, zorder=8,
-                   path_effects=[pe.withStroke(linewidth=3, foreground="#DBEAFE" if key == "track2_winner" else "white")])
+    # Final seed-0 full-train refits (97,703 labels)
+    t2_h = refit_s["track2_formal_040_seed0"] / 3600.0
+    t1_h = refit_s["track1_formal_040_seed0"] / 3600.0
+    t3_h = refit_s["track3_formal_040_seed0"] / 3600.0
+    for x, y, col, sz in ((t3_h, t3_final_mae, C_T3, 85), (t1_h, t1_final_mae, C_T1, 90), (t2_h, t2_final_mae, C_T2, 140)):
+        ax.scatter([x], [y], s=sz, marker="s", color=col, edgecolor="white", linewidth=1.5, zorder=8,
+                   path_effects=[pe.withStroke(linewidth=3, foreground="#DBEAFE" if col == C_T2 else "white")])
 
-    callout(ax, f"Track 2 (featured)\n10.8 min CPU · {t2_mae:.2f} meV", (refit_h["track2_winner"], t2_mae), (0.095, 6.3),
-            color=C_T2, bold=True, fontsize=9.4, align="left")
-    callout(ax, f"Track 1: 23.9 min\n{t1_mae:.2f} meV", (refit_h["track1_winner"], t1_mae), (1.7, 8.0),
-            color="#B45309", fontsize=9.0, align="center")
-    callout(ax, f"Track 3: 12.9 min\n{r_mae('track3_winner'):.2f} meV", (refit_h["track3_winner"], r_mae("track3_winner")), (0.115, 17.6),
-            color="#3F7D68", fontsize=8.8, align="left")
+    callout(ax, f"Track 2 final (featured)\n{t2_h*60:.1f} min CPU · {t2_final_mae:.2f} meV", (t2_h, t2_final_mae),
+            (0.068, 5.6), color=C_T2, bold=True, fontsize=9.2, align="left")
+    callout(ax, f"Track 1 final (seed 0)\n{t1_h*60:.1f} min · {t1_final_mae:.2f} meV", (t1_h, t1_final_mae),
+            (0.85, 6.8), color="#B45309", fontsize=8.8, align="center")
+    callout(ax, f"Track 3 final (seed 0)\n{t3_h*60:.1f} min · {t3_final_mae:.2f} meV", (t3_h, t3_final_mae),
+            (1.35, 16.2), color="#3F7D68", fontsize=8.8, align="left")
 
-    ax.text(0.098, 2.5, "BETTER: lower-left", fontsize=8.3, fontweight="bold", color="#15803D", va="center",
+    ax.text(0.068, 2.5, "BETTER: lower-left", fontsize=8.3, fontweight="bold", color="#15803D", va="center",
             bbox=dict(boxstyle="round,pad=0.32", fc="#F0FDF4", ec="#BBF7D0", lw=0.9), zorder=8)
 
     ax.legend(handles=[
-        Line2D([0], [0], marker="s", color="none", markerfacecolor=C_T2, markersize=9, label="Full-train refit (CPU, 32 threads)"),
+        Line2D([0], [0], marker="s", color="none", markerfacecolor=C_T2, markersize=9, label="Final full-train refit (CPU, 32 threads)"),
         Line2D([0], [0], marker="^", color="none", markerfacecolor="white", markeredgecolor=C_LIT, markersize=9, label="Lit. A100 training (avg ± min–max)"),
     ], loc="upper right", bbox_to_anchor=(0.99, 0.99), frameon=True, facecolor="white", framealpha=0.96,
-        edgecolor="#E2E8F0", fontsize=8.5)
+        edgecolor="#E2E8F0", fontsize=8.4)
 
 
-P2_FOOT = ("Squares: locked test_idx MAE vs CPU full-train refit (97,703 labels, 32 threads). Triangles: published QM9 U0 MAE (Table 7) vs A100 GPU-days min–max around mean (Table 8) "
-           "for the SAME shared-coefficient (hat) variants. Cross-hardware times compare resource barriers, not speedups.")
+P2_FOOT = ("Squares: locked test_idx MAE vs fresh CPU full-train refit of 40-round winners (seed 0, 97,703 labels, 32 threads). Triangles: published QM9 U0 MAE (Table 7) vs A100 GPU-days min–max (Table 8) "
+           "for matching shared-coefficient (hat) variants. Cross-hardware times compare resource barriers, not speedups.")
 
 
 def check_text_overlaps(fig, tag):
@@ -261,10 +276,8 @@ def check_text_overlaps(fig, tag):
     leg_text_ids = {id(txt) for leg in legs if leg.get_visible() for txt in leg.get_texts()}
     boxes = []
     for t in fig.findobj(matplotlib.text.Text):
-        if not t.get_visible() or not t.get_text().strip():
+        if not t.get_visible() or not t.get_text().strip() or id(t) in leg_text_ids:
             continue
-        if id(t) in leg_text_ids:
-            continue  # legend's own entries are intentionally inside its frame
         bb = matplotlib.text.Text.get_window_extent(t, renderer=r)
         boxes.append((t.get_text().replace("\n", " ")[:38], bb))
     for leg in legs:
@@ -277,22 +290,19 @@ def check_text_overlaps(fig, tag):
             if isinstance(t, matplotlib.text.Annotation) and t.get_visible():
                 bb = matplotlib.text.Text.get_window_extent(t, renderer=r)
                 if bb.x0 < ab.x0 - 2 or bb.x1 > ab.x1 + 2 or bb.y0 < ab.y0 - 2 or bb.y1 > ab.y1 + 2:
-                    bad.append((t.get_text()[:30], "OUT_OF_AXES_BOUNDS", 0.0, 0.0))
+                    bad.append((t.get_text()[:30], "OUT_OF_AXES_BOUNDS"))
     for i in range(len(boxes)):
         for j in range(i + 1, len(boxes)):
             a, b = boxes[i][1], boxes[j][1]
             ox = min(a.x1, b.x1) - max(a.x0, b.x0)
             oy = min(a.y1, b.y1) - max(a.y0, b.y0)
             if ox > 2 and oy > 2:
-                bad.append((boxes[i][0], boxes[j][0], round(float(ox), 1), round(float(oy), 1)))
-    print(f"[{tag}] text/legend overlaps: {len(bad)}")
-    for b in bad:
-        print("  OVERLAP:", b)
-    return bad
+                bad.append((boxes[i][0], boxes[j][0]))
+    print(f"[{tag}] text/legend/bounds issues: {len(bad)}", bad)
+    assert not bad, f"Figure layout issues in {tag}: {bad}"
 
 
-save_single_targets = [("pareto_parameter_mae.png", draw_params, P1_FOOT), ("pareto_training_mae.png", draw_train, P2_FOOT)]
-for fn, draw_fn, foot in save_single_targets:
+for fn, draw_fn, foot in (("pareto_parameter_mae.png", draw_params, P1_FOOT), ("pareto_training_mae.png", draw_train, P2_FOOT)):
     fig, ax = plt.subplots(figsize=(8.8, 6.6))
     draw_fn(ax)
     fig.subplots_adjust(left=0.10, right=0.975, top=0.91, bottom=0.19)

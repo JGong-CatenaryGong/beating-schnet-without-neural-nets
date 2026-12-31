@@ -1,0 +1,112 @@
+[
+  {
+    "slice": "All test molecules",
+    "n": 23380,
+    "schnet_mae_meV": 11.539902816312207,
+    "Primary track2_seed0": 9.216272067797592,
+    "Track1_seed1 (best MAE)": 9.219754905611605,
+    "Track3_seed0": 12.330939701030362,
+    "B1 (FCHL)": 56.526845532890114,
+    "B0 (BoB)": 89.05492263925584
+  },
+  {
+    "slice": "Hydrocarbons only (C, H)",
+    "n": 815,
+    "schnet_mae_meV": 10.437911458846296,
+    "Primary track2_seed0": 6.917888088978237,
+    "Track1_seed1 (best MAE)": 7.974619837351144,
+    "Track3_seed0": 9.291096159208763,
+    "B1 (FCHL)": 48.16938587561982,
+    "B0 (BoB)": 97.3762912427968
+  },
+  {
+    "slice": "Contains N",
+    "n": 14251,
+    "schnet_mae_meV": 12.721493721768558,
+    "Primary track2_seed0": 10.658797782289712,
+    "Track1_seed1 (best MAE)": 10.7982322797969,
+    "Track3_seed0": 14.62110225486742,
+    "B1 (FCHL)": 64.93917222965456,
+    "B0 (BoB)": 94.66787372060857
+  },
+  {
+    "slice": "Contains O (and no N)",
+    "n": 8290,
+    "schnet_mae_meV": 9.621989076782182,
+    "Primary track2_seed0": 6.773570029568694,
+    "Track1_seed1 (best MAE)": 6.522064373498725,
+    "Track3_seed0": 8.454060906481203,
+    "B1 (FCHL)": 42.782033631858674,
+    "B0 (BoB)": 78.5887485275871
+  },
+  {
+    "slice": "Contains F",
+    "n": 348,
+    "schnet_mae_meV": 8.598286919100925,
+    "Primary track2_seed0": 28.267481226777463,
+    "Track1_seed1 (best MAE)": 12.691551515939048,
+    "Track3_seed0": 24.848764069963504,
+    "B1 (FCHL)": 83.41482171874368,
+    "B0 (BoB)": 82.33624277414785
+  },
+  {
+    "slice": "8 or fewer heavy atoms",
+    "n": 3911,
+    "schnet_mae_meV": 6.608446237955468,
+    "Primary track2_seed0": 5.967626772341555,
+    "Track1_seed1 (best MAE)": 5.317922537391423,
+    "Track3_seed0": 7.387456127754711,
+    "B1 (FCHL)": 46.56069597990731,
+    "B0 (BoB)": 68.30568132938755
+  },
+  {
+    "slice": "9 heavy atoms",
+    "n": 19469,
+    "schnet_mae_meV": 12.5305508556544,
+    "Primary track2_seed0": 9.868871161255322,
+    "Track1_seed1 (best MAE)": 10.003568475497532,
+    "Track3_seed0": 13.324003764674158,
+    "B1 (FCHL)": 58.52888009561628,
+    "B0 (BoB)": 93.2231019377763
+  },
+  {
+    "slice": "Acyclic (0 rings)",
+    "n": 2337,
+    "schnet_mae_meV": 11.56910125958894,
+    "Primary track2_seed0": 11.245458951781949,
+    "Track1_seed1 (best MAE)": 10.589686633546018,
+    "Track3_seed0": 14.342449381053246,
+    "B1 (FCHL)": 52.88543464703454,
+    "B0 (BoB)": 69.56651905391796
+  },
+  {
+    "slice": "1 ring",
+    "n": 9232,
+    "schnet_mae_meV": 10.312362374692693,
+    "Primary track2_seed0": 9.354042940567146,
+    "Track1_seed1 (best MAE)": 8.820449285956549,
+    "Track3_seed0": 11.813232672744071,
+    "B1 (FCHL)": 55.66253854042856,
+    "B0 (BoB)": 75.96553544258212
+  },
+  {
+    "slice": "2 rings",
+    "n": 7183,
+    "schnet_mae_meV": 10.465612378596672,
+    "Primary track2_seed0": 8.0200427588908,
+    "Track1_seed1 (best MAE)": 8.224494126920707,
+    "Track3_seed0": 10.980664803031452,
+    "B1 (FCHL)": 51.02304533747854,
+    "B0 (BoB)": 82.45921626959698
+  },
+  {
+    "slice": ">=3 rings",
+    "n": 4628,
+    "schnet_mae_meV": 15.641252170072853,
+    "Primary track2_seed0": 9.773403589102157,
+    "Track1_seed1 (best MAE)": 10.86924004083405,
+    "Track3_seed0": 14.44364448824984,
+    "B1 (FCHL)": 68.63208671661761,
+    "B0 (BoB)": 135.24389857527268
+  }
+]

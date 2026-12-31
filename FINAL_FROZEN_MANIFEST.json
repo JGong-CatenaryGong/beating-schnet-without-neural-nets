@@ -1,0 +1,430 @@
+{
+  "protocol": "route-b-v1 final frozen manifest",
+  "generated_utc": "2026-12-31T05:32:03Z",
+  "primary_submission_id": "track2_formal_040_seed0",
+  "selection_rule": "Per-track winner = lowest formal CV MAE (status=='ok'); overall primary = lowest CV MAE among the 3 track winners. Primary uses seed 0 fresh refit.",
+  "tracks_selection_report": {
+    "track1": {
+      "n_formal": 40,
+      "budget_stop": true,
+      "stop_reason": "max_formal_submissions_per_track (40) reached",
+      "consecutive_no_improvement": 0,
+      "best_cv_mae_ev": 0.008859358696294548,
+      "winner_submission_id": "track1_formal_040",
+      "tied_count_at_best": 1
+    },
+    "track2": {
+      "n_formal": 40,
+      "budget_stop": true,
+      "stop_reason": "max_formal_submissions_per_track (40) reached",
+      "consecutive_no_improvement": 0,
+      "best_cv_mae_ev": 0.008500058487362109,
+      "winner_submission_id": "track2_formal_040",
+      "tied_count_at_best": 1
+    },
+    "track3": {
+      "n_formal": 40,
+      "budget_stop": true,
+      "stop_reason": "max_formal_submissions_per_track (40) reached",
+      "consecutive_no_improvement": 0,
+      "best_cv_mae_ev": 0.012009585016270669,
+      "winner_submission_id": "track3_formal_040",
+      "tied_count_at_best": 1
+    }
+  },
+  "ranked_track_winners": [
+    {
+      "track": "track2",
+      "submission_id": "track2_formal_040",
+      "cv_mae_ev": 0.008500058487362109
+    },
+    {
+      "track": "track1",
+      "submission_id": "track1_formal_040",
+      "cv_mae_ev": 0.008859358696294548
+    },
+    {
+      "track": "track3",
+      "submission_id": "track3_formal_040",
+      "cv_mae_ev": 0.012009585016270669
+    }
+  ],
+  "encrypted_eval_bundle": "frozen_data/eval_bundle.enc",
+  "encrypted_eval_bundle_sha256": "34c17b44c9d038c36d5a67dea09e801f5d2c16da569284a4cc89bd470647297f",
+  "paired_bootstrap_repeats": 10000,
+  "bootstrap_seed": 20261228,
+  "predict_timeout_s": 3600,
+  "submissions": [
+    {
+      "submission_id": "track2_formal_040_seed0",
+      "submission_dir": "final_candidates/track2_formal_040_seed0",
+      "code_files": [
+        "ace_core.py",
+        "glob_spec.py",
+        "graph_spec.py",
+        "improper2.py",
+        "improper_core.py",
+        "nb_dir.py",
+        "predict.py",
+        "topo_pair.py",
+        "topo_pair2.py",
+        "torsion_base.py",
+        "torsion_bo.py",
+        "torsion_harm.py",
+        "torsion_outer.py",
+        "torsion_rich.py",
+        "torsion_ring.py",
+        "torsion_ring2.py",
+        "torsion_shell.py",
+        "train.py",
+        "tw_alt.py",
+        "typed_walk.py"
+      ],
+      "code_bundle_sha256": "30ba73f3b1749b22f074b458444c578a37662f97cb67f358640bb7df15340226"
+    },
+    {
+      "submission_id": "track2_formal_040_seed1",
+      "submission_dir": "final_candidates/track2_formal_040_seed1",
+      "code_files": [
+        "ace_core.py",
+        "glob_spec.py",
+        "graph_spec.py",
+        "improper2.py",
+        "improper_core.py",
+        "nb_dir.py",
+        "predict.py",
+        "topo_pair.py",
+        "topo_pair2.py",
+        "torsion_base.py",
+        "torsion_bo.py",
+        "torsion_harm.py",
+        "torsion_outer.py",
+        "torsion_rich.py",
+        "torsion_ring.py",
+        "torsion_ring2.py",
+        "torsion_shell.py",
+        "train.py",
+        "tw_alt.py",
+        "typed_walk.py"
+      ],
+      "code_bundle_sha256": "30ba73f3b1749b22f074b458444c578a37662f97cb67f358640bb7df15340226"
+    },
+    {
+      "submission_id": "track2_formal_040_seed2",
+      "submission_dir": "final_candidates/track2_formal_040_seed2",
+      "code_files": [
+        "ace_core.py",
+        "glob_spec.py",
+        "graph_spec.py",
+        "improper2.py",
+        "improper_core.py",
+        "nb_dir.py",
+        "predict.py",
+        "topo_pair.py",
+        "topo_pair2.py",
+        "torsion_base.py",
+        "torsion_bo.py",
+        "torsion_harm.py",
+        "torsion_outer.py",
+        "torsion_rich.py",
+        "torsion_ring.py",
+        "torsion_ring2.py",
+        "torsion_shell.py",
+        "train.py",
+        "tw_alt.py",
+        "typed_walk.py"
+      ],
+      "code_bundle_sha256": "30ba73f3b1749b22f074b458444c578a37662f97cb67f358640bb7df15340226"
+    },
+    {
+      "submission_id": "track1_formal_040_seed0",
+      "submission_dir": "final_candidates/track1_formal_040_seed0",
+      "code_files": [
+        "gp_features.py",
+        "model_core.py",
+        "predict.py",
+        "topo_features.py",
+        "train.py"
+      ],
+      "code_bundle_sha256": "5d13db77f5d70c4fb85ad636d5a7b42bfab08fcfcbe229ec92047b1752d1a817"
+    },
+    {
+      "submission_id": "track1_formal_040_seed1",
+      "submission_dir": "final_candidates/track1_formal_040_seed1",
+      "code_files": [
+        "gp_features.py",
+        "model_core.py",
+        "predict.py",
+        "topo_features.py",
+        "train.py"
+      ],
+      "code_bundle_sha256": "5d13db77f5d70c4fb85ad636d5a7b42bfab08fcfcbe229ec92047b1752d1a817"
+    },
+    {
+      "submission_id": "track1_formal_040_seed2",
+      "submission_dir": "final_candidates/track1_formal_040_seed2",
+      "code_files": [
+        "gp_features.py",
+        "model_core.py",
+        "predict.py",
+        "topo_features.py",
+        "train.py"
+      ],
+      "code_bundle_sha256": "5d13db77f5d70c4fb85ad636d5a7b42bfab08fcfcbe229ec92047b1752d1a817"
+    },
+    {
+      "submission_id": "track3_formal_040_seed0",
+      "submission_dir": "final_candidates/track3_formal_040_seed0",
+      "code_files": [
+        "model_lib.py",
+        "predict.py",
+        "train.py"
+      ],
+      "code_bundle_sha256": "1af80402194d1debaae9aab9f279c24712885d6c2b1b30fed75e2a5f21560bf1"
+    },
+    {
+      "submission_id": "track3_formal_040_seed1",
+      "submission_dir": "final_candidates/track3_formal_040_seed1",
+      "code_files": [
+        "model_lib.py",
+        "predict.py",
+        "train.py"
+      ],
+      "code_bundle_sha256": "1af80402194d1debaae9aab9f279c24712885d6c2b1b30fed75e2a5f21560bf1"
+    },
+    {
+      "submission_id": "track3_formal_040_seed2",
+      "submission_dir": "final_candidates/track3_formal_040_seed2",
+      "code_files": [
+        "model_lib.py",
+        "predict.py",
+        "train.py"
+      ],
+      "code_bundle_sha256": "1af80402194d1debaae9aab9f279c24712885d6c2b1b30fed75e2a5f21560bf1"
+    },
+    {
+      "submission_id": "baseline_b0",
+      "submission_dir": "frozen_submissions/baseline_b0",
+      "code_files": [
+        "bob_krr.py",
+        "predict.py",
+        "train.py"
+      ],
+      "code_bundle_sha256": "0bb53bdbe6a4b22798e5bd031d71bc2b67b8a4b8890d8dd6ee5f88e1cf1b9534"
+    },
+    {
+      "submission_id": "baseline_b1",
+      "submission_dir": "frozen_submissions/baseline_b1",
+      "code_files": [
+        "predict.py",
+        "predict_core.py",
+        "train.py"
+      ],
+      "code_bundle_sha256": "145003522b24606ba80ae2b4b37e70d30abdd9db8ae749d8a0529243d7130161"
+    }
+  ],
+  "fresh_refit_records": [
+    {
+      "submission_id": "track2_formal_040_seed0",
+      "winner_source_submission_id": "track2_formal_040",
+      "track": "track2",
+      "seed": 0,
+      "refit_train_labels": 97703,
+      "refit_wall_time_s": 433.4457667870447,
+      "artifact_size_bytes": 13863642,
+      "code_size_bytes": 181750,
+      "code_files": [
+        "ace_core.py",
+        "glob_spec.py",
+        "graph_spec.py",
+        "improper2.py",
+        "improper_core.py",
+        "nb_dir.py",
+        "predict.py",
+        "topo_pair.py",
+        "topo_pair2.py",
+        "torsion_base.py",
+        "torsion_bo.py",
+        "torsion_harm.py",
+        "torsion_outer.py",
+        "torsion_rich.py",
+        "torsion_ring.py",
+        "torsion_ring2.py",
+        "torsion_shell.py",
+        "train.py",
+        "tw_alt.py",
+        "typed_walk.py"
+      ],
+      "code_bundle_sha256": "30ba73f3b1749b22f074b458444c578a37662f97cb67f358640bb7df15340226"
+    },
+    {
+      "submission_id": "track2_formal_040_seed1",
+      "winner_source_submission_id": "track2_formal_040",
+      "track": "track2",
+      "seed": 1,
+      "refit_train_labels": 97703,
+      "refit_wall_time_s": 434.07166176708415,
+      "artifact_size_bytes": 13863642,
+      "code_size_bytes": 181750,
+      "code_files": [
+        "ace_core.py",
+        "glob_spec.py",
+        "graph_spec.py",
+        "improper2.py",
+        "improper_core.py",
+        "nb_dir.py",
+        "predict.py",
+        "topo_pair.py",
+        "topo_pair2.py",
+        "torsion_base.py",
+        "torsion_bo.py",
+        "torsion_harm.py",
+        "torsion_outer.py",
+        "torsion_rich.py",
+        "torsion_ring.py",
+        "torsion_ring2.py",
+        "torsion_shell.py",
+        "train.py",
+        "tw_alt.py",
+        "typed_walk.py"
+      ],
+      "code_bundle_sha256": "30ba73f3b1749b22f074b458444c578a37662f97cb67f358640bb7df15340226"
+    },
+    {
+      "submission_id": "track2_formal_040_seed2",
+      "winner_source_submission_id": "track2_formal_040",
+      "track": "track2",
+      "seed": 2,
+      "refit_train_labels": 97703,
+      "refit_wall_time_s": 445.0324020481203,
+      "artifact_size_bytes": 13863642,
+      "code_size_bytes": 181750,
+      "code_files": [
+        "ace_core.py",
+        "glob_spec.py",
+        "graph_spec.py",
+        "improper2.py",
+        "improper_core.py",
+        "nb_dir.py",
+        "predict.py",
+        "topo_pair.py",
+        "topo_pair2.py",
+        "torsion_base.py",
+        "torsion_bo.py",
+        "torsion_harm.py",
+        "torsion_outer.py",
+        "torsion_rich.py",
+        "torsion_ring.py",
+        "torsion_ring2.py",
+        "torsion_shell.py",
+        "train.py",
+        "tw_alt.py",
+        "typed_walk.py"
+      ],
+      "code_bundle_sha256": "30ba73f3b1749b22f074b458444c578a37662f97cb67f358640bb7df15340226"
+    },
+    {
+      "submission_id": "track1_formal_040_seed0",
+      "winner_source_submission_id": "track1_formal_040",
+      "track": "track1",
+      "seed": 0,
+      "refit_train_labels": 97703,
+      "refit_wall_time_s": 558.2450505741872,
+      "artifact_size_bytes": 558924838,
+      "code_size_bytes": 59979,
+      "code_files": [
+        "gp_features.py",
+        "model_core.py",
+        "predict.py",
+        "topo_features.py",
+        "train.py"
+      ],
+      "code_bundle_sha256": "5d13db77f5d70c4fb85ad636d5a7b42bfab08fcfcbe229ec92047b1752d1a817"
+    },
+    {
+      "submission_id": "track1_formal_040_seed1",
+      "winner_source_submission_id": "track1_formal_040",
+      "track": "track1",
+      "seed": 1,
+      "refit_train_labels": 97703,
+      "refit_wall_time_s": 603.5577484308742,
+      "artifact_size_bytes": 557578838,
+      "code_size_bytes": 59979,
+      "code_files": [
+        "gp_features.py",
+        "model_core.py",
+        "predict.py",
+        "topo_features.py",
+        "train.py"
+      ],
+      "code_bundle_sha256": "5d13db77f5d70c4fb85ad636d5a7b42bfab08fcfcbe229ec92047b1752d1a817"
+    },
+    {
+      "submission_id": "track1_formal_040_seed2",
+      "winner_source_submission_id": "track1_formal_040",
+      "track": "track1",
+      "seed": 2,
+      "refit_train_labels": 97703,
+      "refit_wall_time_s": 575.4599795611575,
+      "artifact_size_bytes": 557451718,
+      "code_size_bytes": 59979,
+      "code_files": [
+        "gp_features.py",
+        "model_core.py",
+        "predict.py",
+        "topo_features.py",
+        "train.py"
+      ],
+      "code_bundle_sha256": "5d13db77f5d70c4fb85ad636d5a7b42bfab08fcfcbe229ec92047b1752d1a817"
+    },
+    {
+      "submission_id": "track3_formal_040_seed0",
+      "winner_source_submission_id": "track3_formal_040",
+      "track": "track3",
+      "seed": 0,
+      "refit_train_labels": 97703,
+      "refit_wall_time_s": 1021.787307261955,
+      "artifact_size_bytes": 1279847258,
+      "code_size_bytes": 33727,
+      "code_files": [
+        "model_lib.py",
+        "predict.py",
+        "train.py"
+      ],
+      "code_bundle_sha256": "1af80402194d1debaae9aab9f279c24712885d6c2b1b30fed75e2a5f21560bf1"
+    },
+    {
+      "submission_id": "track3_formal_040_seed1",
+      "winner_source_submission_id": "track3_formal_040",
+      "track": "track3",
+      "seed": 1,
+      "refit_train_labels": 97703,
+      "refit_wall_time_s": 992.8802884460893,
+      "artifact_size_bytes": 1279847258,
+      "code_size_bytes": 33727,
+      "code_files": [
+        "model_lib.py",
+        "predict.py",
+        "train.py"
+      ],
+      "code_bundle_sha256": "1af80402194d1debaae9aab9f279c24712885d6c2b1b30fed75e2a5f21560bf1"
+    },
+    {
+      "submission_id": "track3_formal_040_seed2",
+      "winner_source_submission_id": "track3_formal_040",
+      "track": "track3",
+      "seed": 2,
+      "refit_train_labels": 97703,
+      "refit_wall_time_s": 934.2445239759982,
+      "artifact_size_bytes": 1279847258,
+      "code_size_bytes": 33727,
+      "code_files": [
+        "model_lib.py",
+        "predict.py",
+        "train.py"
+      ],
+      "code_bundle_sha256": "1af80402194d1debaae9aab9f279c24712885d6c2b1b30fed75e2a5f21560bf1"
+    }
+  ],
+  "reporting_rule": "Primary conclusion uses pre-specified primary_submission_id vs sealed public SchNet target. Runner-up track winners, other seeds, B0/B1, and target are all reported together."
+}

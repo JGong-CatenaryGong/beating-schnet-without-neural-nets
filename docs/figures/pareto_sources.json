@@ -1,22 +1,32 @@
 {
-  "note": "Sources and pairing rules for README Pareto figures. Measured points (Track 2, SchNet target, Track 1/3 kernel lines or refit squares) are on the locked test_idx (N=23,380). Literature points are on their own published QM9 test splits (open markers / triangles), not paired claims. Combined parametric Pareto frontier minimizes both parameters and MAE over all parametric points shown (measured + literature, cross-split as labeled).",
+  "note": "Sources for README Pareto figures combining Phase-1 frozen snapshot and Stage-5 final 40-round winners. Measured MAEs are on locked test_idx (N=23,380); literature MAEs are on their own published QM9 splits. Combined parametric Pareto frontier minimizes both learnable parameters and MAE over all parametric points shown.",
   "pairing_correction_note": "GotenNet ICLR 2025 Table 8 (complexity, parameters, training GPU days) lists shared-coefficient (hat) variants GotenNet-S_hat / B_hat / L_hat, whereas non-hat GotenNet-S/B/L have separate per-degree coefficients and more parameters (not listed numerically in Table 8). Verified by exact PDF cell coordinates and by std. MAE cross-match: Table 8 std. MAE values (0.67 / 0.61 / 0.56) equal Table 7 hat rows (0.67 / 0.61 / 0.56), whereas non-hat rows have std. MAE (0.60 / 0.56 / 0.52). All GotenNet parametric points and A100 training-time points in these figures therefore pair Table 8 values strictly with Table 7 U0 MAE of the SAME hat variant: S_hat 3.89, B_hat 3.76, L_hat 3.67 meV. Non-hat GotenNet-L (U0 = 3.37 meV, parameters unlisted in Table 8) is shown only as a horizontal reference line. An earlier version of Panel A mistakenly paired Table 8's 6.1M/9.2M/18.3M with non-hat MAEs 3.71/3.43/3.37; this has been corrected openly.",
   "external_pretraining_exclusion": "Models that use external pre-training data (unlabeled geometry or labeled energies/forces beyond QM9 training labels, e.g., JMP, CT-SCD/CGT-SCD, Atom-JEPA, UniCorn, EPT, SliDe, Frad, DenoiseVAE) are deliberately excluded from both plots and from the Pareto frontier because their information budget differs fundamentally from training solely on QM9 labels.",
   "panel_A_parameters": {
     "measured_points": [
       {
-        "model": "Track 2 (featured linear)",
+        "model": "Track 2 final (40-round primary, seed 0)",
+        "params": 186578,
+        "mae_meV": 9.216272067797592,
+        "mae_kind": "locked test_idx MAE (2nd unblinding of test_idx)",
+        "on_frontier": true,
+        "source": "Exact sum of wa0..wa9 + wt0..wt9 FP64 linear weights (186,578) in track2_formal_040 model.npz; docs/final_metrics.json (FINAL_FROZEN_MANIFEST primary track2_formal_040_seed0)"
+      },
+      {
+        "model": "Track 2 Phase-1 snapshot (track2_formal_022)",
         "params": 170000,
         "mae_meV": 10.442646661368792,
-        "mae_kind": "locked test_idx MAE",
-        "source": "Exact wa (124,000) + wt (46,000) FP64 weights in frozen track2_winner model.npz; docs/snapshot_test_results.json"
+        "mae_kind": "locked test_idx MAE (1st unblinding, pre-unblinding tag snapshot-v1-pre-unblinding)",
+        "on_frontier": true,
+        "source": "Exact wa+wt floats in snapshot Track 2 model.npz (170,000); docs/snapshot_test_results.json"
       },
       {
         "model": "Public SchNet target",
         "params": 455909,
         "mae_meV": 11.539902816312207,
-        "mae_kind": "locked test_idx MAE",
-        "source": "SchNet parameter count 455,909 verified in project report; docs/snapshot_test_results.json"
+        "mae_kind": "locked test_idx MAE (same target in both evaluations)",
+        "on_frontier": false,
+        "source": "docs/snapshot_test_results.json and docs/final_metrics.json (identical SchNet test MAE)"
       }
     ],
     "literature_parametric_points": [
@@ -91,8 +101,8 @@
         "source": "GotenNet Table 7 (non-hat GotenNet L row, U0 = 3.37 meV)"
       },
       {
-        "label": "Track 1 (kernel primary snapshot)",
-        "mae_meV": 10.0742317712551,
+        "label": "Track 1 Phase-1 snapshot kernel",
+        "mae_meV": 10.0742,
         "why_line": "Kernel prototype model (63,555 expansion coeffs + 57k prototypes), no fixed small NN parameter count",
         "source": "docs/snapshot_test_results.json (track1_winner, locked test_idx MAE)"
       }
@@ -180,6 +190,29 @@
         "source": "GotenNet Table 8 (min/avg/max/limit GPU days for L̂) + Table 7 U0 MAE 3.67 meV for L̂"
       }
     ],
-    "note": "GotenNet-S_hat training (0.41 / 0.75 / 1.34 GPU days, U0 3.89 meV) is verified but omitted from Panel B to avoid crowding error bars."
+    "note": "GotenNet-S_hat training (0.41 / 0.75 / 1.34 GPU days, U0 3.89 meV) is verified but omitted from Panel B to avoid crowding error bars.",
+    "cpu_refit_measured_final_seed0": [
+      {
+        "model": "track2_formal_040_seed0",
+        "refit_wall_s": 433.4457667870447,
+        "refit_wall_min": 7.224096113117412,
+        "locked_test_mae_meV": 9.216272067797592,
+        "hardware": "CPU refit of 97,703 labels (Stage-5 manifest fresh_refit_records); cross-hardware comparison with literature A100 times"
+      },
+      {
+        "model": "track1_formal_040_seed0",
+        "refit_wall_s": 558.2450505741872,
+        "refit_wall_min": 9.304084176236453,
+        "locked_test_mae_meV": 9.230545117214422,
+        "hardware": "CPU refit of 97,703 labels (Stage-5 manifest fresh_refit_records); cross-hardware comparison with literature A100 times"
+      },
+      {
+        "model": "track3_formal_040_seed0",
+        "refit_wall_s": 1021.787307261955,
+        "refit_wall_min": 17.029788454365917,
+        "locked_test_mae_meV": 12.330939701030362,
+        "hardware": "CPU refit of 97,703 labels (Stage-5 manifest fresh_refit_records); cross-hardware comparison with literature A100 times"
+      }
+    ]
   }
 }
