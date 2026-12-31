@@ -109,9 +109,14 @@
     ],
     "combined_parametric_frontier": [
       [
-        "Track 2",
+        "Track 2 Phase-1 snapshot (0.17M)",
         0.17,
         10.442646661368792
+      ],
+      [
+        "Track 2 final (0.186578M, primary)",
+        0.186578,
+        9.216272067797592
       ],
       [
         "Equiformer",

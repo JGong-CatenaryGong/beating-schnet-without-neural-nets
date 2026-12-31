@@ -1,0 +1,6 @@
+object 9cbc7ea0ed1bb8d2c4638f5b58e3d045fee96273
+type commit
+tag stage5-frozen-pre-unseal
+tagger JGong-CatenaryGong <gongjunyi@smbu.edu.cn> 1798695138 +0800
+
+Frozen manifest committed before any EVAL_KEY use or test unsealing

@@ -8,13 +8,15 @@
 
 Coding agents (**Heuristic Learning**, model `k3.2-flash`) autonomously wrote **non-neural** programs that beat classic public SchNet on QM9 `U0`. **Formal HL search has now finished** — all three tracks stopped naturally at the **40-submission cap**, and the pre-specified overall primary was selected **solely by internal 5-fold CV** before test unblinding.
 
-- **Final pre-specified primary — Track 2 (`track2_formal_040`, pure linear)**: locked-test MAE **9.216 meV** vs SchNet **11.540 meV** (paired diff **−2.324 meV**, 95% CI **[−2.821, −1.741] meV**), using just **186,578 linear weights (~1.49 MB FP64)** and refitting on CPU in **~7.2 minutes**.
+- **Final pre-specified primary — Track 2 (`track2_formal_040`, linear-in-features ensemble)**: locked-test MAE **9.216 meV** vs SchNet **11.540 meV** (paired diff **−2.324 meV**, 95% CI **[−2.821, −1.741] meV**), using just **186,578 linear weights (~1.49 MB FP64)** and refitting on CPU in **~7.2 minutes**.
 - **Two of three final track winners beat SchNet**: Track 1 kernel winner scores **9.231 meV** (seed 0; seeds 0/1/2 span **9.220–9.348 meV**); Track 3 reaches **12.331 meV** and **does not** beat SchNet (reported openly).
 - **Important tail caveat**: the primary wins MAE and typical/quantile errors (median AE **5.13 vs 7.49 meV**), but **loses on test RMSE (61.2 vs 30.1 meV)** due to ~10 extreme extrapolation outliers (Section 1 below).
 
-> **Test-unblinding & provenance summary**: `test_idx` (23,380 molecules) has been decrypted **twice**: (1) **First unblinding** — immutable GitHub tag [`snapshot-v1-pre-unblinding`](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/tree/snapshot-v1-pre-unblinding) frozen ~1 h 47 min *before* evaluation; snapshot models `014`/`022`/`015` also beat SchNet (`10.074` and `10.443` meV) and predate all cross-track hints. (2) **Second unblinding** — Stage-5 final models, selected by CV and committed under local tag `stage5-frozen-pre-unseal` (`13:32:18+08:00` Beijing) **1 h 39 min before** results commit `c2365f1`; evaluated on host with custodian `EVAL_KEY` *after all HL search had stopped*, so **no test signal could feed back into search, training, or selection** (still a reused test partition, not a fresh draw). Final `track1`/`track2` trajectories also include **disclosed cross-track prompt hints** ([Section 4](#cross-track-prompt-migration-disclosed--audit-verified)); Track 3 does not.
+> **Test-unblinding & provenance summary**: `test_idx` (23,380 molecules) has been decrypted **twice**: (1) **First unblinding** — immutable GitHub tag [`snapshot-v1-pre-unblinding`](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/tree/snapshot-v1-pre-unblinding) frozen ~1 h 47 min *before* evaluation; snapshot models `014`/`022`/`015` also beat SchNet (`10.074` and `10.443` meV) and predate all cross-track hints. (2) **Second unblinding** — Stage-5 final models, selected by CV and committed under a local (workspace) tag `stage5-frozen-pre-unseal` (`13:32:18+08:00` Beijing) **1 h 39 min before** results commit `c2365f1`; evaluated on host with custodian `EVAL_KEY` *after all HL search had stopped*, so **no second-unblinding test signal could feed back into search, training, or selection** (search and CV-only selection had permanently stopped before decryption). The partition itself had already been evaluated in Phase 1, and Phase-1 aggregate results were public during later rounds — but subagent formal feedback remained CV-only and final selection rules were frozen pre-unseal.. Final `track1`/`track2` trajectories also include **disclosed cross-track prompt hints** ([Section 4](#cross-track-prompt-migration-disclosed--audit-verified)); Track 3 does not.
 
 ## 1. Final 40-Round Results (Pre-Specified Primary: Track 2, 9.216 meV)
+
+> **Evidence tier**: [Section 3](#3-phase-1-frozen-snapshot-first-unblinding-on-test_idx--historical-anchor) provides the project's cleanest **confirmatory first-unblinding evidence** (public GitHub pre-unblinding tag `snapshot-v1-pre-unblinding`). The results below are **supporting evidence on a reused test partition**: a **final read-only locked-test evaluation on the reused `test_idx` partition** of CV-selected frozen models — not a fresh independent confirmation draw.
 
 Selected strictly by frozen rule (`primary_submission_id = track2_formal_040_seed0`, lowest formal CV MAE among track winners). Frozen manifest `FINAL_FROZEN_MANIFEST.json` (SHA-256 `52e07db5…`) was committed before unsealing; independent script `scripts/07_verify_results.py` recomputed all published MAE/RMSE and 10,000-repeat paired bootstrap CIs from saved predictions with **0.0 discrepancy**, and [`evaluate_final.py`](evaluate_final.py) lets anyone reproduce them with public Release assets.
 
@@ -28,8 +30,11 @@ Selected strictly by frozen rule (`primary_submission_id = track2_formal_040_see
 | Baseline B1 (global FCHL Nystrom, M=2k) | Fixed non-neural baseline | — | 56.527 | 100.332 | 55.833 | +44.987 [+44.129, +45.929] | No |
 
 - **Deterministic primary — one model, not three seed trials**: Track 2 never reads `--seed` and uses closed-form convex solves; seeds `0/1/2` refits produced **byte-identical** `model.npz` (SHA-256 `9a56e025…`) and bit-identical predictions, so it is reported once. Track 1 (stochastic landmark sampling) scores **9.231 / 9.220 / 9.348 meV** on seeds 0/1/2 (all significantly better than SchNet; `track1_seed1` vs primary diff `+0.0035 meV`, 95% CI `[−0.29, +0.28]` — statistically tied on test, but Track 2 wins the pre-specified CV selection `8.500 < 8.859`). Track 3 on seeds 1/2 scores `12.495 / 12.382 meV` (also losing to SchNet). Raw unmodified evaluator output with all 11 entries is in [`docs/final_metrics.json`](docs/final_metrics.json).
+- **What "linear-in-features ensemble with bounded robust aggregation" means**: each member is a closed-form Ridge / Huber-IRLS linear expansion over analytic basis functions, followed by per-member prediction clipping and a bounded ensemble blend (trimmed-mean + mean mixture), plus an additive atom-reference term — linear in features, with bounded robust aggregation rather than a purely linear map.
 - **Primary tracks CV to test**: primary's CV best improved `9.813 → 8.500 meV` from snapshot to final round, and its test MAE improved `10.443 → 9.216 meV`; Track 3 improved substantially (`19.426 → 12.331 meV` on test) but still trails SchNet.
 - **Baseline caveat**: B1 is a weak Nyström approximation using global Gaussian kernels on summed FCHL vectors, **not** canonical atomic-decomposition full FCHL KRR — do not read B1's 56.5 meV as full FCHL performance ([`docs/b1_kernel_formula_note.md`](docs/b1_kernel_formula_note.md)).
+
+*Stage-5 pre-unseal freeze verification boundary*: `FINAL_FROZEN_MANIFEST.json` (SHA-256 `52e07db5…`) was frozen pre-decryption in local workspace git (`9cbc7ea`, local tag `stage5-frozen-pre-unseal`, embedded timestamp `2026-12-31T13:32:18+08:00`, 1 h 39 min 12 s before results commit `c2365f1`). Those local commits/tags are not GitHub server-timestamped objects, so a manifest hash command proves content identity, not a third-party pre-unblinding timestamp. We include the verbatim annotated tag object and metadata for offline hash-linkage checks ([`docs/stage5_freeze_tag_object.txt`](docs/stage5_freeze_tag_object.txt), [`docs/stage5_freeze_provenance.json`](docs/stage5_freeze_provenance.json)); only Phase-1's `snapshot-v1-pre-unblinding` tag carries public GitHub pre-unblinding timestamp evidence.
 
 ### Model size, parameter count, refit cost, and inference speed (final winners, seed 0)
 
@@ -112,7 +117,7 @@ Provenance & script: [`pareto_sources.json`](docs/figures/pareto_sources.json) �
 
 **Panel B — plotted points**: Squares are locked `test_idx` MAE vs fresh seed-0 CPU refit wall time (97,703 labels): Track 2 final **7.2 min / 9.22 meV**, Track 1 final **9.3 min / 9.23 meV**, Track 3 final **17.0 min / 12.33 meV** (walls from `FINAL_FROZEN_MANIFEST.json` `fresh_refit_records`). Triangles pair Table 8 `GPU days (min/avg/max)` with same-hat Table 7 `U0`: **GotenNet-B̂** `0.75 / 1.15 / 1.92 d` with `3.76 meV`; **GotenNet-L̂** `1.37 / 1.87 / 2.33 d` with `3.67 meV`.
 
-*Pairing note*: GotenNet Table 8's parameter and timing rows are shared-coefficient (`hat`) variants, confirmed by `std. MAE` exact agreement with Table 7's hat rows (`0.67 / 0.61 / 0.56`, vs non-hat `0.60 / 0.56 / 0.52`). An earlier version of Panel A mistakenly paired hat parameter counts with non-hat MAEs and has been corrected.
+*Pairing note*: GotenNet Table 8's parameter and timing rows are shared-coefficient (`hat`) variants, confirmed by `std. MAE` exact agreement with Table 7's hat rows (`0.67 / 0.61 / 0.56`, vs non-hat `0.60 / 0.56 / 0.52`). An earlier version of Panel A mistakenly paired hat parameter counts with non-hat MAEs and has been corrected. Also, the dashed frontier on Panel A spans points measured on different QM9 splits — "off frontier" labels denote position on that cross-split landscape plot, not strict same-protocol domination conclusions.
 
 </details>
 
@@ -122,17 +127,19 @@ We measured real on-disk `np.savez_compressed` container sizes (compact `int32 c
 
 ![Quantization on-disk size vs locked-test MAE Pareto](docs/figures/quantization_size_vs_mae_pareto.png)
 
+> **Post-hoc compression comparison — not an independent confirmatory result**: All schemes above were compared on the same locked test partition `test_idx`, and the 0.80 MB variant is highlighted only as the **smallest drop-in size found in this post-hoc comparison**. The pre-specified primary model remains Track 2's frozen FP64 model (**9.216272 meV**), which the 1.80 MB lossless compact file reproduces with `diff = 0.0`.
+
 | Scheme | Loading format | On-disk size (MB) | Locked-test MAE (meV) | Δ vs FP64 (meV) | Verdict |
 |---|---|---:|---:|---:|---|
 | Original `np.savez` (FP64 weights + int64 `cm`) | drop-in (original) | 13.86 | **9.21627** | 0 | Reference container (12.35 MB is dense lookup maps) |
 | Lossless `np.savez_compressed` (FP64 weights) | **drop-in (strictly lossless)** | **1.80** (`1.77` with int32 `cm`) | **9.21627** | **0 (`diff = 0.0`)** | Zero-loss download — [`download`](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/download/v1.1.0/track2_final_model_compact.npz) |
 | **Weights FP32** (int32 `cm`) | **drop-in (near-lossless)** | **1.03** | **9.21627** (9.216267) | **−0.000005** | Negligible shift — [`download`](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/download/v1.1.0/track2_final_model_fp32_compact.npz) |
-| **Mixed: `wa` FP16 / `wt` FP32** (int32 `cm`) | **drop-in (best sub-MB)** | **0.80** (0.8008) | **9.22208** | **+0.00581** | Beats SchNet clearly (CI vs SchNet `[−2.82, −1.74]` meV) — [`download`](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/download/v1.1.0/track2_final_model_mixed_fp16_compact.npz) (or 2s local build `make_mixed_fp16_track2.py`) |
-| Mixed: `wa` BF16 / `wt` FP32 | drop-in | 0.82 | 9.34277 | +0.1265 | Dominated by the 0.80 MB `wa` FP16 variant (larger & worse MAE) |
+| **Mixed: `wa` FP16 / `wt` FP32** (int32 `cm`) | **drop-in (smallest in post-hoc sweep)** | **0.80** (0.8008) | **9.22208** | **+0.00581** | Beats SchNet clearly (CI vs SchNet `[−2.82, −1.74]` meV) — [`download`](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/download/v1.1.0/track2_final_model_mixed_fp16_compact.npz) (or 2s local build `make_mixed_fp16_track2.py`) |
+| Mixed: `wa` BF16 / `wt` FP32 | drop-in | 0.82 | 9.34277 | +0.1265 | Larger size and higher MAE than the 0.80 MB `wa` FP16 variant |
 | Scaled FP16 codes + per-segment scales | packed* (dequant wrapper) | **0.69** (0.6881) | **9.57141** | +0.35514 | Still beats SchNet (11.54 meV), but needs scale wrapper |
 | BF16 weights (packed `uint16` bit patterns) | packed* (unpack wrapper) | 0.66 | **55.504** | +46.29 | **Fails** (also loses on BF16 stored as FP32: 0.72 MB) |
 | INT8 per-block codes + scales | packed* | 0.41 | **1,782.0** | +1,772.7 | **Completely breaks model** |
-| INT8 group-256 codes + scales | packed* | 0.45 | **2,499.1** | +2,489.9 | Dominated (larger and worse than INT8 per-block) |
+| INT8 group-256 codes + scales | packed* | 0.45 | **2,499.1** | +2,489.9 | Larger size and higher MAE than INT8 per-block |
 
 *Why the cliff sits around ~0.7 MB*: `wa` (ACE basis) weights are modest (`|wa| ≤ 1,170`), so storing just `wa` as native `float16` fits easily below FP16's 65,504 limit and only perturbs MAE by **+0.006 meV** — giving a **0.80 MB drop-in file**. `wt` (torsion/graph-walk) weights, by contrast, reach **10⁶–10⁷** (`L1` norm ~`3.4×10⁸`) and rely on **cancellation of large terms** against eV-scale outputs: scaling into FP16 or rounding to BF16's 8-bit mantissa (or naive FP16 which overflows >65,504, or coarse INT8 steps) breaks that cancellation balance. At 1.80 → 1.03 → 0.80 MB the drop-in frontier stays at **9.22 → 9.216 meV**; below ~0.7 MB MAE jumps past SchNet and collapses.*
 
@@ -177,10 +184,10 @@ These are the **cleanest confirmatory numbers in the project**: frozen on GitHub
 ### Snapshot model families & literature context
 
 1. **Track 1 — Sparse additive atomic RBF kernel + multi-view global kernels** (`track1_formal_014`): `3.2 Å` 2-body + 3-body atomic descriptors, PCA (`64 + 1024` PCs), Gaussian atomic kernel over 57k inducing environments (LU solve), plus non-local global RBF kernel blocks on pair-distance, angle, and torsion fingerprints solved jointly via exact Schur complement. Adding global views drove CV MAE from `10.120` (`010`) to `9.375` meV (`014`).
-2. **Track 2 — Cross-paired linear multi-torsion basis ensemble (featured compact model)** (`track2_formal_022`): pure linear combination of spherical-harmonic power-spectrum (ACE-style) bases and many-body torsion bases (bond-order, improper, ring-resolved torsions) with **BFS ring-topology typing** invented by the agent; trained via Cholesky Ridge + Huber-IRLS with residual bounding. **10 linear members, 170,000 weights total (1.36 MB FP64)**, ~110 KB Python source, no prototype library needed at inference.
+2. **Track 2 — Cross-paired linear multi-torsion basis ensemble (featured compact model)** (`track2_formal_022`): linear-in-features combination of spherical-harmonic power-spectrum (ACE-style) bases and many-body torsion bases (bond-order, improper, ring-resolved torsions) with an **agent-designed BFS ring-topology encoding scheme**; trained via Cholesky Ridge + Huber-IRLS with residual bounding. **10 linear members, 170,000 weights total (1.36 MB FP64)**, ~110 KB Python source, no prototype library needed at inference.
 3. **Track 3 — Broad dual-kernel local features with Huber-IRLS** (`track3_formal_015`): Gaussian + Matérn atomic kernels with FPS landmarks; notable self-debugging episode where the agent found a Matérn argument truncation bug (`006–010` effectively truncated Matérn to constant 1) and fixed it in `formal_011` (CV `18.45 → 16.32` meV). Details preserved verbatim in `lineage/journals/track3_JOURNAL.md`.
 
-**Literature reference ladder (cross-split, not paired claims)**: classic SchNet ~11–14 meV; FCHL19 KRR ~10.84 meV (75k train); Zeni et al. compact linear basis ~33.8 meV (107.8k train); non-neural Wigner Kernels ~4.2 meV (110k train, full KRR); pure-geometry neural SOTA GotenNet-L ~3.37 meV (110k train). Our pre-declared target was **classic public SchNet**, not modern SOTA.
+**Literature reference ladder (cross-split, not paired claims)**: classic SchNet ~11–14 meV; FCHL19 KRR ~10.84 meV (75k train); Zeni et al. compact linear basis ~33.8 meV (107.8k train); non-neural Wigner Kernels ~4.2 meV (110k train, full KRR); strong from-scratch pure-geometry reference GotenNet-L ~3.37 meV (110k train). Our pre-declared target was **classic public SchNet**, not modern SOTA.
 
 ## 4. Search Trajectory & Cross-Track Prompt Audit (Rounds 1–40)
 
@@ -281,6 +288,14 @@ python3 tools/verify_lineage.py
 # Verify final manifest is byte-identical to the pre-unseal file (commit 9cbc7ea)
 python3 -c "import hashlib; assert hashlib.sha256(open('FINAL_FROZEN_MANIFEST.json','rb').read()).hexdigest() == '52e07db50918ae3aa77c85cb66f007c15042381e154be2c09e75324c9e2de9f8'; print('FINAL_FROZEN_MANIFEST.json SHA-256 OK')"
 ```
+
+Also verify the exported local annotated tag object's git SHA-1 and its target commit link:
+
+```bash
+python3 -c "import hashlib; b=open('docs/stage5_freeze_tag_object.txt','rb').read(); assert hashlib.sha1(b'tag %d\\0'%len(b)+b).hexdigest()=='546e564171b9e007e8e7357cca321211d964692a'; print('Tag object SHA-1 OK -> commit', b.decode().splitlines()[0].split()[1])"
+```
+
+(This proves internal tag→commit linkage; as noted in Section 1 it is a local object export, not a GitHub server timestamp.)
 
 ### 6.2 Set up the non-neural environment (Python 3.11/3.12, no PyTorch)
 

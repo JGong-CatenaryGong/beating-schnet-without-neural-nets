@@ -1,0 +1,20 @@
+{
+  "purpose": "Cryptographic hash-linkage record of local workspace git freeze objects for the Stage-5 pre-unseal manifest.",
+  "important_evidence_tier_note": "These local git objects are exported AFTER evaluation so external readers can verify internal hash linkage (tag object -> commit SHA -> manifest SHA-256 and embedded timestamps). They are NOT a GitHub server-side timestamp from before unblinding. Phase-1 tag `snapshot-v1-pre-unblinding` (commit fd4324b, public on GitHub since 2026-12-29T15:14:55Z) remains the project's only public third-party pre-unblinding timestamp anchor.",
+  "tag_name": "stage5-frozen-pre-unseal",
+  "tag_object_sha1": "546e564171b9e007e8e7357cca321211d964692a",
+  "tag_object_raw_file": "docs/stage5_freeze_tag_object.txt",
+  "tag_object_verify_python": "python3 -c \"import hashlib; b=open('docs/stage5_freeze_tag_object.txt','rb').read(); assert hashlib.sha1(b'tag %d\\0'%len(b)+b).hexdigest()=='546e564171b9e007e8e7357cca321211d964692a'; print('tag object SHA-1 OK')\"",
+  "target_commit_sha": "9cbc7ea0ed1bb8d2c4638f5b58e3d045fee96273",
+  "tagger_date_iso": "2026-12-31T13:32:18+08:00",
+  "tagger_date_unix": 1798695138,
+  "manifest_file": "FINAL_FROZEN_MANIFEST.json",
+  "manifest_sha256": "52e07db50918ae3aa77c85cb66f007c15042381e154be2c09e75324c9e2de9f8",
+  "manifest_generated_utc": "2026-12-31T05:32:03Z",
+  "results_first_committed_local": {
+    "commit_sha": "c2365f19b008f735bdfccf348551e1db7f705235",
+    "committer_date_iso": "2026-12-31T15:11:30+08:00",
+    "gap_after_freeze_tag_seconds": 5952,
+    "gap_after_freeze_tag_human": "1 h 39 min 12 s"
+  }
+}
