@@ -1,0 +1,127 @@
+{
+  "sample_n_mols": 3000,
+  "source_formal_submission": "track2_formal_040_seed0",
+  "note": "Post-hoc quantization experiment on train-molecule geometries only. No test/val access, frozen models untouched.",
+  "baseline_sample_train_mae_meV": 6.20039956375543,
+  "crosscheck_vs_official_predict_max_diff_meV": 0.0,
+  "schemes": [
+    {
+      "name": "weights FP32 (compute FP64)",
+      "finite": true,
+      "d_pred_mean_meV": 0.0002704835893988881,
+      "d_pred_median_meV": 0.00029666443879250437,
+      "d_pred_p99_meV": 0.00040229795558843756,
+      "d_pred_max_meV": 0.0005171259545022622,
+      "sample_train_mae_change_meV": -3.391646714590024e-06,
+      "note": "0.75 MB weights raw"
+    },
+    {
+      "name": "weights BF16 (compute FP64)",
+      "finite": true,
+      "d_pred_mean_meV": 53.89419626566936,
+      "d_pred_median_meV": 54.00485754944384,
+      "d_pred_p99_meV": 60.150078946026035,
+      "d_pred_max_meV": 63.035270091859275,
+      "sample_train_mae_change_meV": 47.713340014891095,
+      "note": "no overflow at 5e7, 2 bytes/weight, ~0.37 MB"
+    },
+    {
+      "name": "weights FP16 naive (compute FP64)",
+      "finite": false,
+      "d_pred_mean_meV": NaN,
+      "d_pred_median_meV": NaN,
+      "d_pred_p99_meV": NaN,
+      "d_pred_max_meV": NaN,
+      "sample_train_mae_change_meV": NaN,
+      "note": "wt up to 5e7 >> FP16 max 65504 -> overflow"
+    },
+    {
+      "name": "weights FP16 scaled-per-block",
+      "finite": true,
+      "d_pred_mean_meV": 2.1575168968374783,
+      "d_pred_median_meV": 1.8442209811837529,
+      "d_pred_p99_meV": 13.249603165386329,
+      "d_pred_max_meV": 26.496713529923,
+      "sample_train_mae_change_meV": 0.5186934373250551,
+      "note": "scale each block to ~30000 before FP16; 2B/w"
+    },
+    {
+      "name": "weights INT8 per-block symmetric",
+      "finite": true,
+      "d_pred_mean_meV": 1782.4321874371544,
+      "d_pred_median_meV": 1759.2205903602007,
+      "d_pred_p99_meV": 4014.572908976383,
+      "d_pred_max_meV": 5606.297993368571,
+      "sample_train_mae_change_meV": 1776.2288789233853,
+      "note": "1 scale per wa / per tor kind; 1B/w"
+    },
+    {
+      "name": "weights INT8 group-256 symmetric",
+      "finite": true,
+      "d_pred_mean_meV": 2492.346201001524,
+      "d_pred_median_meV": 2493.1749699853754,
+      "d_pred_p99_meV": 4397.265600440711,
+      "d_pred_max_meV": 6336.251394648571,
+      "sample_train_mae_change_meV": 2486.089950040951,
+      "note": "1 scale per 256 weights; ~1.01B/w"
+    },
+    {
+      "name": "ONLY wa -> BF16 (wt FP64)",
+      "finite": true,
+      "d_pred_mean_meV": 1.2762501172758978,
+      "d_pred_median_meV": 1.0914571348621394,
+      "d_pred_p99_meV": 4.301741571125601,
+      "d_pred_max_meV": 6.904191917783464,
+      "sample_train_mae_change_meV": 0.16826489817382662,
+      "note": "isolate ACE weights"
+    },
+    {
+      "name": "ONLY wt -> BF16 (wa FP64)",
+      "finite": true,
+      "d_pred_mean_meV": 54.005375031848416,
+      "d_pred_median_meV": 53.910034335785895,
+      "d_pred_p99_meV": 60.16811377967315,
+      "d_pred_max_meV": 63.72391302465985,
+      "sample_train_mae_change_meV": 47.823259420783565,
+      "note": "isolate torsion/walk weights"
+    },
+    {
+      "name": "FP32 weights + FP32 compute",
+      "finite": true,
+      "d_pred_mean_meV": 0.002950175271204595,
+      "d_pred_median_meV": 0.0024222299543907866,
+      "d_pred_p99_meV": 0.010434137711854408,
+      "d_pred_max_meV": 0.015320401871576905,
+      "sample_train_mae_change_meV": 5.052829268059611e-05,
+      "note": "features & weights FP32, matmul FP32"
+    },
+    {
+      "name": "BF16 weights + FP32 compute",
+      "finite": true,
+      "d_pred_mean_meV": 53.89415539300686,
+      "d_pred_median_meV": 54.00440596713452,
+      "d_pred_p99_meV": 60.155057230404054,
+      "d_pred_max_meV": 63.03046000357426,
+      "sample_train_mae_change_meV": 47.7132906579042,
+      "note": "features & weights FP32, matmul FP32"
+    }
+  ],
+  "lossless_size_estimates_mb": [
+    {
+      "scheme": "current uncompressed float64+int64 npz",
+      "mb": 13.863642
+    },
+    {
+      "scheme": "np.savez_compressed (FP64+int64, lossless!)",
+      "mb": 1.799045
+    },
+    {
+      "scheme": "compressed + cm int32 + weights FP32",
+      "mb": 1.032944
+    },
+    {
+      "scheme": "compressed + cm uint16 + weights BF16 (bits as uint16)",
+      "mb": 0.662848
+    }
+  ]
+}

@@ -69,13 +69,16 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base-url", default=DEFAULT_BASE)
     ap.add_argument("--compact", action="store_true", help="Use 1.80 MB lossless compact Track 2 model.npz")
+    ap.add_argument("--fp32", action="store_true", help="Use 1.03 MB FP32-weight compact Track 2 model.npz (test MAE 9.216267 vs 9.216272 meV)")
     ap.add_argument("--include-b1", action="store_true", help="Also fetch baseline_b1_model.npz (optional qml env needed to run)")
     ap.add_argument("--with-train", action="store_true", help="Also fetch train_molecules.npz for refitting")
     args = ap.parse_args()
 
     meta = json.loads((ROOT / "docs" / "final_artifact_sha256.json").read_text(encoding="utf-8"))
 
-    t2_asset = "track2_final_model_compact.npz" if args.compact else "track2_final_model.npz"
+    if args.compact and args.fp32:
+        ap.error("Choose only one of --compact and --fp32")
+    t2_asset = "track2_final_model_fp32_compact.npz" if args.fp32 else ("track2_final_model_compact.npz" if args.compact else "track2_final_model.npz")
     fetch_list = [t2_asset, "track1_final_model.npz", "track3_final_model.npz", "baseline_b0_model.npz"]
     if args.include_b1:
         fetch_list.append("baseline_b1_model.npz")
@@ -103,7 +106,8 @@ def main():
         fetch_verified(args.base_url, "train_molecules.npz", ROOT / "train_molecules.npz", info["sha256"])
 
     print("\nAll requested assets downloaded and SHA-256 verified.")
-    print(f"Next step: python evaluate_final.py --key-file {ROOT / 'EVAL_KEY.hex'}")
+    extra = "  (FP32 weights detected automatically by evaluate_final.py)" if args.fp32 else ""
+    print(f"Next step: python evaluate_final.py --key-file {ROOT / 'EVAL_KEY.hex'}{extra}")
 
 
 if __name__ == "__main__":

@@ -36,11 +36,11 @@ Selected strictly by frozen rule (`primary_submission_id = track2_formal_040_see
 | Model | Learned weights / state | Model file size (precision) | Fresh full-train CPU refit (97,703 labels) | Test predict wall (23,380 mols) |
 |---|---|---|---|---|
 | Public SchNet target | **455,909 NN weights** | 1.89 MB checkpoint (FP32) | public pre-trained checkpoint | precomputed |
-| **Track 2 final (primary)** | **186,578 linear weights** (+10 biases) | Raw `model.npz` **13.86 MB**; lossless compact drop-in **1.80 MB** (FP64 unchanged) | **433 s (~7.2 min)** | **10.6 s** (val 5.1 s) |
+| **Track 2 final (primary)** | **186,578 linear weights** (+10 biases) | Raw `model.npz` **13.86 MB**; lossless FP64 compact **1.80 MB**; FP32-weight compact **1.03 MB** | **433 s (~7.2 min)** | **10.6 s** (val 5.1 s) |
 | Track 1 final | kernel coeffs + ~57k atomic prototypes | **558.92 MB** (`model.npz`, FP64) | **558 s (~9.3 min)** | **17.2 s** (val 7.9 s) |
 | Track 3 final | kernel coeffs + ~41k FPS landmarks | **1.28 GB** (`model.npz`, FP64) | **1,022 s (~17.0 min)** | **54.3 s** (val 23.5 s) |
 
-*Track 2 size & hash details*: exact `wa`+`wt` linear weights = 186,578 FP64 floats (**1,492,624 B = 1.49 MB**); the raw 13.86 MB `model.npz` container additionally stores dense `-1`-padded `int64` column lookup maps. Lightweight compact file [`track2_final_model_compact.npz`](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/download/v1.1.0/track2_final_model_compact.npz) (1,799,045 B; SHA-256 `4bd835433ec1a77ab3b678ce8e1abddcd694328101e0471b8488fc7b08361213`) is `np.savez_compressed` on unchanged arrays with `predict.py` outputs **bit-identical (`diff = 0.0`)**. Original uncompressed Track 2 SHA-256 is `9a56e02536ddb159f3109d731df0e839a9a31610f3e466fde3c54a8843fd1496`. Prediction walls measured on idle evaluation host (32 CPU threads).
+*Track 2 size & hash details*: exact `wa`+`wt` linear weights = 186,578 FP64 floats (**1,492,624 B = 1.49 MB**); the raw 13.86 MB `model.npz` container additionally stores dense `-1`-padded `int64` column lookup maps. Lightweight compact file [`track2_final_model_compact.npz`](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/download/v1.1.0/track2_final_model_compact.npz) (1,799,045 B; SHA-256 `4bd835433ec1a77ab3b678ce8e1abddcd694328101e0471b8488fc7b08361213`) is `np.savez_compressed` on unchanged arrays with `predict.py` outputs **bit-identical (`diff = 0.0`)**. Original uncompressed Track 2 SHA-256 is `9a56e02536ddb159f3109d731df0e839a9a31610f3e466fde3c54a8843fd1496`. Prediction walls measured on idle evaluation host (32 CPU threads). For an even smaller **1.03 MB** download, [`track2_final_model_fp32_compact.npz`](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/download/v1.1.0/track2_final_model_fp32_compact.npz) (1,032,944 B; SHA-256 `cd10ce1b0e2ba414107dc14eb6ab6c54c7bf456401f7ab15974186285d1d503c`) stores `wa`/`wt` weights as FP32 and `cm` maps as int32: **unmodified `predict.py` loads it natively** and computes in FP64, with measured test MAE **9.216267 meV** (vs 9.216272 meV FP64). Download via `python tools/fetch_final_assets.py --fp32`.
 
 <details>
 <summary>RMSE tail-risk, error quantiles, and chemical subset results (click to expand)</summary>
@@ -73,6 +73,26 @@ Selected strictly by frozen rule (`primary_submission_id = track2_formal_040_see
 Full subset data and all-seed metrics: [`docs/final_chemical_slices_test.json`](docs/final_chemical_slices_test.json) · [`docs/final_posthoc_paired_stats.json`](docs/final_posthoc_paired_stats.json) · [`docs/FINAL_EVALUATION_REPORT.md`](docs/FINAL_EVALUATION_REPORT.md). Any "top-k excluded" RMSE variants are biased post-hoc illustrations only and are not headline results.
 
 </details>
+
+### Post-hoc quantization & compression study (Track 2 weights — why 1.03 MB works but 0.66 MB does not)
+
+A post-hoc study on **3,000 training-molecule geometries** (no test/val access during the sensitivity sweep, frozen model untouched; baseline forward cross-checked to `0.0 meV` vs official `predict.py`) measured weight-storage and compute-precision effects. Afterwards we verified the winning 1.03 MB FP32-weight file on the full locked test set (after all HL search had permanently ended). Parameter count is **unchanged at 186,578 linear weights** in every storage format below.
+
+| Container / precision scheme | File / raw weight size | Prediction change (vs FP64 FP64-compute baseline) | Sample train MAE change (3,000 mols) | Verdict |
+|---|---:|---:|---:|---|
+| Uncompressed `model.npz` (FP64 weights + dense int64 `cm` maps) | 13.86 MB | 0 (reference) | 0 | Reference container (12.35 MB is dense `cm` maps) |
+| `np.savez_compressed` only (FP64 weights + int64 maps unchanged) | **1.80 MB** | **0 (`diff = 0.0`)** | **0** | **Strictly lossless, recommended for audit/inference** |
+| **`cm` int32 + weights FP32 + `savez_compressed`** | **1.03 MB** (weights 0.75 MB) | Full test MAE **9.216267 vs 9.216272 meV** (Δ **−0.000005 meV**); mean \|Δpred\| **0.00027 meV**, max **0.0005 meV** | **≈ 0** (−3e-6 meV in train sweep) | **Best size/accuracy drop-in (near-lossless)** |
+| Weights FP32, compute in FP32 (custom FP32 matmul loop in study script) | weights 0.75 MB | mean \|Δpred\| 0.0030 meV, max 0.015 meV | +0.00005 meV | Compute can be FP32, but not needed for size |
+| BF16 weights (also `uint16` maps → ~0.66 MB container) | ~0.66 MB container | mean \|Δpred\| **53.9 meV** | **+47.7 meV** | **Unusable (lossy, destroys accuracy)** |
+| Naive FP16 weights | — | NaN / `inf` predictions | NaN | **`wt` up to ~5×10⁷ overflows FP16 max 65,504** |
+| Per-segment scaled FP16 | weights ~0.37 MB | mean \|Δpred\| 2.16 meV | +0.52 meV | Noticeably degrades accuracy |
+| INT8 per-block or group-256 symmetric | weights ~0.19 MB | mean \|Δpred\| **1.8–2.5 eV** | **+1.78 to +2.49 eV** | Completely breaks model |
+
+- **Why BF16 / INT8 fail on this linear model**: `wa` (ACE basis) weights are modest (±10³; quantizing only `wa` to BF16 shifts predictions by just ~1.28 meV), whereas `wt` (torsion / graph-walk basis) weights reach **10⁶–10⁷** (`L1` norm ~`3.4×10⁸`) against eV-scale outputs — predictions rely on **cancellation of large terms on small features**. BF16's 8-bit mantissa (~0.4% relative rounding) and INT8's absmax-set step size break that cancellation balance. FP32 storage (24-bit mantissa) preserves it to 5 nanomeV per molecule.
+- **Label note for bundled JSON**: `quant_study_results.json`'s legacy key `lossless_size_estimates_mb` lists container formats for comparison only — only the **1.80 MB** row is strictly lossless; **1.03 MB** is near-lossless FP32 storage; **0.66 MB** uses BF16 weights that are proven unusable.
+
+Study data, reproduction script, and verbatim notes: [`docs/quantization/README.md`](docs/quantization/README.md) · [`docs/fp32_quant_test_check.json`](docs/fp32_quant_test_check.json) · reproduce train sweep with `python scripts/run_quant_study_track2.py --train-data train_molecules.npz` (after `python tools/fetch_final_assets.py --with-train`).
 
 ## 2. Pareto Perspective: Parameter Efficiency and Training Barrier
 
@@ -292,7 +312,7 @@ python tools/fetch_final_assets.py
 
 - **What gets placed where**: `track2` `model.npz` (deterministic — seeds 0/1/2 identical) is placed into `final_candidates/track2_formal_040_seed{0,1,2}/artifact/model.npz`; `track1` and `track3` go to `final_candidates/track{1,3}_formal_040_seed0/artifact/model.npz`; `baseline_b0` to `frozen_submissions/baseline_b0/artifact/model.npz`; `eval_bundle.enc` to `frozen_data/eval_bundle.enc`; `EVAL_KEY.hex` to repo root `./EVAL_KEY.hex` (ignored by git via `.gitignore`).
 - **Manual download alternative**: all files are on [Release v1.1.0](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/tag/v1.1.0) with a `RELEASE_ASSETS_SHA256SUMS.txt` checksum manifest and `README_RELEASE_ASSETS.md` placement guide. Exact per-file SHA-256 and `place_at` paths are also machine-readable in [`docs/final_artifact_sha256.json`](docs/final_artifact_sha256.json).
-- **Useful flags**: `--include-b1` also fetches `baseline_b1_model.npz` (67.3 MB; running B1 additionally needs the `qml` environment described below); `--with-train` fetches `train_molecules.npz` (48.9 MB, for refitting from scratch).
+- **Useful flags**: `--fp32` downloads the **1.03 MB FP32-weight compact Track 2** (`evaluate_final.py` automatically applies a matching `1e-7` eV comparison tolerance for this known FP32 file); `--compact` downloads the 1.80 MB strictly lossless version; `--include-b1` also fetches `baseline_b1_model.npz` (67.3 MB; running B1 additionally needs the `qml` environment described below); `--with-train` fetches `train_molecules.npz` (48.9 MB, for refitting or running the quantization script from scratch).
 
 ### 6.4 Reproduce the final locked-test metrics (one command)
 

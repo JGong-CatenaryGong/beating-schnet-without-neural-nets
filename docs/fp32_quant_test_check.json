@@ -1,0 +1,58 @@
+{
+  "experiment": "Post-search train/test precision verification of FP32-weight compact Track 2 final model",
+  "date_utc": "2026-12-31T08:03:27Z",
+  "protocol_note": "Executed AFTER all formal HL search and model selection permanently ended (40-round cap reached). Uses unchanged frozen predict.py from track2_formal_040_seed0; test labels decrypted in memory via EVAL_KEY and never written to disk.",
+  "source_model_npz_sha256": "9a56e02536ddb159f3109d731df0e839a9a31610f3e466fde3c54a8843fd1496",
+  "fp32_compact_file": {
+    "name": "track2_final_model_fp32_compact.npz",
+    "bytes": 1032944,
+    "mb_decimal": 1.032944,
+    "sha256": "cd10ce1b0e2ba414107dc14eb6ab6c54c7bf456401f7ab15974186285d1d503c",
+    "format": "np.savez_compressed: wa*/wt* stored as float32, cm_* stored as int32, all other arrays unchanged; loaded natively by unmodified predict.py (compute upcast to float64)."
+  },
+  "frozen_predict_py_sha256": "818ef6657d953692e4662a657dac301407dd5a4e85d36a31ff2a4ed9a2f50afb",
+  "results": {
+    "test": {
+      "n_molecules": 23380,
+      "fp64_original": {
+        "mae_meV": 9.216272067797748,
+        "rmse_meV": 61.17695763903493
+      },
+      "fp32_compact": {
+        "mae_meV": 9.216267289362328,
+        "rmse_meV": 61.17695542740158
+      },
+      "mae_change_fp32_minus_fp64_meV": -4.778435419794391e-06,
+      "paired_mae_diff_95ci_meV": [
+        -8.372626972545884e-06,
+        -1.0546484328075912e-06
+      ],
+      "pred_abs_diff_vs_fp64_meV": {
+        "mean": 0.000272615521274831,
+        "max": 0.0005342790245776996
+      },
+      "target_schnet_mae_meV": 11.539902816312207
+    },
+    "val": {
+      "n_molecules": 9748,
+      "fp64_original": {
+        "mae_meV": 8.513104849963199,
+        "rmse_meV": 24.227690442645287
+      },
+      "fp32_compact": {
+        "mae_meV": 8.51309846858471,
+        "rmse_meV": 24.22768410988881
+      },
+      "mae_change_fp32_minus_fp64_meV": -6.381378488740097e-06,
+      "paired_mae_diff_95ci_meV": [
+        -1.2125180109161477e-05,
+        -6.245042687330276e-07
+      ],
+      "pred_abs_diff_vs_fp64_meV": {
+        "mean": 0.0002706368088124469,
+        "max": 0.0005373422027332708
+      },
+      "target_schnet_mae_meV": 11.182241416091733
+    }
+  }
+}

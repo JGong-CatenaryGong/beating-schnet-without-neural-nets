@@ -48,6 +48,16 @@
         "final_candidates/track2_formal_040_seed2/artifact/model.npz"
       ],
       "note": "np.savez_compressed on unchanged FP64 arrays; rename to model.npz (or use fetch_final_assets.py --compact which places it automatically); predict.py outputs bit-identical."
+    },
+    "track2_final_model_fp32_compact.npz": {
+      "sha256": "cd10ce1b0e2ba414107dc14eb6ab6c54c7bf456401f7ab15974186285d1d503c",
+      "size_bytes": 1032944,
+      "place_at": [
+        "final_candidates/track2_formal_040_seed0/artifact/model.npz",
+        "final_candidates/track2_formal_040_seed1/artifact/model.npz",
+        "final_candidates/track2_formal_040_seed2/artifact/model.npz"
+      ],
+      "note": "wa*/wt* stored as float32, cm_* as int32, savez_compressed; loaded natively by unmodified predict.py (compute in FP64). Full-test MAE 9.216267 meV vs 9.216272 meV for FP64."
     }
   },
   "key_bundle_and_train": {
