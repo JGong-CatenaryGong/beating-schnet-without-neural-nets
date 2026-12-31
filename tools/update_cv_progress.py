@@ -54,14 +54,14 @@ def main():
         rows.append(f"| {tr.replace('track', 'Track ')} | {cv_s:.4f} meV (`{sid_s}`, #{n_s}) | **{cv_now:.4f} meV** (`{best['submission_id']}`) | **{delta:+.4f} meV** | {n_now} ({len(ok)} / {n_fail}) |")
 
     hero_body = (
-        f"> **Ongoing HL update (train-internal CV only, not locked test; cutoff `{cutoff}` UTC)**: since the snapshot freeze, continuing search lowered 5-fold CV MAE from **{summ['track1'][0]:.3f} → {summ['track1'][1]:.3f} meV** (Track 1, #{summ['track1'][2]}), **{summ['track2'][0]:.3f} → {summ['track2'][1]:.3f} meV** (Track 2, #{summ['track2'][2]}), and **{summ['track3'][0]:.3f} → {summ['track3'][1]:.3f} meV** (Track 3, #{summ['track3'][2]}). Post-snapshot Track 1/2 rounds include disclosed cross-track prompt hints — see [Section 5](#5-ongoing-hl-progress-train-internal-cv-only) for full provenance."
+        f"> **Ongoing HL update (train-internal CV only, not locked test; cutoff `{cutoff}` UTC)**: since the snapshot freeze, continuing search lowered 5-fold CV MAE from **{summ['track1'][0]:.3f} → {summ['track1'][1]:.3f} meV** (Track 1, #{summ['track1'][2]}), **{summ['track2'][0]:.3f} → {summ['track2'][1]:.3f} meV** (Track 2, #{summ['track2'][2]}), and **{summ['track3'][0]:.3f} → {summ['track3'][1]:.3f} meV** (Track 3, #{summ['track3'][2]}). Post-snapshot Track 1/2 rounds include disclosed cross-track prompt hints — see [Section 4](#cross-track-prompt-migration-disclosed--audit-verified) for full provenance."
     )
 
     body = (
-        f"*CV snapshot cutoff: `{cutoff}` (UTC), read from formal `mode == \"formal\"` records in `{Path(args.lineage).name}` (includes `train_failed` timeout submissions in formal count).* \n\n"
+        f"*Formal search record cutoff: `{cutoff}` (UTC), read from formal `mode == \"formal\"` records in `{Path(args.lineage).name}` (includes `train_failed` timeout submissions in formal count).*\n\n"
         + "\n".join(rows)
         + "\n\n"
-        f"> **CV-only — not locked-test results.** These numbers come from continuing **training-pool 5-fold CV** while formal HL search keeps running (fixed fold assignment `cv_fold`, seed `20261228`; each fold model fits 78,162 training labels). They were the **sole selection criterion** for the frozen winners before test unblinding; locked-test metrics of the selected winners are reported in Section 1. Formal search has completed at the 40-submission cap on all three tracks. New confirmatory test claims for post-snapshot models require a fresh, non-reused test partition. Updated via `python tools/update_cv_progress.py --lineage <submissions.jsonl>`."
+        "> **Training-pool CV — the selection criterion used before unblinding.** Formal HL search has now **completed** at the 40-submission cap on all three tracks (it is no longer running). These 5-fold CV numbers (fixed fold assignment `cv_fold`, seed `20261228`; each fold fits 78,162 training labels) were the sole metric used to select the frozen winners before test unblinding. Locked-test metrics of those final winners — and the two-unblinding disclosure — are reported in Section 1."
     )
 
     rp = ROOT / "README.md"

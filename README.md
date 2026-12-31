@@ -40,7 +40,7 @@ Selected strictly by frozen rule (`primary_submission_id = track2_formal_040_see
 | Track 1 final | kernel coeffs + ~57k atomic prototypes | **558.92 MB** (`model.npz`, FP64) | **558 s (~9.3 min)** | **17.2 s** (val 7.9 s) |
 | Track 3 final | kernel coeffs + ~41k FPS landmarks | **1.28 GB** (`model.npz`, FP64) | **1,022 s (~17.0 min)** | **54.3 s** (val 23.5 s) |
 
-*Track 2 size & hash details*: exact `wa`+`wt` linear weights = 186,578 FP64 floats (**1,492,624 B = 1.49 MB**); the raw 13.86 MB `model.npz` container additionally stores dense `-1`-padded `int64` column lookup maps. Lightweight compact file [`track2_final_model_compact.npz`](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/download/v1.1.0/track2_final_model_compact.npz) (1,799,045 B; SHA-256 `4bd835433ec1a77ab3b678ce8e1abddcd694328101e0471b8488fc7b08361213`) is `np.savez_compressed` on unchanged arrays with `predict.py` outputs **bit-identical (`diff = 0.0`)**. Original uncompressed Track 2 SHA-256 is `9a56e02536ddb159f3109d731df0e839a9a31610f3e466fde3c54a8843fd1496`. Prediction walls measured on idle evaluation host (32 CPU threads). For an even smaller **1.03 MB** download, [`track2_final_model_fp32_compact.npz`](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/download/v1.1.0/track2_final_model_fp32_compact.npz) (1,032,944 B; SHA-256 `cd10ce1b0e2ba414107dc14eb6ab6c54c7bf456401f7ab15974186285d1d503c`) stores `wa`/`wt` weights as FP32 and `cm` maps as int32: **unmodified `predict.py` loads it natively** and computes in FP64, with measured test MAE **9.216267 meV** (vs 9.216272 meV FP64). Download via `python tools/fetch_final_assets.py --fp32`. An even smaller **0.80 MB** native drop-in stores `wa` weights as FP16 and `wt` as FP32 ([`track2_final_model_mixed_fp16_compact.npz`](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/download/v1.1.0/track2_final_model_mixed_fp16_compact.npz), test MAE `9.22208 meV`) via `python tools/fetch_final_assets.py --mixed`.
+*Track 2 size & hash details*: exact `wa`+`wt` weights = 186,578 FP64 floats (**1.49 MB**); raw 13.86 MB container includes dense `int64` lookup maps. Original uncompressed SHA-256 `9a56e025…`, lossless 1.80 MB compact SHA-256 `4bd83543…` ([download](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/download/v1.1.0/track2_final_model_compact.npz), `predict.py` `diff = 0.0`). Smaller 1.03 MB / 0.80 MB compact files and quantization trade-offs are compared in [Compact storage & weight quantization](#compact-storage--weight-quantization-track-2-on-disk-size-vs-mae) below. Prediction walls measured on idle evaluation host (32 CPU threads).
 
 <details>
 <summary>RMSE tail-risk, error quantiles, and chemical subset results (click to expand)</summary>
@@ -74,31 +74,7 @@ Full subset data and all-seed metrics: [`docs/final_chemical_slices_test.json`](
 
 </details>
 
-### Post-hoc quantization & compression study (Track 2 on-disk size vs. MAE)
-
-We measured real on-disk `np.savez_compressed` container sizes (compact `int32 cm` index maps unless noted) against **full locked-test MAE** (all 23,380 `test_idx` molecules; evaluated post-search with labels in memory only) for 10 storage/quantization schemes. **Parameter count stays 186,578 linear weights in every row.** Every **drop-in** row loads directly in **unmodified `predict.py`** (cross-checked to ≤`2e-9` meV); `packed*` rows pack integer/scale codes or bit patterns into smaller files and need a tiny unpack wrapper (MAE computed with exact dequantized FP64 weights).
-
-![Quantization on-disk size vs locked-test MAE Pareto](docs/figures/quantization_size_vs_mae_pareto.png)
-
-| Scheme | Loading format | On-disk size (MB) | Locked-test MAE (meV) | Δ vs FP64 (meV) | Verdict |
-|---|---|---:|---:|---:|---|
-| Original `np.savez` (FP64 weights + int64 `cm`) | drop-in (original) | 13.86 | **9.21627** | 0 | Reference container (12.35 MB is dense lookup maps) |
-| Lossless `np.savez_compressed` (FP64 weights) | **drop-in (strictly lossless)** | **1.80** (`1.77` with int32 `cm`) | **9.21627** | **0 (`diff = 0.0`)** | Zero-loss download — [`download`](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/download/v1.1.0/track2_final_model_compact.npz) |
-| **Weights FP32** (int32 `cm`) | **drop-in (near-lossless)** | **1.03** | **9.21627** (9.216267) | **−0.000005** | Negligible shift — [`download`](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/download/v1.1.0/track2_final_model_fp32_compact.npz) |
-| **Mixed: `wa` FP16 / `wt` FP32** (int32 `cm`) | **drop-in (best sub-MB)** | **0.80** (0.8008) | **9.22208** | **+0.00581** | Beats SchNet clearly (CI vs SchNet `[−2.82, −1.74]` meV) — [`download`](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/download/v1.1.0/track2_final_model_mixed_fp16_compact.npz) (or 2s local build `make_mixed_fp16_track2.py`) |
-| Mixed: `wa` BF16 / `wt` FP32 | drop-in | 0.82 | 9.34277 | +0.1265 | Dominated by the 0.80 MB `wa` FP16 variant (larger & worse MAE) |
-| Scaled FP16 codes + per-segment scales | packed* (dequant wrapper) | **0.69** (0.6881) | **9.57141** | +0.35514 | Still beats SchNet (11.54 meV), but needs scale wrapper |
-| BF16 weights (packed `uint16` bit patterns) | packed* (unpack wrapper) | 0.66 | **55.504** | +46.29 | **Fails** (also loses on BF16 stored as FP32: 0.72 MB) |
-| INT8 per-block codes + scales | packed* | 0.41 | **1,782.0** | +1,772.7 | **Completely breaks model** |
-| INT8 group-256 codes + scales | packed* | 0.45 | **2,499.1** | +2,489.9 | Dominated (larger and worse than INT8 per-block) |
-
-*Why the cliff sits around ~0.7 MB*: `wa` (ACE basis) weights are modest (`|wa| ≤ 1,170`), so storing just `wa` as native `float16` fits easily below FP16's 65,504 limit and only perturbs MAE by **+0.006 meV** — giving a **0.80 MB drop-in file**. `wt` (torsion/graph-walk) weights, by contrast, reach **10⁶–10⁷** (`L1` norm ~`3.4×10⁸`) and rely on **cancellation of large terms** against eV-scale outputs: scaling into FP16 or rounding to BF16's 8-bit mantissa (or naive FP16 which overflows >65,504, or coarse INT8 steps) breaks that cancellation balance. At 1.80 → 1.03 → 0.80 MB the drop-in frontier stays at **9.22 → 9.216 meV**; below ~0.7 MB MAE jumps past SchNet and collapses.*
-
-*Bundled JSON notes*: [`quant_pareto_points.json`](docs/quantization/quant_pareto_points.json) (exact points plotted above) · [`quant_study_results.json`](docs/quantization/quant_study_results.json) (earlier 3,000-train-molecule sweep; its legacy key `lossless_size_estimates_mb` mixes strictly lossless 1.80 MB, near-lossless 1.03 MB, and unusable 0.66 MB BF16 container sizes — see [`docs/quantization/README.md`](docs/quantization/README.md)). Full-test checks of compact files: [`fp32_quant_test_check.json`](docs/fp32_quant_test_check.json) (1.03 MB) and [`mixed_fp16_quant_test_check.json`](docs/mixed_fp16_quant_test_check.json) (0.80 MB).
-
-Reproduce figure from bundled data: `python scripts/make_quant_pareto.py` · Reproduce train-only precision sweep (needs `train_molecules.npz`): `python scripts/run_quant_study_track2.py --train-data train_molecules.npz`.
-
-## 2. Pareto Perspective: Parameter Efficiency and Training Barrier
+## 2. Pareto Perspective: Parameter Efficiency, Training Barrier & Storage Size
 
 <table>
   <tr>
@@ -139,6 +115,30 @@ Provenance & script: [`pareto_sources.json`](docs/figures/pareto_sources.json) �
 *Pairing note*: GotenNet Table 8's parameter and timing rows are shared-coefficient (`hat`) variants, confirmed by `std. MAE` exact agreement with Table 7's hat rows (`0.67 / 0.61 / 0.56`, vs non-hat `0.60 / 0.56 / 0.52`). An earlier version of Panel A mistakenly paired hat parameter counts with non-hat MAEs and has been corrected.
 
 </details>
+
+### Compact storage & weight quantization (Track 2 on-disk size vs. MAE)
+
+We measured real on-disk `np.savez_compressed` container sizes (compact `int32 cm` index maps unless noted) against **full locked-test MAE** (all 23,380 `test_idx` molecules; evaluated post-search with labels in memory only) for 10 storage/quantization schemes. **Parameter count stays 186,578 linear weights in every row.** Every **drop-in** row loads directly in **unmodified `predict.py`** (cross-checked to ≤`2e-9` meV); `packed*` rows pack integer/scale codes or bit patterns into smaller files and need a tiny unpack wrapper (MAE computed with exact dequantized FP64 weights).
+
+![Quantization on-disk size vs locked-test MAE Pareto](docs/figures/quantization_size_vs_mae_pareto.png)
+
+| Scheme | Loading format | On-disk size (MB) | Locked-test MAE (meV) | Δ vs FP64 (meV) | Verdict |
+|---|---|---:|---:|---:|---|
+| Original `np.savez` (FP64 weights + int64 `cm`) | drop-in (original) | 13.86 | **9.21627** | 0 | Reference container (12.35 MB is dense lookup maps) |
+| Lossless `np.savez_compressed` (FP64 weights) | **drop-in (strictly lossless)** | **1.80** (`1.77` with int32 `cm`) | **9.21627** | **0 (`diff = 0.0`)** | Zero-loss download — [`download`](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/download/v1.1.0/track2_final_model_compact.npz) |
+| **Weights FP32** (int32 `cm`) | **drop-in (near-lossless)** | **1.03** | **9.21627** (9.216267) | **−0.000005** | Negligible shift — [`download`](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/download/v1.1.0/track2_final_model_fp32_compact.npz) |
+| **Mixed: `wa` FP16 / `wt` FP32** (int32 `cm`) | **drop-in (best sub-MB)** | **0.80** (0.8008) | **9.22208** | **+0.00581** | Beats SchNet clearly (CI vs SchNet `[−2.82, −1.74]` meV) — [`download`](https://github.com/JGong-CatenaryGong/beating-schnet-without-neural-nets/releases/download/v1.1.0/track2_final_model_mixed_fp16_compact.npz) (or 2s local build `make_mixed_fp16_track2.py`) |
+| Mixed: `wa` BF16 / `wt` FP32 | drop-in | 0.82 | 9.34277 | +0.1265 | Dominated by the 0.80 MB `wa` FP16 variant (larger & worse MAE) |
+| Scaled FP16 codes + per-segment scales | packed* (dequant wrapper) | **0.69** (0.6881) | **9.57141** | +0.35514 | Still beats SchNet (11.54 meV), but needs scale wrapper |
+| BF16 weights (packed `uint16` bit patterns) | packed* (unpack wrapper) | 0.66 | **55.504** | +46.29 | **Fails** (also loses on BF16 stored as FP32: 0.72 MB) |
+| INT8 per-block codes + scales | packed* | 0.41 | **1,782.0** | +1,772.7 | **Completely breaks model** |
+| INT8 group-256 codes + scales | packed* | 0.45 | **2,499.1** | +2,489.9 | Dominated (larger and worse than INT8 per-block) |
+
+*Why the cliff sits around ~0.7 MB*: `wa` (ACE basis) weights are modest (`|wa| ≤ 1,170`), so storing just `wa` as native `float16` fits easily below FP16's 65,504 limit and only perturbs MAE by **+0.006 meV** — giving a **0.80 MB drop-in file**. `wt` (torsion/graph-walk) weights, by contrast, reach **10⁶–10⁷** (`L1` norm ~`3.4×10⁸`) and rely on **cancellation of large terms** against eV-scale outputs: scaling into FP16 or rounding to BF16's 8-bit mantissa (or naive FP16 which overflows >65,504, or coarse INT8 steps) breaks that cancellation balance. At 1.80 → 1.03 → 0.80 MB the drop-in frontier stays at **9.22 → 9.216 meV**; below ~0.7 MB MAE jumps past SchNet and collapses.*
+
+*Bundled JSON notes*: [`quant_pareto_points.json`](docs/quantization/quant_pareto_points.json) (exact points plotted above) · [`quant_study_results.json`](docs/quantization/quant_study_results.json) (earlier 3,000-train-molecule sweep; its legacy key `lossless_size_estimates_mb` mixes strictly lossless 1.80 MB, near-lossless 1.03 MB, and unusable 0.66 MB BF16 container sizes — see [`docs/quantization/README.md`](docs/quantization/README.md)). Full-test checks of compact files: [`fp32_quant_test_check.json`](docs/fp32_quant_test_check.json) (1.03 MB) and [`mixed_fp16_quant_test_check.json`](docs/mixed_fp16_quant_test_check.json) (0.80 MB).
+
+Reproduce figure from bundled data: `python scripts/make_quant_pareto.py` · Reproduce train-only precision sweep (needs `train_molecules.npz`): `python scripts/run_quant_study_track2.py --train-data train_molecules.npz`.
 
 ## 3. Phase-1 Frozen Snapshot (First Unblinding on `test_idx` — Historical Anchor)
 
@@ -187,7 +187,7 @@ These are the **cleanest confirmatory numbers in the project**: frozen on GitHub
 All formal submissions are published in `lineage/final_formal_submissions.jsonl` (**120 records = 40 per track**; metadata & SHA-256 in `lineage/FINAL_LINEAGE_INFO.json`). Early stopping never triggered; every track reached round 40 and its CV-best submission was round 40 (`track1` #40 = `8.859 meV`, `track2` #40 = `8.500 meV`, `track3` #40 = `12.010 meV`).
 
 <!-- CV_PROGRESS_START -->
-*CV snapshot cutoff: `2026-12-31T03:50:57Z` (UTC), read from formal `mode == "formal"` records in `final_formal_submissions.jsonl` (includes `train_failed` timeout submissions in formal count).* 
+*Formal search record cutoff: `2026-12-31T03:50:57Z` (UTC), read from formal `mode == "formal"` records in `final_formal_submissions.jsonl` (includes `train_failed` timeout submissions in formal count).*
 
 | Track | Frozen snapshot CV best (snapshot formal #) | Latest CV best at cutoff | Delta vs snapshot CV | Formal runs at cutoff (ok / failed) |
 |---|---|---:|---:|---:|
@@ -195,7 +195,7 @@ All formal submissions are published in `lineage/final_formal_submissions.jsonl`
 | Track 2 | 9.8134 meV (`track2_formal_022`, #22) | **8.5001 meV** (`track2_formal_040`) | **-1.3134 meV** | 40 (39 / 1) |
 | Track 3 | 14.6727 meV (`track3_formal_015`, #16) | **12.0096 meV** (`track3_formal_040`) | **-2.6631 meV** | 40 (38 / 2) |
 
-> **CV-only — not locked-test results.** These numbers come from continuing **training-pool 5-fold CV** while formal HL search keeps running (fixed fold assignment `cv_fold`, seed `20261228`; each fold model fits 78,162 training labels). They were the **sole selection criterion** for the frozen winners before test unblinding; locked-test metrics of the selected winners are reported in Section 1. Formal search has completed at the 40-submission cap on all three tracks. New confirmatory test claims for post-snapshot models require a fresh, non-reused test partition. Updated via `python tools/update_cv_progress.py --lineage <submissions.jsonl>`.
+> **Training-pool CV — the selection criterion used before unblinding.** Formal HL search has now **completed** at the 40-submission cap on all three tracks (it is no longer running). These 5-fold CV numbers (fixed fold assignment `cv_fold`, seed `20261228`; each fold fits 78,162 training labels) were the sole metric used to select the frozen winners before test unblinding. Locked-test metrics of those final winners — and the two-unblinding disclosure — are reported in Section 1.
 <!-- CV_PROGRESS_END -->
 
 ### Cross-track prompt migration (disclosed & audit-verified)
