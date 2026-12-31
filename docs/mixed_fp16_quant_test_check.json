@@ -1,0 +1,34 @@
+{
+  "experiment": "Full locked-test & val verification of mixed wa-FP16 / wt-FP32 compact Track 2 model using unmodified frozen predict.py",
+  "date_utc": "2026-12-31T09:59:38Z",
+  "protocol_note": "Executed after all HL search and model selection permanently ended; test labels held in memory and never written to disk.",
+  "file": {
+    "name": "track2_final_model_mixed_fp16_compact.npz",
+    "bytes": 800789,
+    "sha256": "51647c7c400e263a7e37efbda4eab2e3121b6434167b2cbdb2a640af54618a23",
+    "format": "wa* stored float16 (max|wa|=1170 << 65504), wt* stored float32, cm_* stored int32, savez_compressed; native drop-in in unmodified predict.py"
+  },
+  "results": {
+    "test": {
+      "mae_meV": 9.222082499116954,
+      "rmse_meV": 61.17856247432457,
+      "paired_vs_schnet_ci_meV": [
+        -2.8170975473417594,
+        -1.7359379983760572
+      ],
+      "max_metric_diff_vs_fp64_eV": 5.810431319362361e-06,
+      "predict_wall_s": 10.630726214963943
+    },
+    "val": {
+      "mae_meV": 8.521639564018416,
+      "rmse_meV": 24.235697465368894,
+      "paired_vs_schnet_ci_meV": [
+        -3.1143662975998505,
+        -2.1741128211724865
+      ],
+      "max_metric_diff_vs_fp64_eV": 8.693293514601234e-06,
+      "predict_wall_s": 5.228257123846561
+    }
+  },
+  "overall_max_metric_diff_vs_fp64_eV": 8.693293514601234e-06
+}

@@ -112,7 +112,11 @@ def main():
     assert abs(float(np.mean(np.abs(y_test - y_test_t))) - ref["target_primary_mae_ev_test"]) < args.tol_ev
 
     art_meta = json.loads((ROOT / "docs" / "final_artifact_sha256.json").read_text(encoding="utf-8"))["artifacts"]
-    fp32_compact_sha = art_meta.get("track2_final_model_fp32_compact.npz", {}).get("sha256")
+    compact_auto_tol = {
+        art_meta.get("track2_final_model_fp32_compact.npz", {}).get("sha256"): 1e-7,
+        art_meta.get("track2_final_model_mixed_fp16_compact.npz", {}).get("sha256"): 1e-4,
+    }
+    compact_auto_tol.pop(None, None)
 
     selected_ids = list(ref_map.keys()) if args.all else list(CORE_IDS)
     if args.include_b1 and "baseline_b1" not in selected_ids:
@@ -185,15 +189,15 @@ def main():
                 }
                 max_d = max(diffs.values())
                 # FP32-weight storage changes predictions by <0.0006 meV per molecule vs FP64 reference; allow tiny tolerance automatically.
-                tol_use = max(args.tol_ev, 1e-7) if mh == fp32_compact_sha else args.tol_ev
+                tol_use = max(args.tol_ev, compact_auto_tol.get(mh, 0.0))
                 if max_d > tol_use:
                     raise RuntimeError(f"Metric mismatch vs published final_metrics.json for {sid} {sp} (tol {tol_use} eV): {diffs}")
                 entry[f"{sp}_mae_meV"] = mae * 1000.0
                 entry[f"{sp}_rmse_meV"] = rmse * 1000.0
                 entry[f"{sp}_ci_meV"] = [ci["ci_low_ev"] * 1000.0, ci["ci_high_ev"] * 1000.0]
                 entry[f"{sp}_max_diff_vs_ref_eV"] = max_d
-                if mh == fp32_compact_sha:
-                    entry[f"{sp}_note"] = f"FP32-weight compact file: compared to FP64 reference with auto tolerance 1e-7 eV (measured max diff {max_d:.2e} eV)"
+                if mh in compact_auto_tol:
+                    entry[f"{sp}_note"] = f"Known compact weight-storage variant: auto tolerance {compact_auto_tol[mh]} eV applied (measured max diff vs FP64 ref {max_d:.2e} eV)"
                 entry[f"{sp}_predict_wall_s"] = dt
             results.append(entry)
             print(f"[OK] {sid}: test MAE = {entry['test_mae_meV']:.4f} meV, RMSE = {entry['test_rmse_meV']:.3f} meV, "
@@ -204,7 +208,7 @@ def main():
 
     not_run = [k for k in ref_map if k not in {r["submission_id"] for r in results}]
     (out_dir / "repro_summary.json").write_text(json.dumps({"results": results, "not_re_run": not_run}, indent=2), encoding="utf-8")
-    print(f"\nSUCCESS: {len(results)} models reproduced against published docs/final_metrics.json (default tolerance {args.tol_ev} eV; known FP32-weight compact track2 auto-tolerance 1e-7 eV applied where applicable).")
+    print(f"\nSUCCESS: {len(results)} models reproduced against published docs/final_metrics.json (default tolerance {args.tol_ev} eV; known FP32-weight or mixed-FP16 compact track2 auto-tolerances applied only for those specific SHA-256 files).")
     if not_run:
         print(f"Not re-run ({len(not_run)} entries, published metrics kept in docs/final_metrics.json): {', '.join(not_run)}")
 

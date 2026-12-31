@@ -58,6 +58,16 @@
         "final_candidates/track2_formal_040_seed2/artifact/model.npz"
       ],
       "note": "wa*/wt* stored as float32, cm_* as int32, savez_compressed; loaded natively by unmodified predict.py (compute in FP64). Full-test MAE 9.216267 meV vs 9.216272 meV for FP64."
+    },
+    "track2_final_model_mixed_fp16_compact.npz": {
+      "sha256": "51647c7c400e263a7e37efbda4eab2e3121b6434167b2cbdb2a640af54618a23",
+      "size_bytes": 800789,
+      "place_at": [
+        "final_candidates/track2_formal_040_seed0/artifact/model.npz",
+        "final_candidates/track2_formal_040_seed1/artifact/model.npz",
+        "final_candidates/track2_formal_040_seed2/artifact/model.npz"
+      ],
+      "note": "wa* stored as float16 (max |wa|=1170 << 65504), wt* stored as float32, cm_* as int32, savez_compressed; native drop-in in unmodified predict.py. Full-test MAE 9.222082 meV (CI vs SchNet [-2.817, -1.736] meV)."
     }
   },
   "key_bundle_and_train": {
